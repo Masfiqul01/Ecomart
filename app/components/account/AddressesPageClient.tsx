@@ -57,6 +57,11 @@ export function AddressesPageClient({ customerId }: AddressesPageClientProps) {
         setAddresses(data);
         setIsLoading(false);
       }
+    }).catch((error: unknown) => {
+      if (!active) return;
+      console.warn("Could not load saved addresses.", error);
+      setError("Your saved addresses could not be loaded. Check your connection and try again.");
+      setIsLoading(false);
     });
     return () => {
       active = false;
@@ -103,8 +108,13 @@ export function AddressesPageClient({ customerId }: AddressesPageClientProps) {
   const handleDelete = async (id: string) => {
     if (!window.confirm("Are you sure you want to delete this address?")) return;
 
-    await deleteAddress(customerId, id);
-    setAddresses(await fetchAddresses(customerId));
+    try {
+      await deleteAddress(customerId, id);
+      setAddresses(await fetchAddresses(customerId));
+    } catch (error) {
+      console.warn("Could not delete saved address.", error);
+      setError(error instanceof Error ? error.message : "Could not delete address.");
+    }
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -145,6 +155,7 @@ export function AddressesPageClient({ customerId }: AddressesPageClientProps) {
       </header>
 
       {isLoading && <p className="text-sm text-on-surface-variant">Loading your addresses...</p>}
+      {!isLoading && error && <p role="alert" className="mb-6 text-sm font-medium text-error">{error}</p>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
         {!isLoading && addresses.map((address) => (

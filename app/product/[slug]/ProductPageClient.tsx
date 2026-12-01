@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ShoppingCart } from "lucide-react";
 import { notFound } from "next/navigation";
 import { useState } from "react";
+import { useEffect } from "react";
 import Footer from "@/app/components/layout/Footer";
 import Navbar from "@/app/components/Navbar";
 import { ProductActions } from "@/app/components/products/ProductActions";
@@ -17,6 +18,8 @@ import { VendorCard } from "@/app/components/products/VendorCard";
 import { useCart } from "@/app/context/CartContext";
 import { useProduct } from "@/app/hooks/useProduct";
 import { getEffectivePrice } from "@/services/product.service";
+import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
+import Link from "next/link";
 
 type ProductPageClientProps = {
   slug: string;
@@ -42,13 +45,35 @@ function ProductDetailSkeleton() {
 }
 
 export function ProductPageClient({ slug }: ProductPageClientProps) {
-  const { product, relatedProducts, isLoading, notFound: productNotFound } = useProduct(slug);
+  const { product, relatedProducts, isLoading, notFound: productNotFound, loadError } = useProduct(slug);
   const { items, addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    if (product) trackRecentlyViewedProduct(product);
+  }, [product]);
+
   if (productNotFound) {
     notFound();
+  }
+
+  if (loadError) {
+    return (
+      <>
+        <Navbar />
+        <main className="mx-auto flex min-h-[50vh] w-full max-w-3xl flex-col items-center justify-center px-6 text-center">
+          <h1 className="text-2xl font-bold text-foreground">Product details are unavailable</h1>
+          <p className="mt-2 text-on-surface-variant">
+            Check your connection and try browsing the marketplace again.
+          </p>
+          <Link href="/marketplace" className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-white">
+            Browse marketplace
+          </Link>
+        </main>
+        <Footer />
+      </>
+    );
   }
 
   if (isLoading || !product) {
@@ -82,7 +107,17 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
           <ProductBreadcrumb
             items={[
               { label: "Home", href: "/" },
-              { label: product.category, href: "/organic" },
+              {
+                label: product.category,
+                href:
+                  product.category === "Electronics"
+                    ? "/electronics"
+                    : product.category === "Eco-Home"
+                      ? "/marketplace?category=Eco-Home"
+                      : product.category === "Personal Care"
+                        ? "/marketplace?category=Personal%20Care"
+                        : "/groceries",
+              },
               { label: product.subcategory },
               { label: product.title },
             ]}

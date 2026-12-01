@@ -18,6 +18,8 @@ export function RecommendedProducts({ excludeIds }: RecommendedProductsProps) {
     let cancelled = false;
     getProducts({ limit: 20 }).then((result) => {
       if (!cancelled) setProducts(result.products);
+    }).catch((error: unknown) => {
+      if (!cancelled) console.warn("Could not load recommended products.", error);
     });
     return () => {
       cancelled = true;

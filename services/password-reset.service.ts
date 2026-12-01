@@ -8,8 +8,9 @@ export type SendResetEmailResult = { success: true } | { success: false; error: 
  * so this can't be used to probe which emails are registered.
  */
 export async function sendPasswordResetEmail(email: string): Promise<SendResetEmailResult> {
-  const redirectTo = `${window.location.origin}/reset-password`;
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+  const redirectTo = new URL("/auth/callback", window.location.origin);
+  redirectTo.searchParams.set("next", "/reset-password");
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: redirectTo.toString() });
   if (error) {
     return { success: false, error: error.message };
   }

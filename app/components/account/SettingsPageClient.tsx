@@ -117,8 +117,14 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
   const handleAvatarChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const publicUrl = await uploadAvatar(customer.id, file);
-    await updateProfile({ avatar: publicUrl });
+    setFormError(null);
+    try {
+      const publicUrl = await uploadAvatar(customer.id, file);
+      const result = await updateProfile({ avatar: publicUrl });
+      if (!result.success) setFormError(result.error);
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Could not update your profile photo.");
+    }
   };
 
   const handleSave = async (event: React.FormEvent) => {
@@ -153,7 +159,12 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
       setPassword(EMPTY_PASSWORD);
     }
 
-    await updateProfile({ name: profile.fullName, email: profile.email, phone: profile.phone });
+    const profileResult = await updateProfile({ name: profile.fullName, email: profile.email, phone: profile.phone });
+    if (!profileResult.success) {
+      setFormError(profileResult.error);
+      setSaveState("idle");
+      return;
+    }
     await updateNotificationPreferences(customer.id, notifications);
 
     setSaveState("saved");

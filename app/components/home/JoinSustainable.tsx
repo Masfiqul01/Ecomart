@@ -8,7 +8,7 @@ type NewsletterFormProps = {
 };
 
 async function defaultSubscribe(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  throw new Error("Newsletter sign-up is not configured yet.");
 }
 
 function isValidEmail(email: string) {
@@ -35,9 +35,9 @@ function NewsletterForm({ onSubscribe = defaultSubscribe }: NewsletterFormProps)
     try {
       await onSubscribe(email);
       setStatus("success");
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setErrorMessage("Something went wrong. Please try again.");
+      setErrorMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
     }
   }
 
@@ -59,7 +59,7 @@ function NewsletterForm({ onSubscribe = defaultSubscribe }: NewsletterFormProps)
       noValidate
       className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-start"
     >
-      <div className="w-full sm:w-64">
+      <div className="w-full sm:w-64 lg:w-80 xl:w-96">
         <label htmlFor="newsletter-email" className="sr-only">
           Email address
         </label>
@@ -107,10 +107,10 @@ function NewsletterForm({ onSubscribe = defaultSubscribe }: NewsletterFormProps)
 
 export default function JoinSustainable() {
   return (
-    <section aria-labelledby="join-sustainable-heading" className="w-full py-20">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-primary px-6 py-8 sm:flex-row sm:items-center sm:px-10">
-          <div>
+    <section aria-labelledby="join-sustainable-heading" className="w-full py-20 xl:py-24">
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-8 2xl:px-12">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-primary px-6 py-8 sm:flex-row sm:items-center sm:px-10 lg:px-12 xl:px-14">
+          <div className="max-w-2xl">
             <h2 id="join-sustainable-heading" className="text-xl font-bold text-white sm:text-2xl">
               Join the Sustainable Revolution
             </h2>

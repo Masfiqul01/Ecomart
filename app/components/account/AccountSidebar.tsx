@@ -3,6 +3,7 @@
 import { Heart, HelpCircle, LayoutDashboard, LogOut, MapPin, Package, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import type { Customer } from "@/data/customers";
 
@@ -22,9 +23,18 @@ export function AccountSidebar({ customer }: AccountSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAuth();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    setLogoutError(null);
+    setIsLoggingOut(true);
+    const result = await logout();
+    if (!result.success) {
+      setLogoutError(result.error);
+      setIsLoggingOut(false);
+      return;
+    }
     router.push("/");
   };
 
@@ -65,8 +75,9 @@ export function AccountSidebar({ customer }: AccountSidebarProps) {
       </nav>
 
       <div className="mt-auto border-t border-surface-container pt-4">
+        {logoutError && <p role="alert" className="mb-2 text-xs font-medium text-red-600">{logoutError}</p>}
         <Link
-          href="#"
+          href="/support"
           className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-on-surface-variant hover:bg-secondary-container/10"
         >
           <HelpCircle aria-hidden="true" className="h-5 w-5" />
@@ -75,7 +86,8 @@ export function AccountSidebar({ customer }: AccountSidebarProps) {
         <button
           type="button"
           onClick={handleLogout}
-          className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-error transition-colors hover:bg-error/5"
+          disabled={isLoggingOut}
+          className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-error transition-colors hover:bg-error/5 disabled:opacity-60"
         >
           <LogOut aria-hidden="true" className="h-5 w-5" />
           Logout

@@ -19,6 +19,8 @@ const CATEGORY_TABS = [ALL_DEALS, ...CATEGORIES];
 export default function DealsPage() {
   const [activeCategory, setActiveCategory] = useState(ALL_DEALS);
   const [dealProducts, setDealProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -30,6 +32,13 @@ export default function DealsPage() {
           .filter((product) => product.discount > 0 && product.stock > 0)
           .sort((a, b) => b.discount - a.discount || b.rating - a.rating)
       );
+    }).catch((error: unknown) => {
+      if (!cancelled) {
+        console.warn("Could not load active deals.", error);
+        setLoadError(true);
+      }
+    }).finally(() => {
+      if (!cancelled) setIsLoading(false);
     });
 
     return () => {
@@ -105,12 +114,21 @@ export default function DealsPage() {
               <Zap aria-hidden="true" className="h-6 w-6 fill-error text-error" />
               <h2 className="text-2xl font-bold text-foreground sm:text-3xl">Flash Sales</h2>
             </div>
-            <Link href="/" className="text-sm font-medium text-primary hover:underline">
+            <Link href="#flash-sales" className="text-sm font-medium text-primary hover:underline">
               View All Flash Sales
             </Link>
           </div>
 
-          {visibleDeals.length === 0 ? (
+          <div id="flash-sales" className="scroll-mt-24">
+          {isLoading ? (
+            <p role="status" className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
+              Loading deals...
+            </p>
+          ) : loadError ? (
+            <p role="alert" className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
+              Deals are temporarily unavailable. Check your connection and try again.
+            </p>
+          ) : visibleDeals.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
               No active deals in this category right now — check back soon.
             </p>
@@ -121,6 +139,7 @@ export default function DealsPage() {
               ))}
             </div>
           )}
+          </div>
         </section>
       </main>
 

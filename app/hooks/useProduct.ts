@@ -10,6 +10,7 @@ type ProductState = {
   product: ProductDetail | null;
   relatedProducts: Product[];
   notFound: boolean;
+  loadError: boolean;
 };
 
 const INITIAL_STATE: ProductState = {
@@ -17,6 +18,7 @@ const INITIAL_STATE: ProductState = {
   product: null,
   relatedProducts: [],
   notFound: false,
+  loadError: false,
 };
 
 export function useProduct(slug: string) {
@@ -29,14 +31,23 @@ export function useProduct(slug: string) {
       if (cancelled) return;
 
       if (!product) {
-        setState({ slug, product: null, relatedProducts: [], notFound: true });
+        setState({ slug, product: null, relatedProducts: [], notFound: true, loadError: false });
         return;
       }
 
-      const relatedProducts = await getRelatedProducts(product, 8);
+      let relatedProducts: Product[] = [];
+      try {
+        relatedProducts = await getRelatedProducts(product, 8);
+      } catch (error) {
+        console.warn("Could not load related products.", error);
+      }
       if (cancelled) return;
 
-      setState({ slug, product, relatedProducts, notFound: false });
+      setState({ slug, product, relatedProducts, notFound: false, loadError: false });
+    }).catch((error: unknown) => {
+      if (cancelled) return;
+      console.warn("Could not load product details.", error);
+      setState({ slug, product: null, relatedProducts: [], notFound: false, loadError: true });
     });
 
     return () => {
@@ -48,6 +59,7 @@ export function useProduct(slug: string) {
     product: state.product,
     relatedProducts: state.relatedProducts,
     notFound: state.notFound,
+    loadError: state.loadError,
     isLoading: state.slug !== slug,
   };
 }

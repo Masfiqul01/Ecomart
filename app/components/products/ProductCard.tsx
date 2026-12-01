@@ -8,6 +8,7 @@ import type { Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice } from "@/services/product.service";
+import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
 
 type ProductCardProps = {
   product: Product;
@@ -35,6 +36,7 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
           href={`/product/${product.slug}`}
           aria-label={`View ${product.title}`}
           className="absolute inset-0"
+          onClick={() => trackRecentlyViewedProduct(product)}
         >
           <Image
             src={product.images[0]}
@@ -99,6 +101,7 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
         <Link
           href={`/product/${product.slug}`}
           className="line-clamp-2 text-sm font-semibold text-foreground sm:text-base"
+          onClick={() => trackRecentlyViewedProduct(product)}
         >
           {product.title}
         </Link>

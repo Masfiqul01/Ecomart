@@ -1,7 +1,11 @@
 import { Bell, Settings, UserCircle } from "lucide-react";
 import Link from "next/link";
 
-const NAV_LINKS = ["Dashboard", "Help Center", "Contact Support"];
+const NAV_LINKS = [
+  { label: "Dashboard", href: "/vendor/dashboard" },
+  { label: "Help Center", href: "/support" },
+  { label: "Contact Support", href: "/support#contact" },
+];
 
 export function MerchantPortalHeader() {
   return (
@@ -17,14 +21,14 @@ export function MerchantPortalHeader() {
         </div>
 
         <nav aria-label="Merchant" className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((label) => (
-            <a
-              key={label}
-              href="#"
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              href={link.href}
               className="text-sm font-medium text-on-surface-variant transition-colors hover:text-primary"
             >
-              {label}
-            </a>
+              {link.label}
+            </Link>
           ))}
         </nav>
 

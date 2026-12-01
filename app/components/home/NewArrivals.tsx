@@ -8,6 +8,7 @@ import { CATEGORIES, type Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getProducts } from "@/services/product.service";
+import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
 
 const FILTERS = ["All", ...CATEGORIES] as const;
 type Filter = (typeof FILTERS)[number];
@@ -24,12 +25,13 @@ function ProductCard({ product }: { product: Product }) {
           href={`/product/${product.slug}`}
           aria-label={`View ${product.title}`}
           className="absolute inset-0"
+          onClick={() => trackRecentlyViewedProduct(product)}
         >
           <Image
             src={product.images[0]}
             alt={product.title}
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1536px) 17vw, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-105"
           />
         </Link>
@@ -53,6 +55,7 @@ function ProductCard({ product }: { product: Product }) {
         <Link
           href={`/product/${product.slug}`}
           className="truncate text-base font-semibold text-foreground"
+          onClick={() => trackRecentlyViewedProduct(product)}
         >
           {product.title}
         </Link>
@@ -77,11 +80,20 @@ function ProductCard({ product }: { product: Product }) {
 export default function NewArrivals() {
   const [activeFilter, setActiveFilter] = useState<Filter>("All");
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     getProducts({ limit: 500, sort: "newest-arrivals" }).then((result) => {
       if (!cancelled) setNewArrivals(result.products.filter((product) => product.newArrival));
+    }).catch((error: unknown) => {
+      if (!cancelled) {
+        console.warn("Could not load new arrivals.", error);
+        setLoadError(true);
+      }
+    }).finally(() => {
+      if (!cancelled) setIsLoading(false);
     });
     return () => {
       cancelled = true;
@@ -97,14 +109,14 @@ export default function NewArrivals() {
   );
 
   return (
-    <section aria-labelledby="new-arrivals-heading" className="w-full py-20">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+    <section aria-labelledby="new-arrivals-heading" className="w-full py-20 xl:py-24">
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-8 2xl:px-12">
+        <div className="mb-10 flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
           <h2 id="new-arrivals-heading" className="text-3xl font-bold text-primary sm:text-4xl">
             New Arrivals
           </h2>
 
-          <div role="group" aria-label="Filter by category" className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Filter by category" className="flex flex-wrap items-center gap-2 lg:justify-end">
             {FILTERS.map((filter) => {
               const isActive = filter === activeFilter;
               return (
@@ -126,8 +138,18 @@ export default function NewArrivals() {
           </div>
         </div>
 
-        {visibleProducts.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {isLoading ? (
+          <div className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center">
+            <p className="text-base font-medium text-on-surface-variant">Loading products...</p>
+          </div>
+        ) : loadError ? (
+          <div className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center">
+            <p className="text-base font-medium text-on-surface-variant">
+              Products are unavailable. Check your Supabase connection and try again.
+            </p>
+          </div>
+        ) : visibleProducts.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 2xl:gap-8">
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

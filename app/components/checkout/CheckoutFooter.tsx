@@ -2,15 +2,15 @@ import Link from "next/link";
 import { Leaf } from "lucide-react";
 
 const supportLinks = [
-  { label: "Contact Us", href: "#" },
-  { label: "Shipping Policy", href: "#" },
-  { label: "Return Portal", href: "#" },
+  { label: "Contact Us", href: "/support#contact" },
+  { label: "Shipping Policy", href: "/policies#shipping" },
+  { label: "Returns", href: "/policies#returns" },
 ];
 
 const legalLinks = [
-  { label: "Privacy Policy", href: "#" },
-  { label: "Terms of Service", href: "#" },
-  { label: "Impact Report", href: "#" },
+  { label: "Privacy Policy", href: "/policies#privacy" },
+  { label: "Terms of Service", href: "/policies#terms" },
+  { label: "Impact Report", href: "/policies#impact" },
 ];
 
 export function CheckoutFooter() {

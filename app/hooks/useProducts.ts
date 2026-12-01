@@ -27,6 +27,7 @@ type ProductsResultState = {
   totalPages: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
+  error: string | null;
 };
 
 const EMPTY_RESULT_STATE: ProductsResultState = {
@@ -36,6 +37,7 @@ const EMPTY_RESULT_STATE: ProductsResultState = {
   totalPages: 1,
   hasNextPage: false,
   hasPreviousPage: false,
+  error: null,
 };
 
 export function useProducts({
@@ -83,7 +85,12 @@ export function useProducts({
         totalPages: response.totalPages,
         hasNextPage: response.hasNextPage,
         hasPreviousPage: response.hasPreviousPage,
+        error: null,
       });
+    }).catch((error: unknown) => {
+      if (cancelled) return;
+      console.warn("Could not load products.", error);
+      setResult({ ...EMPTY_RESULT_STATE, queryKey, error: "Products could not be loaded." });
     });
 
     return () => {
@@ -102,5 +109,6 @@ export function useProducts({
     sort,
     setSort,
     isLoading: result.queryKey !== queryKey,
+    loadError: result.queryKey === queryKey ? result.error : null,
   };
 }

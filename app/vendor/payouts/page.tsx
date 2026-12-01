@@ -619,13 +619,13 @@ export default function VendorPayoutsPage() {
             <span className="text-sm text-on-surface-variant">© {new Date().getFullYear()} All Rights Reserved</span>
           </div>
           <div className="flex flex-wrap justify-center gap-6">
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#vendor-terms" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Terms of Service
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#privacy" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Privacy Policy
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/support" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Support
             </a>
           </div>
@@ -735,7 +735,7 @@ export default function VendorPayoutsPage() {
                 </button>
                 <p className="mt-4 text-center text-[11px] text-outline">
                   By clicking confirm, you agree to our{" "}
-                  <a href="#" className="underline">
+                  <a href="/policies#payment-terms" className="underline">
                     payment terms
                   </a>
                   . Funds may take up to 24 hours to reflect.

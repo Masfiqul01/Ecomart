@@ -284,25 +284,25 @@ export default function VendorLoginPage() {
         </div>
         <div className="flex flex-wrap justify-center gap-6">
           <a
-            href="#"
+            href="/policies#vendor-terms"
             className="text-xs text-on-surface-variant transition-colors hover:text-primary hover:underline"
           >
             Vendor Guidelines
           </a>
           <a
-            href="#"
+            href="/support"
             className="text-xs text-on-surface-variant transition-colors hover:text-primary hover:underline"
           >
             Support Center
           </a>
           <a
-            href="#"
+            href="/policies#terms"
             className="text-xs text-on-surface-variant transition-colors hover:text-primary hover:underline"
           >
             Terms of Service
           </a>
           <a
-            href="#"
+            href="/policies#privacy"
             className="text-xs text-on-surface-variant transition-colors hover:text-primary hover:underline"
           >
             Privacy Policy

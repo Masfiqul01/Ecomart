@@ -26,22 +26,22 @@ export default function Hero() {
   return (
     <section
       aria-label="Hero"
-      className="relative flex min-h-140 w-full items-center overflow-hidden py-16 sm:h-150 sm:py-0 lg:h-175"
+      className="relative flex min-h-140 w-full items-center overflow-hidden py-16 sm:h-150 sm:py-0 lg:min-h-[720px] xl:min-h-[760px] 2xl:min-h-[820px]"
     >
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[url('/home/component1-mobile.png')] bg-cover bg-center bg-no-repeat sm:hidden"
       />
 
-      <div aria-hidden="true" className="absolute inset-0 hidden grid-cols-3 grid-rows-2 sm:grid">
-        {Array.from({ length: 6 }).map((_, i) => (
+      <div aria-hidden="true" className="absolute inset-0 hidden grid-cols-3 grid-rows-2 sm:grid xl:grid-cols-4">
+        {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className="relative overflow-hidden">
             <Image
               src="/home/component1.png"
               alt=""
               fill
               preload={i === 0}
-              sizes="34vw"
+              sizes="(min-width: 1280px) 25vw, 34vw"
               className="animate-hero-zoom object-cover object-center motion-reduce:animate-none"
             />
           </div>
@@ -55,17 +55,17 @@ export default function Hero() {
 
       <div
         ref={contentRef}
-        className="relative z-20 mx-auto flex w-full max-w-7xl flex-col items-start gap-4 px-6 sm:gap-6"
+        className="relative z-20 mx-auto flex w-full max-w-7xl flex-col items-start gap-4 px-6 sm:gap-6 lg:px-8 2xl:px-12"
       >
         <span className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-white">
           Verified Eco-Sellers
         </span>
 
-        <h1 className="max-w-2xl text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-2xl text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl xl:max-w-3xl xl:text-7xl">
           Shop Sustainably for a Greener Tomorrow
         </h1>
 
-        <p className="max-w-xl text-base text-white/90 sm:text-lg">
+        <p className="max-w-xl text-base text-white/90 sm:text-lg xl:max-w-2xl">
           Discover ethical brands and high-quality organic products delivered
           directly from local vendors to your doorstep.
         </p>
@@ -79,7 +79,7 @@ export default function Hero() {
             Browse Marketplace
           </Link>
           <Link
-            href="/vendor"
+            href="/vendor/register"
             ref={sellerTapRef}
             className="w-full touch-manipulation rounded-full border border-white/40 bg-white/15 px-6 py-3 text-center text-base font-semibold text-white backdrop-blur-md transition-transform duration-200 ease-out hover:scale-105 hover:bg-white/25 sm:w-auto"
           >

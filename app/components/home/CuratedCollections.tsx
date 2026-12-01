@@ -73,8 +73,8 @@ function CollectionCard({
 
 export default function CuratedCollections() {
   return (
-    <section aria-labelledby="curated-collections-heading" className="w-full py-20">
-      <div className="mx-auto max-w-7xl px-6">
+    <section aria-labelledby="curated-collections-heading" className="w-full py-20 xl:py-24">
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-8 2xl:px-12">
         <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2
@@ -89,7 +89,7 @@ export default function CuratedCollections() {
           </div>
 
           <Link
-            href="/collections"
+            href="/marketplace"
             className="group inline-flex items-center gap-1.5 text-base font-semibold text-primary"
           >
             View All Categories
@@ -97,46 +97,46 @@ export default function CuratedCollections() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-[1.05fr_1fr] xl:gap-8">
           <CollectionCard
-            href="/collections/organic-groceries"
+            href="/organic"
             imageSrc="/home/component2-im1.jpg"
             imageAlt="Woven basket filled with fresh bread, kale, tomatoes, and carrots"
             title="Organic Groceries"
             subtitle="Farm-to-table freshness guaranteed."
             showButton
             variant="large"
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            heightClassName="h-[380px] sm:h-[460px] lg:h-[620px]"
+            sizes="(min-width: 1280px) 48vw, (min-width: 1024px) 50vw, 100vw"
+            heightClassName="h-[380px] sm:h-[460px] lg:h-[620px] xl:h-[680px] 2xl:h-[720px]"
           />
 
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 xl:gap-8">
             <CollectionCard
-              href="/collections/sustainable-home"
+              href="/marketplace?category=Eco-Home"
               imageSrc="/home/component2-im2.jpg"
               imageAlt="Bright living room with a natural wood sofa and potted plants"
               title="Sustainable Home"
               subtitle="Shop Now"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              heightClassName="h-[220px] sm:h-[260px] lg:h-[300px]"
+              sizes="(min-width: 1280px) 46vw, (min-width: 1024px) 50vw, 100vw"
+              heightClassName="h-[220px] sm:h-[260px] lg:h-[300px] xl:h-[326px] 2xl:h-[346px]"
             />
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:gap-8">
               <CollectionCard
-                href="/collections/ethical-fashion"
+                href="/marketplace?category=Personal%20Care"
                 imageSrc="/home/component2-im3.jpg"
-                imageAlt="Folded organic cotton shirt beside an EcoMarket tote bag"
-                title="Ethical Fashion"
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                heightClassName="h-[200px] sm:h-[240px] lg:h-[296px]"
+                imageAlt="Personal care products made with natural ingredients"
+                title="Personal Care"
+                sizes="(min-width: 1280px) 23vw, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                heightClassName="h-[200px] sm:h-[240px] lg:h-[296px] xl:h-[326px] 2xl:h-[346px]"
               />
               <CollectionCard
-                href="/collections/bulk-pantry"
+                href="/groceries"
                 imageSrc="/home/component2-im4.jpg"
                 imageAlt="Glass jars of oats, quinoa, lentils, almonds, and granola on a wooden counter"
                 title="Bulk Pantry"
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                heightClassName="h-[200px] sm:h-[240px] lg:h-[296px]"
+                sizes="(min-width: 1280px) 23vw, (min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                heightClassName="h-[200px] sm:h-[240px] lg:h-[296px] xl:h-[326px] 2xl:h-[346px]"
               />
             </div>
           </div>

@@ -78,11 +78,19 @@ function VendorCard({ vendor }: { vendor: TopVendor }) {
 }
 
 export default async function TopRatedVendors() {
-  const topVendors = await fetchTopVendors(6);
+  let topVendors: TopVendor[] = [];
+  let loadError = false;
+
+  try {
+    topVendors = await fetchTopVendors(8);
+  } catch (error) {
+    console.warn("Could not load featured vendors.", error);
+    loadError = true;
+  }
 
   return (
-    <section aria-labelledby="top-rated-vendors-heading" className="w-full bg-surface py-20">
-      <div className="mx-auto max-w-7xl px-6">
+    <section aria-labelledby="top-rated-vendors-heading" className="w-full bg-surface py-20 xl:py-24">
+      <div className="mx-auto w-full max-w-7xl px-6 lg:px-8 2xl:px-12">
         <div className="mx-auto mb-12 max-w-2xl text-center">
           <h2 id="top-rated-vendors-heading" className="text-3xl font-bold text-primary sm:text-4xl">
             Top Rated Vendors
@@ -93,7 +101,7 @@ export default async function TopRatedVendors() {
         </div>
 
         {topVendors.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-8">
             {topVendors.map((vendor) => (
               <VendorCard key={vendor.id} vendor={vendor} />
             ))}
@@ -107,7 +115,9 @@ export default async function TopRatedVendors() {
               <Store className="h-8 w-8 text-primary" />
             </div>
             <p className="text-base font-medium text-on-surface-variant">
-              No featured vendors available yet.
+              {loadError
+                ? "Vendor listings are unavailable. Check your Supabase connection and try again."
+                : "No featured vendors available yet."}
             </p>
           </div>
         )}

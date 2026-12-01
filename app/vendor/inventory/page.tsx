@@ -596,13 +596,13 @@ export default function VendorInventoryPage() {
             <p className="text-sm text-on-surface-variant">© {new Date().getFullYear()} EcoMart Vendor Solutions</p>
           </div>
           <div className="flex flex-wrap justify-center gap-6">
-            <a href="#" className="text-sm text-on-surface-variant transition-all hover:text-primary hover:underline">
+            <a href="/policies#vendor-terms" className="text-sm text-on-surface-variant transition-all hover:text-primary hover:underline">
               Terms of Service
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-all hover:text-primary hover:underline">
+            <a href="/policies#privacy" className="text-sm text-on-surface-variant transition-all hover:text-primary hover:underline">
               Privacy Policy
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-all hover:text-primary hover:underline">
+            <a href="/support" className="text-sm text-on-surface-variant transition-all hover:text-primary hover:underline">
               Support
             </a>
           </div>

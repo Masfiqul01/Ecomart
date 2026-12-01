@@ -1,0 +1,59 @@
+import Link from "next/link";
+import Navbar from "@/app/components/Navbar";
+import Footer from "@/app/components/layout/Footer";
+import ProductGrid from "@/app/components/products/ProductGrid";
+import { CATEGORIES, type ProductCategory } from "@/data/products";
+
+type MarketplacePageProps = {
+  searchParams: Promise<{ search?: string | string[]; category?: string | string[] }>;
+};
+
+function firstValue(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function MarketplacePage({ searchParams }: MarketplacePageProps) {
+  const params = await searchParams;
+  const search = firstValue(params.search)?.trim() ?? "";
+  const requestedCategory = firstValue(params.category);
+  const category: ProductCategory | undefined = CATEGORIES.find((item) => item === requestedCategory);
+
+  return (
+    <>
+      <Navbar />
+      <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <header className="mb-8">
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary">EcoMarket</p>
+          <h1 className="mt-2 text-3xl font-bold text-foreground sm:text-4xl">
+            {search ? `Search results for "${search}"` : category ?? "Explore the Marketplace"}
+          </h1>
+          <p className="mt-2 max-w-2xl text-on-surface-variant">
+            Discover thoughtful products from trusted sustainable sellers.
+          </p>
+        </header>
+
+        <nav aria-label="Shop by category" className="mb-8 flex flex-wrap gap-2">
+          <Link
+            href="/marketplace"
+            className={`rounded-full px-4 py-2 text-sm font-semibold ${!category ? "bg-primary text-white" : "bg-white text-foreground"}`}
+          >
+            All products
+          </Link>
+          {CATEGORIES.map((item) => (
+            <Link
+              key={item}
+              href={`/marketplace?category=${encodeURIComponent(item)}`}
+              aria-current={category === item ? "page" : undefined}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ${category === item ? "bg-primary text-white" : "bg-white text-foreground"}`}
+            >
+              {item}
+            </Link>
+          ))}
+        </nav>
+
+        <ProductGrid category={category} search={search || undefined} itemsPerPage={12} />
+      </main>
+      <Footer />
+    </>
+  );
+}

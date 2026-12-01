@@ -30,6 +30,8 @@ export default function AccountDashboardPage() {
   const { logout } = useAuth();
   const { productIds } = useWishlist();
   const [orders, setOrders] = useState<RealOrder[]>([]);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -37,8 +39,15 @@ export default function AccountDashboardPage() {
     fetchCustomerOrders(customer.id).then(setOrders);
   }, [customer]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    setLogoutError(null);
+    setIsLoggingOut(true);
+    const result = await logout();
+    if (!result.success) {
+      setLogoutError(result.error);
+      setIsLoggingOut(false);
+      return;
+    }
     router.push("/");
   };
 
@@ -77,13 +86,17 @@ export default function AccountDashboardPage() {
                   <p className="text-on-surface-variant">{customer.email}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-lg border-2 border-error px-6 py-2 text-sm font-medium text-error transition-all hover:bg-error hover:text-white active:scale-95"
-              >
-                Log Out
-              </button>
+              <div className="flex flex-col items-end gap-2">
+                {logoutError && <p role="alert" className="text-xs font-medium text-red-600">{logoutError}</p>}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="rounded-lg border-2 border-error px-6 py-2 text-sm font-medium text-error transition-all hover:bg-error hover:text-white active:scale-95 disabled:opacity-60"
+                >
+                  Log Out
+                </button>
+              </div>
             </section>
 
             <section className="grid grid-cols-1 gap-6 sm:grid-cols-3">

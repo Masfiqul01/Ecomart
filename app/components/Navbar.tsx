@@ -46,16 +46,16 @@ export default function Navbar() {
       ref={headerRef}
       className="sticky top-0 z-50 w-full bg-surface shadow-[0px_12px_32px_rgba(0,0,0,0.12)]"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-2 sm:px-6">
-        <div className="flex items-center gap-12">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8 2xl:px-12">
+        <div className="flex min-w-0 items-center gap-8 lg:gap-10 xl:gap-14">
           <Link
             href="/"
-            className="text-xl font-bold leading-none tracking-[-0.01em] text-primary sm:text-2xl sm:leading-tight md:text-[32px] md:leading-10"
+            className="shrink-0 text-xl font-bold leading-none text-primary sm:text-2xl sm:leading-tight md:text-[32px] md:leading-10"
           >
             EcoMarket
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-6 text-base md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-5 text-base md:flex lg:gap-6 xl:gap-8">
             {navLinks.map((link) => {
               const isActive = link.href !== "#" && pathname === link.href;
               return (
@@ -76,19 +76,20 @@ export default function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-6">
-          <div className="relative hidden lg:block">
+        <div className="flex shrink-0 items-center gap-4 lg:gap-6 xl:gap-8">
+          <form action="/marketplace" role="search" className="relative hidden lg:block">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant"
             />
             <input
-              type="text"
+              type="search"
+              name="search"
               aria-label="Search marketplace"
               placeholder="Search marketplace..."
-              className="w-64 rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container"
+              className="w-64 rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container xl:w-80 2xl:w-96"
             />
-          </div>
+          </form>
 
           <div className="flex items-center gap-1 sm:gap-3">
             <Link
@@ -150,18 +151,19 @@ export default function Navbar() {
           id="mobile-menu"
           className="w-full border-t border-outline-variant bg-surface px-6 py-4 md:hidden"
         >
-          <div className="relative mb-4">
+          <form action="/marketplace" role="search" className="relative mb-4">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant"
             />
             <input
-              type="text"
+              type="search"
+              name="search"
               aria-label="Search marketplace"
               placeholder="Search marketplace..."
               className="w-full rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container"
             />
-          </div>
+          </form>
 
           <nav aria-label="Main" className="flex flex-col gap-4 text-base">
             {navLinks.map((link) => (

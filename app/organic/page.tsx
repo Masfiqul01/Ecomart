@@ -17,6 +17,8 @@ export default function OrganicPage() {
     let cancelled = false;
     getVendorsForCategory("Fresh Produce").then((options) => {
       if (!cancelled) setVendorOptions(options);
+    }).catch((error: unknown) => {
+      if (!cancelled) console.warn("Could not load organic vendor filters.", error);
     });
     return () => {
       cancelled = true;

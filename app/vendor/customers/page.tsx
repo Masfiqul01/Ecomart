@@ -693,13 +693,13 @@ export default function VendorCustomersPage() {
               <p className="text-sm text-on-surface-variant">© {new Date().getFullYear()} EcoMart Vendor Solutions</p>
             </div>
             <div className="flex gap-6">
-              <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+              <a href="/policies#vendor-terms" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
                 Terms of Service
               </a>
-              <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+              <a href="/policies#privacy" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
                 Privacy Policy
               </a>
-              <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+              <a href="/support" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
                 Support
               </a>
             </div>

@@ -30,8 +30,8 @@ type AuthContextValue = {
   verifySignupOtp: (email: string, token: string) => Promise<AuthResult>;
   resendSignupOtp: (email: string) => Promise<AuthResult>;
   login: (identifier: string, password: string) => Promise<AuthResult>;
-  logout: () => void;
-  updateProfile: (updates: ProfileUpdate) => Promise<void>;
+  logout: () => Promise<AuthResult>;
+  updateProfile: (updates: ProfileUpdate) => Promise<AuthResult>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -44,13 +44,22 @@ type ProfileRow = {
   created_at: string;
 };
 
-function toCustomer(authUser: { id: string; email?: string | null }, profile: ProfileRow): Customer {
+function metadataString(metadata: Record<string, unknown>, key: string) {
+  const value = metadata[key];
+  return typeof value === "string" ? value : null;
+}
+
+function toCustomer(
+  authUser: { id: string; email?: string | null; user_metadata?: Record<string, unknown> },
+  profile: ProfileRow
+): Customer {
+  const metadata = authUser.user_metadata ?? {};
   return {
     id: authUser.id,
-    name: profile.full_name ?? "",
+    name: profile.full_name ?? metadataString(metadata, "full_name") ?? metadataString(metadata, "name") ?? "",
     email: authUser.email ?? "",
     phone: profile.phone ?? "",
-    avatar: profile.avatar_url,
+    avatar: profile.avatar_url ?? metadataString(metadata, "avatar_url") ?? metadataString(metadata, "picture"),
     joinedDate: profile.created_at.slice(0, 10),
   };
 }
@@ -87,15 +96,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (active) setIsLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (!session?.user) {
         setUser(null);
         return;
       }
-      const profile = await fetchProfile(session.user.id);
-      if (!active) return;
-      setUser(profile?.role === "customer" ? toCustomer(session.user, profile) : null);
+      const authUser = session.user;
+      queueMicrotask(() => {
+        void fetchProfile(authUser.id).then((profile) => {
+          if (!active) return;
+          setUser(profile?.role === "customer" ? toCustomer(authUser, profile) : null);
+        });
+      });
     });
 
     return () => {
@@ -135,12 +148,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? await supabase.auth.signUp({
           email,
           password,
-          options: { data: { role: "customer", full_name: name, phone } },
+          options: { data: { full_name: name, phone } },
         })
       : await supabase.auth.signUp({
           phone,
           password,
-          options: { data: { role: "customer", full_name: name } },
+          options: { data: { full_name: name } },
         });
 
     if (error) {
@@ -233,15 +246,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: true };
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async (): Promise<AuthResult> => {
+    const { error } = await supabase.auth.signOut();
+    if (error) return { success: false, error: error.message };
     setUser(null);
-    void supabase.auth.signOut();
+    return { success: true };
   }, []);
 
   /** Updates both the profile row and the live session state in one go. */
   const updateProfile = useCallback(
-    async (updates: ProfileUpdate) => {
-      if (!user) return;
+    async (updates: ProfileUpdate): Promise<AuthResult> => {
+      if (!user) return { success: false, error: "You must be signed in to update your profile." };
+      if (updates.email !== undefined && updates.email !== user.email && !isValidEmail(updates.email)) {
+        return { success: false, error: "Please enter a valid email address." };
+      }
 
       const profileUpdates: Record<string, unknown> = {};
       if (updates.name !== undefined) profileUpdates.full_name = updates.name;
@@ -252,17 +270,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (Object.keys(profileUpdates).length > 0) {
-        await supabase.from("profiles").update(profileUpdates).eq("id", user.id);
+        const { error } = await supabase
+          .from("profiles")
+          .update(profileUpdates)
+          .eq("id", user.id)
+          .select("id")
+          .single();
+        if (error) return { success: false, error: error.message };
       }
 
       // Changing email goes through Supabase's own confirmation flow rather
       // than a plain column update — it only takes effect once the user
       // clicks the link sent to the new address.
       if (updates.email !== undefined && updates.email !== user.email) {
-        await supabase.auth.updateUser({ email: updates.email });
+        const { error } = await supabase.auth.updateUser({ email: updates.email.trim() });
+        if (error) return { success: false, error: error.message };
       }
 
-      setUser({ ...user, ...updates });
+      setUser({ ...user, ...updates, email: user.email });
+      return { success: true };
     },
     [user]
   );

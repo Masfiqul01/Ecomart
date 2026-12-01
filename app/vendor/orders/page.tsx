@@ -729,13 +729,13 @@ export default function VendorOrdersPage() {
             <footer className="flex flex-col items-center justify-between gap-4 border-t border-outline-variant py-8 text-on-surface-variant sm:flex-row">
               <p className="text-sm">© {new Date().getFullYear()} EcoMart Vendor Solutions</p>
               <div className="flex flex-wrap justify-center gap-6 text-sm">
-                <a href="#" className="transition-colors hover:text-primary">
+                <a href="/policies#vendor-terms" className="transition-colors hover:text-primary">
                   Terms of Service
                 </a>
-                <a href="#" className="transition-colors hover:text-primary">
+                <a href="/policies#privacy" className="transition-colors hover:text-primary">
                   Privacy Policy
                 </a>
-                <a href="#" className="transition-colors hover:text-primary">
+                <a href="/support" className="transition-colors hover:text-primary">
                   Support
                 </a>
               </div>

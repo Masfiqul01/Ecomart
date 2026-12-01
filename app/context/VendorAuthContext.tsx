@@ -29,7 +29,7 @@ type VendorAuthContextValue = {
   verifySignupOtp: (email: string, token: string, businessName: string) => Promise<VendorAuthResult>;
   resendSignupOtp: (email: string) => Promise<VendorAuthResult>;
   login: (email: string, password: string) => Promise<VendorAuthResult>;
-  logout: () => void;
+  logout: () => Promise<VendorAuthResult>;
   setVendorAvatar: (url: string) => void;
 };
 
@@ -83,12 +83,34 @@ async function fetchVendorSession(userId: string): Promise<VendorSessionRow | nu
  * authenticated session (RLS: auth.uid() = id), so this only runs once the
  * account is confirmed. */
 async function seedVendorProfile(userId: string, businessName: string) {
-  await supabase.from("vendor_profiles").upsert({
+  const { error } = await supabase.from("vendor_profiles").upsert({
     id: userId,
     business_name: businessName,
     shop_name: businessName,
     slug: `vendor-${userId}`,
   });
+  if (error) return { success: false as const, error: error.message };
+  return { success: true as const };
+}
+
+type VendorSignupPayload =
+  | { error: string }
+  | { session: null | { access_token: string; refresh_token: string } };
+
+function isVendorSignupPayload(value: unknown): value is VendorSignupPayload {
+  if (!isRecord(value)) return false;
+  if ("error" in value) return typeof value.error === "string";
+  if (!("session" in value)) return false;
+  if (value.session === null) return true;
+  return (
+    isRecord(value.session) &&
+    typeof value.session.access_token === "string" &&
+    typeof value.session.refresh_token === "string"
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 /**
@@ -114,15 +136,19 @@ export function VendorAuthProvider({ children }: { children: ReactNode }) {
       if (active) setIsLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (!session?.user) {
         setVendor(null);
         return;
       }
-      const row = await fetchVendorSession(session.user.id);
-      if (!active) return;
-      setVendor(row?.role === "vendor" ? toVendorAccount(session.user, row) : null);
+      const authUser = session.user;
+      queueMicrotask(() => {
+        void fetchVendorSession(authUser.id).then((row) => {
+          if (!active) return;
+          setVendor(row?.role === "vendor" ? toVendorAccount(authUser, row) : null);
+        });
+      });
     });
 
     return () => {
@@ -139,11 +165,8 @@ export function VendorAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /**
-   * Creates the Supabase Auth user for the vendor but doesn't sign them in
-   * yet — `enable_confirmations` is on (see supabase/config.toml), so this
-   * sends a 6-digit OTP to their email instead of returning a session. The
-   * account (and the seed vendor_profiles row) is only finalized once
-   * `verifySignupOtp` succeeds, in Step 1 of the registration wizard.
+   * The server creates the Auth user and assigns its vendor role. When email
+   * confirmation is enabled, the vendor profile is seeded after OTP verification.
    */
   const startSignup = useCallback(async (input: VendorSignupInput): Promise<StartVendorSignupResult> => {
     const fullName = input.fullName.trim();
@@ -165,35 +188,50 @@ export function VendorAuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: passwordError };
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { role: "vendor", full_name: fullName, phone } },
-    });
-
-    if (error) {
-      const message = error.message.toLowerCase().includes("already registered")
-        ? "A vendor account with this email already exists."
-        : error.message;
-      return { success: false, error: message };
+    let response: Response;
+    try {
+      response = await fetch("/api/auth/vendor-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, businessName, email, phone, password }),
+      });
+    } catch {
+      return { success: false, error: "Unable to connect. Please try again." };
     }
 
-    if (data.user && data.user.identities && data.user.identities.length === 0) {
-      return { success: false, error: "A vendor account with this email already exists." };
-    }
-
-    if (!data.user) {
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch {
       return { success: false, error: "Something went wrong creating your account." };
     }
 
-    // A session came back immediately — the project's "Confirm email"
-    // setting is off, so there's no OTP to send; finalize right away like
-    // signup used to work.
-    if (data.session) {
-      await seedVendorProfile(data.user.id, businessName);
-      const row = await fetchVendorSession(data.user.id);
-      if (row?.role === "vendor") setVendor(toVendorAccount(data.user, row));
-      await Promise.all([recordLoginActivity(data.user.id, true), recordSession(data.user.id)]);
+    if (!isVendorSignupPayload(payload)) {
+      return { success: false, error: "Something went wrong creating your account." };
+    }
+
+    if ("error" in payload || !response.ok) {
+      return {
+        success: false,
+        error: "error" in payload ? payload.error : "Something went wrong creating your account.",
+      };
+    }
+
+    if (payload.session) {
+      const { data, error } = await supabase.auth.setSession(payload.session);
+      if (error || !data.session) {
+        return { success: false, error: error?.message ?? "Could not start your vendor session." };
+      }
+
+      const seedResult = await seedVendorProfile(data.session.user.id, businessName);
+      if (!seedResult.success) {
+        await supabase.auth.signOut({ scope: "local" });
+        return seedResult;
+      }
+
+      const row = await fetchVendorSession(data.session.user.id);
+      if (row?.role === "vendor") setVendor(toVendorAccount(data.session.user, row));
+      await Promise.all([recordLoginActivity(data.session.user.id, true), recordSession(data.session.user.id)]);
       return { success: true, otpRequired: false };
     }
 
@@ -218,7 +256,11 @@ export function VendorAuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: error?.message ?? "Invalid or expired code. Please try again." };
       }
 
-      await seedVendorProfile(data.user.id, businessName);
+      const seedResult = await seedVendorProfile(data.user.id, businessName);
+      if (!seedResult.success) {
+        await supabase.auth.signOut({ scope: "local" });
+        return seedResult;
+      }
 
       const row = await fetchVendorSession(data.user.id);
       if (row?.role === "vendor") setVendor(toVendorAccount(data.user, row));
@@ -266,9 +308,11 @@ export function VendorAuthProvider({ children }: { children: ReactNode }) {
     return { success: true };
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async (): Promise<VendorAuthResult> => {
+    const { error } = await supabase.auth.signOut();
+    if (error) return { success: false, error: error.message };
     setVendor(null);
-    void supabase.auth.signOut();
+    return { success: true };
   }, []);
 
   /** Reflects a freshly-uploaded store logo into the live session immediately, without waiting for a refetch. */

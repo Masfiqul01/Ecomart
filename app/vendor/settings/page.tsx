@@ -986,13 +986,13 @@ export default function VendorSettingsPage() {
         <footer className="mx-auto mt-4 flex w-full flex-col items-center justify-between gap-4 border-t border-outline-variant bg-surface-container-low p-6 opacity-80 sm:flex-row sm:p-8">
           <p className="text-sm text-on-surface-variant">© {new Date().getFullYear()} EcoMart Vendor Solutions</p>
           <div className="flex flex-wrap justify-center gap-6">
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#vendor-terms" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Terms of Service
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#privacy" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Privacy Policy
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/support" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Support
             </a>
           </div>

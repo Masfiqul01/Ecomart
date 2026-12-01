@@ -1,0 +1,36 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/{allPaths=**} {
+      allow read, write: if userPath(uid);
+    }
+
+    match /vendors/{vendorOwnerId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if userPath(vendorOwnerId);
+    }
+
+    match /products/{vendorOwnerId}/{productId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if userPath(vendorOwnerId);
+    }
+
+    match /reviews/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow write: if userPath(uid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

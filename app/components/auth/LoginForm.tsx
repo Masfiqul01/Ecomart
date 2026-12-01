@@ -2,9 +2,11 @@
 
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
-import { FacebookIcon, GoogleIcon } from "./SocialIcons";
+import { getSafeInternalPath } from "@/lib/auth-redirect";
+import { GoogleAuthButton } from "./GoogleAuthButton";
+import { FacebookIcon } from "./SocialIcons";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface py-3 pl-10 pr-4 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container/50";
@@ -22,6 +24,23 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
   const { login } = useAuth();
   const router = useRouter();
 
+  useEffect(() => {
+    const authError = new URLSearchParams(window.location.search).get("authError");
+    const message =
+      authError === "provider"
+        ? "Google sign-in is not available yet. Please use email and password."
+        : authError === "callback"
+          ? "Google sign-in could not be completed. Please try again."
+          : null;
+    if (!message) return;
+
+    const timer = window.setTimeout(() => setError(message), 0);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("authError");
+    window.history.replaceState(null, "", url);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
@@ -38,7 +57,7 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
       return;
     }
 
-    router.push("/account");
+    router.push(getSafeInternalPath(new URLSearchParams(window.location.search).get("next")));
   };
 
   return (
@@ -136,16 +155,15 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
       </div>
 
       <div className="grid grid-cols-2 gap-3">
+        <GoogleAuthButton
+          label="Google"
+          className="flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-60"
+        />
         <button
           type="button"
-          className="flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-white"
-        >
-          <GoogleIcon className="h-5 w-5" />
-          Google
-        </button>
-        <button
-          type="button"
-          className="flex items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-white"
+          disabled
+          title="Facebook sign-in is not configured yet."
+          className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface px-4 py-2.5 text-sm font-medium text-foreground opacity-60"
         >
           <FacebookIcon className="h-5 w-5" />
           Facebook

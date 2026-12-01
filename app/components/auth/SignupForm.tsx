@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { EmailOtpVerification, type OtpActionResult } from "@/app/components/auth/EmailOtpVerification";
+import { getSafeInternalPath } from "@/lib/auth-redirect";
+import { GoogleAuthButton } from "./GoogleAuthButton";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface py-3 pl-10 pr-4 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container/50";
@@ -67,13 +69,13 @@ export function SignupForm({ onSwitchToLogin }: SignupFormProps) {
       return;
     }
 
-    router.push("/account");
+    router.push(getSafeInternalPath(new URLSearchParams(window.location.search).get("next")));
   };
 
   const handleVerifyOtp = async (code: string): Promise<OtpActionResult> => {
     const result = await verifySignupOtp(contact, code);
     if (result.success) {
-      router.push("/account");
+      router.push(getSafeInternalPath(new URLSearchParams(window.location.search).get("next")));
     }
     return result;
   };
@@ -263,6 +265,17 @@ export function SignupForm({ onSwitchToLogin }: SignupFormProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {stage === "form" && (
+        <>
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-grow bg-outline-variant" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-outline">Or sign up with</span>
+            <div className="h-px flex-grow bg-outline-variant" />
+          </div>
+          <GoogleAuthButton />
+        </>
+      )}
 
       <p className="mt-6 text-center text-sm text-on-surface-variant">
         Already have an account?{" "}

@@ -28,6 +28,8 @@ export default function ElectronicsPage() {
     let cancelled = false;
     getVendorsForCategory("Electronics").then((options) => {
       if (!cancelled) setVendorOptions(options);
+    }).catch((error: unknown) => {
+      if (!cancelled) console.warn("Could not load electronics vendor filters.", error);
     });
     return () => {
       cancelled = true;

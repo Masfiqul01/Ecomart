@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Leaf,
@@ -37,9 +38,18 @@ export function VendorSidebar({ isOpen, onClose }: VendorSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useVendorAuth();
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    setLogoutError(null);
+    setIsLoggingOut(true);
+    const result = await logout();
+    if (!result.success) {
+      setLogoutError(result.error);
+      setIsLoggingOut(false);
+      return;
+    }
     router.push("/vendor/login");
   };
 
@@ -107,10 +117,12 @@ export function VendorSidebar({ isOpen, onClose }: VendorSidebarProps) {
         </nav>
 
         <div className="mt-auto border-t border-outline-variant pt-4">
+          {logoutError && <p role="alert" className="mb-2 text-xs font-medium text-red-600">{logoutError}</p>}
           <button
             type="button"
             onClick={handleLogout}
-            className="group flex w-full items-center gap-3 rounded-lg px-3 py-3 text-on-surface-variant transition-colors hover:bg-error-container/10 hover:text-error"
+            disabled={isLoggingOut}
+            className="group flex w-full items-center gap-3 rounded-lg px-3 py-3 text-on-surface-variant transition-colors hover:bg-error-container/10 hover:text-error disabled:opacity-60"
           >
             <LogOut aria-hidden="true" className="h-5 w-5" />
             <span className="text-sm">Logout</span>

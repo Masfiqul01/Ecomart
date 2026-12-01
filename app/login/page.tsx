@@ -65,13 +65,13 @@ export default function LoginPage() {
       <footer className="flex w-full flex-col items-center gap-4 border-t border-outline-variant/30 bg-surface px-4 py-6 sm:flex-row sm:justify-between sm:px-6">
         <p className="text-xs text-on-surface-variant">© {year} EcoMarket. All rights reserved.</p>
         <div className="flex gap-6">
-          <Link href="#" className="text-xs text-on-surface-variant transition-colors hover:text-primary">
+          <Link href="/policies#privacy" className="text-xs text-on-surface-variant transition-colors hover:text-primary">
             Privacy Policy
           </Link>
-          <Link href="#" className="text-xs text-on-surface-variant transition-colors hover:text-primary">
+          <Link href="/policies#terms" className="text-xs text-on-surface-variant transition-colors hover:text-primary">
             Terms of Service
           </Link>
-          <Link href="#" className="text-xs text-on-surface-variant transition-colors hover:text-primary">
+          <Link href="/support" className="text-xs text-on-surface-variant transition-colors hover:text-primary">
             Help Center
           </Link>
         </div>

@@ -198,13 +198,25 @@ function toProduct(row: RawProductRow): Product {
  * plain in-memory array — the catalog is small enough that filtering,
  * sorting, and scoring against it in JS (below) is simpler and safer than
  * splitting that logic between PostgREST filters and application code, and
- * an uncached fetch means stock/price changes (e.g. from a real checkout)
- * are always reflected on the next call rather than served stale.
+ * a fresh request means stock/price changes (e.g. from a real checkout) are
+ * reflected on the next call rather than served stale.
  */
+let activeProductsRequest: Promise<Product[]> | null = null;
+
 async function fetchActiveProducts(): Promise<Product[]> {
-  const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("status", "active");
-  if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as RawProductRow[]).map(toProduct);
+  if (!activeProductsRequest) {
+    activeProductsRequest = (async () => {
+      const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("status", "active");
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as unknown as RawProductRow[]).map(toProduct);
+    })();
+  }
+
+  try {
+    return await activeProductsRequest;
+  } finally {
+    activeProductsRequest = null;
+  }
 }
 
 /**
@@ -254,7 +266,19 @@ export async function getProducts(params: GetProductsParams = {}): Promise<GetPr
 
   if (search && search.trim()) {
     const query = search.trim().toLowerCase();
-    visible = visible.filter((product) => product.title.toLowerCase().includes(query));
+    visible = visible.filter((product) =>
+      [
+        product.title,
+        product.description,
+        product.shortDescription,
+        product.brand,
+        product.subcategory,
+        product.vendor,
+        ...(product.tags ?? []),
+      ]
+        .filter((value): value is string => Boolean(value))
+        .some((value) => value.toLowerCase().includes(query))
+    );
   }
 
   const sorted = sortProducts(visible, sort);
@@ -318,9 +342,16 @@ function toVendor(vendorProfile: Awaited<ReturnType<typeof fetchVendorBySlug>>):
  * the same public vendor RPC the storefront's vendor pages already use).
  */
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
-  const products = await fetchActiveProducts();
-  const product = products.find((candidate) => candidate.slug === slug);
-  if (!product) return null;
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("status", "active")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+
+  const product = toProduct(data as unknown as RawProductRow);
 
   const { data: vendorRow } = await supabase
     .from("vendor_profiles")

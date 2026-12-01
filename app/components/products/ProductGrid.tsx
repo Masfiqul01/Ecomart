@@ -67,8 +67,19 @@ export default function ProductGrid({ category, filters, search, itemsPerPage = 
     [subcategories, vendorId, minRating, minPrice, maxPrice]
   );
 
-  const { products, total, page, setPage, totalPages, hasNextPage, hasPreviousPage, sort, setSort, isLoading } =
-    useProducts({ category, filters: queryFilters, search, itemsPerPage });
+  const {
+    products,
+    total,
+    page,
+    setPage,
+    totalPages,
+    hasNextPage,
+    hasPreviousPage,
+    sort,
+    setSort,
+    isLoading,
+    loadError,
+  } = useProducts({ category, filters: queryFilters, search, itemsPerPage });
 
   return (
     <div>
@@ -76,6 +87,10 @@ export default function ProductGrid({ category, filters, search, itemsPerPage = 
 
       {isLoading ? (
         <ProductGridSkeleton />
+      ) : loadError ? (
+        <p role="alert" className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
+          Products are temporarily unavailable. Check your connection and try again.
+        </p>
       ) : products.length > 0 ? (
         <>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

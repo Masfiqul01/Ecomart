@@ -101,16 +101,16 @@ export default function VendorRegisterPage() {
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
           <span className="text-lg font-bold text-primary">EcoMarket</span>
           <div className="flex flex-wrap justify-center gap-6">
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#privacy" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Privacy Policy
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#vendor-terms" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Terms of Service
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/policies#compliance" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Compliance
             </a>
-            <a href="#" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
+            <a href="/support#security" className="text-sm text-on-surface-variant transition-colors hover:text-primary">
               Security Documentation
             </a>
           </div>
