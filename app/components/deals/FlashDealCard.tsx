@@ -74,8 +74,8 @@ export function FlashDealCard({ product }: FlashDealCardProps) {
         </div>
 
         <div className="flex items-baseline gap-2">
-          <span className="text-lg font-bold text-primary">${effectivePrice.toFixed(2)}</span>
-          <span className="text-sm text-on-surface-variant line-through">${product.price.toFixed(2)}</span>
+          <span className="text-lg font-bold text-primary">৳{effectivePrice.toLocaleString("en-BD")}</span>
+          <span className="text-sm text-on-surface-variant line-through">৳{product.price.toLocaleString("en-BD")}</span>
         </div>
 
         <div className="space-y-1">

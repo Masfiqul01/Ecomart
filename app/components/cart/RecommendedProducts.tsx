@@ -46,7 +46,7 @@ export function RecommendedProducts({ excludeIds }: RecommendedProductsProps) {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-foreground">{product.title}</p>
-              <p className="text-sm font-semibold text-primary">${getEffectivePrice(product).toFixed(2)}</p>
+              <p className="text-sm font-semibold text-primary">৳{getEffectivePrice(product).toLocaleString("en-BD")}</p>
             </div>
           </Link>
         ))}

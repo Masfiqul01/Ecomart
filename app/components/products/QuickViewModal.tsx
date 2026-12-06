@@ -104,11 +104,11 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
 
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-2xl font-bold text-foreground">
-                  ${getEffectivePrice(product).toFixed(2)}
+                  ৳{getEffectivePrice(product).toLocaleString("en-BD")}
                 </span>
                 {product.salePrice !== null && product.salePrice < product.price && (
                   <span className="text-base text-on-surface-variant line-through">
-                    ${product.price.toFixed(2)}
+                    ৳{product.price.toLocaleString("en-BD")}
                   </span>
                 )}
                 {product.unit && <span className="text-sm text-on-surface-variant">/ {product.unit}</span>}

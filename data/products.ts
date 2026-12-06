@@ -38,6 +38,9 @@ export type Product = {
   slug: string;
   description: string;
   price: number;
+  priceIsEstimated?: boolean;
+  priceCurrency?: string;
+  priceSourceNote?: string;
   salePrice: number | null;
   images: string[];
   category: ProductCategory;

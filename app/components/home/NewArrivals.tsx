@@ -61,7 +61,7 @@ function ProductCard({ product }: { product: Product }) {
         </Link>
 
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-lg font-bold text-foreground">${product.price.toFixed(2)}</span>
+          <span className="text-lg font-bold text-foreground">৳{product.price.toLocaleString("en-BD")}</span>
 
           <button
             type="button"

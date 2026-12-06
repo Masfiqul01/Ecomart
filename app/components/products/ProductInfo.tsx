@@ -48,10 +48,11 @@ export function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-3xl font-bold text-foreground">${effectivePrice.toFixed(2)}</span>
+        <span className="text-3xl font-bold text-foreground">৳{effectivePrice.toLocaleString("en-BD")}</span>
+        {product.priceIsEstimated && <span className="ml-2 rounded-full bg-secondary-container px-2 py-1 text-xs font-semibold text-primary">Estimated price</span>}
         {onSale && (
           <>
-            <span className="text-lg text-on-surface-variant line-through">${product.price.toFixed(2)}</span>
+            <span className="text-lg text-on-surface-variant line-through">৳{product.price.toLocaleString("en-BD")}</span>
             <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-white">
               -{product.discount}%
             </span>

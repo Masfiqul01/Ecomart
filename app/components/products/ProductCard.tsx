@@ -59,6 +59,11 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
                 -{product.discount}%
               </span>
             )}
+            {product.priceIsEstimated && (
+              <span className="rounded-full bg-secondary-container px-2.5 py-1 text-[11px] font-semibold text-primary shadow-sm">
+                Estimated BDT
+              </span>
+            )}
           </div>
 
           <button
@@ -113,10 +118,10 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
         </div>
 
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-bold text-foreground">${effectivePrice.toFixed(2)}</span>
+          <span className="text-lg font-bold text-foreground">৳{effectivePrice.toLocaleString("en-BD")}</span>
           {onSale && (
             <span className="text-sm text-on-surface-variant line-through">
-              ${product.price.toFixed(2)}
+              ৳{product.price.toLocaleString("en-BD")}
             </span>
           )}
         </div>

@@ -98,6 +98,9 @@ type RawProductRow = {
   description: string | null;
   short_description: string | null;
   price: number | string;
+  price_is_estimated: boolean | null;
+  price_currency: string | null;
+  price_source_note: string | null;
   sale_price: number | string | null;
   sku: string | null;
   unit: string | null;
@@ -124,6 +127,7 @@ type RawProductRow = {
 const PRODUCT_SELECT = `
   id, vendor_id, title, slug, description, short_description, price, sale_price,
   sku, unit, stock, status, video_url, return_policy, warranty, shipping_info,
+  price_is_estimated, price_currency, price_source_note,
   tags, highlights, rating, review_count, units_sold, created_at, updated_at,
   category:categories!products_category_id_fkey(name),
   subcategory:categories!products_subcategory_id_fkey(name),
@@ -163,6 +167,9 @@ function toProduct(row: RawProductRow): Product {
     slug: row.slug,
     description: row.description ?? "",
     price,
+    priceIsEstimated: row.price_is_estimated ?? false,
+    priceCurrency: row.price_currency ?? "BDT",
+    priceSourceNote: row.price_source_note ?? undefined,
     salePrice,
     images,
     category: (row.category?.name ?? "") as ProductCategory,
@@ -203,10 +210,15 @@ function toProduct(row: RawProductRow): Product {
  */
 let activeProductsRequest: Promise<Product[]> | null = null;
 
-async function fetchActiveProducts(): Promise<Product[]> {
+async function fetchActiveProducts(limit = 500): Promise<Product[]> {
   if (!activeProductsRequest) {
     activeProductsRequest = (async () => {
-      const { data, error } = await supabase.from("products").select(PRODUCT_SELECT).eq("status", "active");
+      const { data, error } = await supabase
+        .from("products")
+        .select(PRODUCT_SELECT)
+        .eq("status", "active")
+        .order("created_at", { ascending: false })
+        .range(0, Math.max(0, limit - 1));
       if (error) throw new Error(error.message);
       return ((data ?? []) as unknown as RawProductRow[]).map(toProduct);
     })();
@@ -238,57 +250,58 @@ export async function getProducts(params: GetProductsParams = {}): Promise<GetPr
     limit = 12,
   } = params;
 
-  let visible = await fetchActiveProducts();
+  let query = supabase
+    .from("products")
+    .select(PRODUCT_SELECT, { count: "exact" })
+    .eq("status", "active");
 
   if (category) {
-    visible = visible.filter((product) => product.category === category);
+    const { data: categoryRow } = await supabase.from("categories").select("id").eq("name", category).maybeSingle();
+    if (!categoryRow) return { products: [], total: 0, page: 1, limit, totalPages: 1, hasNextPage: false, hasPreviousPage: false };
+    query = query.eq("category_id", categoryRow.id);
   }
 
   if (subcategories && subcategories.length > 0) {
-    visible = visible.filter((product) => subcategories.includes(product.subcategory));
+    const { data: subcategoryRows } = await supabase.from("categories").select("id").in("name", subcategories);
+    const ids = (subcategoryRows ?? []).map((row) => row.id);
+    if (ids.length === 0) return { products: [], total: 0, page: 1, limit, totalPages: 1, hasNextPage: false, hasPreviousPage: false };
+    query = query.in("subcategory_id", ids);
   }
 
-  if (vendorId) {
-    visible = visible.filter((product) => product.vendorId === vendorId);
-  }
-
-  if (minRating !== undefined) {
-    visible = visible.filter((product) => product.rating >= minRating);
-  }
-
-  if (minPrice !== undefined) {
-    visible = visible.filter((product) => getEffectivePrice(product) >= minPrice);
-  }
-
-  if (maxPrice !== undefined) {
-    visible = visible.filter((product) => getEffectivePrice(product) <= maxPrice);
-  }
+  if (vendorId) query = query.eq("vendor_id", vendorId);
+  if (minRating !== undefined) query = query.gte("rating", minRating);
+  if (minPrice !== undefined) query = query.gte("price", minPrice);
+  if (maxPrice !== undefined) query = query.lte("price", maxPrice);
 
   if (search && search.trim()) {
-    const query = search.trim().toLowerCase();
-    visible = visible.filter((product) =>
-      [
-        product.title,
-        product.description,
-        product.shortDescription,
-        product.brand,
-        product.subcategory,
-        product.vendor,
-        ...(product.tags ?? []),
-      ]
-        .filter((value): value is string => Boolean(value))
-        .some((value) => value.toLowerCase().includes(query))
-    );
+    const escaped = search.trim().replace(/[%(),]/g, " ");
+    query = query.or(`title.ilike.%${escaped}%,description.ilike.%${escaped}%,short_description.ilike.%${escaped}%,sku.ilike.%${escaped}%`);
   }
 
-  const sorted = sortProducts(visible, sort);
-  const total = sorted.length;
+  if (sort === "price-low-high") query = query.order("price", { ascending: true });
+  else if (sort === "price-high-low") query = query.order("price", { ascending: false });
+  else if (sort === "highest-rated") query = query.order("rating", { ascending: false });
+  else if (sort === "best-selling") query = query.order("units_sold", { ascending: false });
+  else if (sort === "most-popular") query = query.order("review_count", { ascending: false });
+  else query = query.order("created_at", { ascending: false });
+
+  if (sort === "newest-arrivals") {
+    const cutoff = new Date(Date.now() - NEW_ARRIVAL_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString();
+    query = query.gte("created_at", cutoff);
+  }
+
+  const safeLimit = Math.min(Math.max(limit, 1), 60);
+  const safeRequestedPage = Math.max(page, 1);
+  const { data, error, count } = await query.range((safeRequestedPage - 1) * safeLimit, safeRequestedPage * safeLimit - 1);
+  if (error) throw new Error(error.message);
+
+  const visible = ((data ?? []) as unknown as RawProductRow[]).map(toProduct);
+  const total = count ?? visible.length;
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const safePage = Math.min(Math.max(page, 1), totalPages);
-  const start = (safePage - 1) * limit;
 
   return {
-    products: sorted.slice(start, start + limit),
+    products: visible,
     total,
     page: safePage,
     limit,
