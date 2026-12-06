@@ -1,11 +1,7 @@
 import Navbar from "./components/Navbar";
 import ReferenceStorefrontHero from "./components/home/ReferenceStorefrontHero";
-import CuratedCollections from "./components/home/CuratedCollections";
-import TopRatedVendors from "./components/home/TopRatedVendors";
-import NewArrivals from "./components/home/NewArrivals";
-import RecentlyViewedProducts from "./components/home/RecentlyViewedProducts";
 import JoinSustainable from "./components/home/JoinSustainable";
-import FlashSalesSection from "./components/home/FlashSalesSection";
+import ReferenceHomeSections from "./components/home/ReferenceHomeSections";
 import Footer from "./components/layout/Footer";
 
 
@@ -14,11 +10,7 @@ export default function Page() {
     <>
       <Navbar />
       <ReferenceStorefrontHero />
-      <CuratedCollections />
-      <FlashSalesSection />
-      <TopRatedVendors />
-      <NewArrivals />
-      <RecentlyViewedProducts />
+      <ReferenceHomeSections />
       <JoinSustainable />
       <Footer />
     </>
