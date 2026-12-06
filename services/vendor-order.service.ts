@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 export type ItemStatus = "processing" | "shipped" | "delivered" | "cancelled" | "returned";
-export type PaymentMethod = "card" | "bkash" | "nagad";
+export type PaymentMethod = "card" | "bkash" | "nagad" | "manual";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 export type ShippingAddress = {

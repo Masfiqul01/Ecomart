@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 import { getProductsByIds } from "@/services/product.service";
 import {
+  cancelCustomerOrder,
   fetchOrderStatusHistory,
   formatOrderDate,
   STATUS_BADGE,
@@ -16,6 +17,7 @@ import {
 
 const TABS: { label: string; value: OrderStatus | "all" }[] = [
   { label: "All", value: "all" },
+  { label: "Pending", value: "pending" },
   { label: "Processing", value: "processing" },
   { label: "Shipped", value: "shipped" },
   { label: "Delivered", value: "delivered" },
@@ -26,6 +28,7 @@ const PAGE_SIZE = 3;
 
 type OrdersPageClientProps = {
   orders: RealOrder[];
+  onOrderCancelled: (orderId: string) => void;
 };
 
 function buildInvoiceHtml(order: RealOrder): string {
@@ -61,12 +64,14 @@ function downloadInvoice(order: RealOrder) {
   URL.revokeObjectURL(url);
 }
 
-export function OrdersPageClient({ orders }: OrdersPageClientProps) {
+export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientProps) {
   const [activeTab, setActiveTab] = useState<OrderStatus | "all">("all");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [statusHistory, setStatusHistory] = useState<OrderStatusEvent[]>([]);
   const [isBuyingAgainId, setIsBuyingAgainId] = useState<string | null>(null);
+  const [isCancellingId, setIsCancellingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const { addItem } = useCart();
   const router = useRouter();
 
@@ -98,10 +103,31 @@ export function OrdersPageClient({ orders }: OrdersPageClientProps) {
     router.push("/cart");
   };
 
+  const handleCancelOrder = async (order: RealOrder) => {
+    if (!window.confirm(`Cancel order ${order.orderNumber}?`)) return;
+
+    setActionError(null);
+    setIsCancellingId(order.id);
+    try {
+      const result = await cancelCustomerOrder(order.id);
+      if (!result.success) {
+        setActionError(result.error);
+        return;
+      }
+      onOrderCancelled(order.id);
+    } catch (error) {
+      console.error("Could not cancel customer order.", error);
+      setActionError("The order could not be cancelled. Please try again.");
+    } finally {
+      setIsCancellingId(null);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">My Orders</h1>
+        {actionError && <p role="alert" className="text-sm font-medium text-error">{actionError}</p>}
         <div className="flex flex-wrap items-center gap-1 overflow-x-auto whitespace-nowrap border-b border-outline-variant pb-px">
           {TABS.map((tab) => (
             <button
@@ -243,6 +269,16 @@ export function OrdersPageClient({ orders }: OrdersPageClientProps) {
                     className="rounded-lg bg-primary px-6 py-2 text-sm font-bold text-white transition-all hover:bg-secondary active:scale-95"
                   >
                     {isExpanded ? "Hide Tracking" : "Track Order"}
+                  </button>
+                )}
+                {order.status === "pending" && (
+                  <button
+                    type="button"
+                    onClick={() => handleCancelOrder(order)}
+                    disabled={isCancellingId === order.id}
+                    className="rounded-lg border border-error px-6 py-2 text-sm font-bold text-error transition-colors hover:bg-error-container disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isCancellingId === order.id ? "Cancelling..." : "Cancel Order"}
                   </button>
                 )}
                 {order.status === "delivered" && (

@@ -71,7 +71,7 @@ export default function VendorDashboardPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id, granularity]);
+  }, [vendor, granularity]);
 
   useEffect(() => {
     if (!vendor) return;
@@ -87,7 +87,7 @@ export default function VendorDashboardPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   const salesDelta = summary ? percentDelta(summary.revenueThisMonth, summary.revenueLastMonth) : null;
   const ordersDelta = summary ? percentDelta(summary.ordersThisMonth, summary.ordersLastMonth) : null;

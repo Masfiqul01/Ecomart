@@ -28,7 +28,7 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
     const authError = new URLSearchParams(window.location.search).get("authError");
     const message =
       authError === "provider"
-        ? "Google sign-in is not available yet. Please use email and password."
+        ? "Google sign-in was declined or is not enabled for this project. Please try again or use email and password."
         : authError === "callback"
           ? "Google sign-in could not be completed. Please try again."
           : null;

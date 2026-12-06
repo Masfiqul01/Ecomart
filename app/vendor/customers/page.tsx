@@ -109,7 +109,7 @@ export default function VendorCustomersPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     if (!vendor) return;
@@ -126,7 +126,7 @@ export default function VendorCustomersPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     if (!selectedConversationId || !vendor) return;

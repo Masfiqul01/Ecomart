@@ -138,7 +138,7 @@ export default function VendorPromotionsPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     document.body.style.overflow = isModalOpen ? "hidden" : "";

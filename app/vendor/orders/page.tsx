@@ -64,6 +64,7 @@ const paymentMeta: Record<PaymentMethod, { label: string; icon: typeof CreditCar
   card: { label: "Card", icon: CreditCard },
   bkash: { label: "bKash", icon: Wallet },
   nagad: { label: "Nagad", icon: Landmark },
+  manual: { label: "Manual (pending)", icon: Wallet },
 };
 
 const avatarStyles = [
@@ -186,7 +187,7 @@ export default function VendorOrdersPage() {
     } finally {
       setOrdersLoading(false);
     }
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     if (!vendor) return;
@@ -207,7 +208,7 @@ export default function VendorOrdersPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     document.body.style.overflow = isPanelOpen || isManualOrderOpen ? "hidden" : "";

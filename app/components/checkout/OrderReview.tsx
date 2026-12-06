@@ -11,20 +11,17 @@ import {
   placeOrder,
   TAX_RATE,
   type DeliveryMethodOption,
-  type PaymentMethodOption,
   type ShippingInfo,
 } from "@/services/order.service";
 
 type OrderReviewProps = {
   items: CartItem[];
   shippingCost: number;
-  customerId: string;
   shipping: ShippingInfo;
   delivery: DeliveryMethodOption;
-  paymentMethod: PaymentMethodOption;
 };
 
-export function OrderReview({ items, shippingCost, customerId, shipping, delivery, paymentMethod }: OrderReviewProps) {
+export function OrderReview({ items, shippingCost, shipping, delivery }: OrderReviewProps) {
   const { clearCart } = useCart();
   const router = useRouter();
   const [promoCode, setPromoCode] = useState("");
@@ -52,7 +49,7 @@ export function OrderReview({ items, shippingCost, customerId, shipping, deliver
     }
 
     setIsPlacingOrder(true);
-    const result = await placeOrder(customerId, items, shipping, delivery, paymentMethod, shippingCost);
+    const result = await placeOrder(items, shipping, delivery);
     setIsPlacingOrder(false);
 
     if (!result.success) {

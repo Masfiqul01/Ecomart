@@ -12,7 +12,7 @@ import { TrustBadges } from "@/app/components/checkout/TrustBadges";
 import { OrderReview } from "@/app/components/checkout/OrderReview";
 import { useCart } from "@/app/context/CartContext";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
-import type { PaymentMethodOption, ShippingInfo } from "@/services/order.service";
+import type { ShippingInfo } from "@/services/order.service";
 
 const SHIPPING_COST: Record<DeliveryOption, number> = {
   standard: 5,
@@ -53,7 +53,6 @@ export default function CheckoutPage() {
   const { items } = useCart();
   const { user: customer, isLoading } = useAuthGuard();
   const [delivery, setDelivery] = useState<DeliveryOption>("standard");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodOption>("card");
   const [shipping, setShipping] = useState<ShippingInfo>(EMPTY_SHIPPING);
 
   if (isLoading || !customer) return null;
@@ -88,7 +87,7 @@ export default function CheckoutPage() {
                   <StepNumber step={3} />
                   <h2 className="text-xl font-bold text-foreground">Payment Method</h2>
                 </div>
-                <PaymentMethod value={paymentMethod} onChange={setPaymentMethod} />
+                <PaymentMethod />
               </section>
 
               <TrustBadges />
@@ -98,10 +97,8 @@ export default function CheckoutPage() {
               <OrderReview
                 items={items}
                 shippingCost={SHIPPING_COST[delivery]}
-                customerId={customer.id}
                 shipping={shipping}
                 delivery={delivery}
-                paymentMethod={paymentMethod}
               />
             </div>
           </div>

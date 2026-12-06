@@ -162,7 +162,7 @@ export default function VendorSettingsPage() {
     setShippingRates(shipping.rates);
     setFreeShippingEnabled(shipping.freeShippingEnabled);
     setFreeShippingThreshold(shipping.freeShippingThreshold !== null ? String(shipping.freeShippingThreshold) : "");
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     if (!vendor) return;
@@ -199,7 +199,7 @@ export default function VendorSettingsPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     if (!vendor) return;
@@ -209,7 +209,7 @@ export default function VendorSettingsPage() {
     fetchActiveSessions(vendor.id).then(setSessions);
     fetchLoginActivity(vendor.id).then(setLoginActivity);
     listTwoFactorFactors().then((factors) => setTwoFactorEnabled(factors.some((f) => f.status === "verified")));
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     const timeouts = timeoutsRef.current;

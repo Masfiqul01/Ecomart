@@ -135,7 +135,7 @@ export default function VendorPayoutsPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   useEffect(() => {
     document.body.style.overflow = isModalOpen ? "hidden" : "";

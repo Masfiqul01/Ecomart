@@ -12,6 +12,12 @@ export default function OrdersPage() {
   const { user: customer, isLoading } = useAuthGuard();
   const [orders, setOrders] = useState<RealOrder[]>([]);
 
+  const handleOrderCancelled = (orderId: string) => {
+    setOrders((current) =>
+      current.map((order) => (order.id === orderId ? { ...order, status: "cancelled" } : order))
+    );
+  };
+
   useEffect(() => {
     if (!customer) return;
     fetchCustomerOrders(customer.id).then(setOrders);
@@ -28,7 +34,7 @@ export default function OrdersPage() {
 
         <main className="w-full py-12 pb-24 md:ml-64 md:pb-12">
           <div className="mx-auto max-w-4xl">
-            <OrdersPageClient orders={orders} />
+            <OrdersPageClient orders={orders} onOrderCancelled={handleOrderCancelled} />
           </div>
         </main>
       </div>

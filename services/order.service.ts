@@ -1,6 +1,5 @@
 import { CheckCircle2, PackageSearch, RefreshCw, RotateCcw, Truck, XCircle } from "lucide-react";
 import type { CartItem } from "@/app/context/CartContext";
-import { getEffectivePrice } from "@/services/product.service";
 import { supabase } from "@/lib/supabase";
 
 export type OrderStatus =
@@ -36,7 +35,6 @@ export function formatOrderDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
 
-/** Kept in one place so the total shown at checkout always matches the total stored on the order. */
 export const TAX_RATE = 0.08;
 
 export type ShippingInfo = {
@@ -50,7 +48,6 @@ export type ShippingInfo = {
 };
 
 export type DeliveryMethodOption = "standard" | "eco";
-export type PaymentMethodOption = "card" | "bkash" | "nagad";
 
 export type RealOrderItem = {
   id: string;
@@ -73,68 +70,129 @@ export type RealOrder = {
 export type OrderStatusEvent = { id: string; status: string; note: string | null; createdAt: string };
 
 export type PlaceOrderResult = { success: true; orderNumber: string } | { success: false; error: string };
+export type OrderActionResult = { success: true; orderNumber: string } | { success: false; error: string };
 
-export async function placeOrder(
-  customerId: string,
+export async function cancelCustomerOrder(orderId: string): Promise<OrderActionResult> {
+  let response: Response;
+  try {
+    response = await fetch("/api/orders/cancel", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId }),
+    });
+  } catch {
+    return { success: false, error: "Could not reach the order service. Please try again." };
+  }
+
+  let result: unknown;
+  try {
+    result = await response.json();
+  } catch {
+    return { success: false, error: "The order service returned an invalid response." };
+  }
+
+  if (
+    typeof result === "object" &&
+    result !== null &&
+    "orderNumber" in result &&
+    typeof result.orderNumber === "string" &&
+    response.ok
+  ) {
+    return { success: true, orderNumber: result.orderNumber };
+  }
+
+  const errorMessage =
+    typeof result === "object" && result !== null && "error" in result && typeof result.error === "string"
+      ? result.error
+      : "The order could not be cancelled. Please try again.";
+  return { success: false, error: errorMessage };
+}
+
+async function getOrderIdempotencyKey(
   items: CartItem[],
   shipping: ShippingInfo,
-  delivery: DeliveryMethodOption,
-  paymentMethod: PaymentMethodOption,
-  shippingFee: number
+  delivery: DeliveryMethodOption
+): Promise<{ key: string; storageKey: string }> {
+  const request = {
+    items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
+    shipping,
+    delivery,
+  };
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(request)));
+  const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const storageKey = `eco-mart:order-idempotency:${fingerprint}`;
+  const existingKey = window.sessionStorage.getItem(storageKey);
+
+  if (existingKey && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(existingKey)) {
+    return { key: existingKey, storageKey };
+  }
+
+  const key = crypto.randomUUID();
+  window.sessionStorage.setItem(storageKey, key);
+  return { key, storageKey };
+}
+
+export async function placeOrder(
+  items: CartItem[],
+  shipping: ShippingInfo,
+  delivery: DeliveryMethodOption
 ): Promise<PlaceOrderResult> {
   if (items.length === 0) {
     return { success: false, error: "Your cart is empty." };
   }
 
-  const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
-  const tax = subtotal * TAX_RATE;
-  const totalAmount = subtotal + shippingFee + tax;
-  const orderNumber = `ES-${Date.now().toString(36).toUpperCase()}`;
-
-  const { data: order, error: orderError } = await supabase
-    .from("orders")
-    .insert({
-      order_number: orderNumber,
-      customer_id: customerId,
-      status: "processing",
-      subtotal,
-      shipping_fee: shippingFee,
-      tax_amount: tax,
-      total_amount: totalAmount,
-      shipping_address: shipping,
-      billing_address: shipping,
-      delivery_method: delivery,
-      payment_method: paymentMethod,
-      payment_status: "paid",
-    })
-    .select("id")
-    .single();
-
-  if (orderError || !order) {
-    return { success: false, error: orderError?.message ?? "Could not place your order." };
+  let idempotency: { key: string; storageKey: string };
+  try {
+    idempotency = await getOrderIdempotencyKey(items, shipping, delivery);
+  } catch {
+    return { success: false, error: "Unable to prepare a secure order retry. Please check your browser settings." };
   }
 
-  const { error: itemsError } = await supabase.from("order_items").insert(
-    items.map((item) => ({
-      order_id: order.id,
-      vendor_id: item.product.vendorId,
-      product_id: item.product.id,
-      product_title_snapshot: item.product.title,
-      product_image_snapshot: item.product.images[0] ?? null,
-      unit_price: getEffectivePrice(item.product),
-      quantity: item.quantity,
-      line_total: getEffectivePrice(item.product) * item.quantity,
-      item_status: "processing",
-    }))
-  );
-
-  if (itemsError) {
-    return { success: false, error: itemsError.message };
+  let response: Response;
+  try {
+    response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        idempotencyKey: idempotency.key,
+        items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
+        shipping,
+        delivery,
+      }),
+    });
+  } catch {
+    return { success: false, error: "Could not reach the order service. Please retry your order." };
   }
 
-  await supabase.from("order_status_history").insert({ order_id: order.id, status: "processing", note: "Order placed" });
+  let result: unknown;
+  try {
+    result = await response.json();
+  } catch {
+    return { success: false, error: "The order service returned an invalid response. Please check your orders." };
+  }
 
-  return { success: true, orderNumber };
+  if (
+    typeof result !== "object" ||
+    result === null ||
+    !("orderNumber" in result) ||
+    typeof result.orderNumber !== "string"
+  ) {
+    const errorMessage =
+      typeof result === "object" &&
+      result !== null &&
+      "error" in result &&
+      typeof result.error === "string"
+        ? result.error
+        : "The order could not be placed. Please try again.";
+    return { success: false, error: errorMessage };
+  }
+
+  if (!response.ok) {
+    return { success: false, error: "The order could not be placed. Please try again." };
+  }
+
+  window.sessionStorage.removeItem(idempotency.storageKey);
+  return { success: true, orderNumber: result.orderNumber };
 }
 
 type OrderRow = {

@@ -10,6 +10,17 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
  * call cleans up the whole account (addresses, sessions, vendor profile, etc).
  */
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  let sameOrigin = false;
+  try {
+    sameOrigin = Boolean(origin) && new URL(origin as string).origin === new URL(request.url).origin;
+  } catch {
+    sameOrigin = false;
+  }
+  if (!sameOrigin) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
   const authHeader = request.headers.get("authorization");
   const accessToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
 

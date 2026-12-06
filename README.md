@@ -35,6 +35,22 @@ In the Supabase Dashboard:
 
 In Google Cloud, authorize the app's local origin and `https://ecomart.masfiqul.me` and use `https://rbceiygbegotvuqvhjor.supabase.co/auth/v1/callback` as the OAuth redirect URI. The app exchanges OAuth and password-recovery codes at `/auth/callback`.
 
+The login and signup screens already include the Google button and the app callback creates a normal customer session. If Google returns an error, verify that the provider is enabled in Supabase and that the redirect URLs match exactly; provider credentials must stay in Supabase/Google Cloud and are not stored in this repository.
+
+## Production deployment checklist
+
+1. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, and the server-only `SUPABASE_SERVICE_ROLE_KEY` in the hosting provider. Never expose the service-role key with a `NEXT_PUBLIC_` prefix.
+2. Apply every SQL migration in `supabase/migrations` to the production Supabase project before deploying the app.
+3. Configure Supabase Auth Site URL and redirect URLs for the production domain, then enable Google with credentials in Supabase Dashboard.
+4. Configure production SMTP for email OTP and password reset messages.
+5. Run `npm run lint` and `npm run build` before release, then smoke-test login, Google auth, cart, checkout, order cancellation, vendor login, and flash-sale links.
+
+## Orders and Payments
+
+The checkout does not integrate a payment gateway. Customer orders are created by the server using current database prices and stock, with an idempotency key to make retries safe. New orders use the `manual` payment method and remain `pending`; no payment is marked as paid by checkout. Customers can cancel an order only while it is still pending and unpaid, which restores reserved stock and records the cancellation in order history.
+
+Apply the migrations in `supabase/migrations` before deploying these order changes. The migrations in the repository are not applied automatically by the application.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

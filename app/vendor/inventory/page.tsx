@@ -142,7 +142,7 @@ export default function VendorInventoryPage() {
     return () => {
       active = false;
     };
-  }, [vendor?.id]);
+  }, [vendor]);
 
   const saveGlobalThreshold = async () => {
     if (!vendor) return;
