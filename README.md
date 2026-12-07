@@ -51,6 +51,10 @@ The checkout does not integrate a payment gateway. Customer orders are created b
 
 Apply the migrations in `supabase/migrations` before deploying these order changes. The migrations in the repository are not applied automatically by the application.
 
+## Synthetic Catalog
+
+Run `node --env-file=.env.local scripts/import-synthetic-catalog.mjs` to add the Electronics, Eco-Home, and Personal Care showcase catalog. These generated listings are marked as demos, use estimated BDT prices, and have zero stock; they are visible for browsing but cannot be purchased.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
