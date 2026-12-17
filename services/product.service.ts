@@ -51,34 +51,6 @@ export function getStockStatus(product: Product): StockStatus {
   return "in-stock";
 }
 
-function sortProducts(list: Product[], sort: SortOption): Product[] {
-  const sorted = [...list];
-
-  switch (sort) {
-    case "price-low-high":
-      return sorted.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
-    case "price-high-low":
-      return sorted.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
-    case "highest-rated":
-      return sorted.sort((a, b) => b.rating - a.rating);
-    case "best-selling":
-      return sorted.sort(
-        (a, b) => Number(b.bestSeller) - Number(a.bestSeller) || b.reviews - a.reviews
-      );
-    case "most-popular":
-      return sorted.sort((a, b) => b.reviews - a.reviews);
-    case "newest-arrivals":
-      return sorted.sort(
-        (a, b) =>
-          Number(b.newArrival) - Number(a.newArrival) ||
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-    case "newest":
-    default:
-      return sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }
-}
-
 const NEW_ARRIVAL_WINDOW_DAYS = 30;
 const BEST_SELLER_THRESHOLD = 10;
 const FEATURED_MIN_RATING = 4.5;
