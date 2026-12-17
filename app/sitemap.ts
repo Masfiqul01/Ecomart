@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 
 const publicRoutes = ["/", "/marketplace", "/deals", "/organic", "/electronics", "/groceries", "/collections", "/about", "/support", "/policies"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const baseUrl = getSiteUrl();
   return publicRoutes.map((route) => ({
     url: `${baseUrl}${route}`,
     changeFrequency: route === "/" || route === "/deals" ? ("daily" as const) : ("weekly" as const),

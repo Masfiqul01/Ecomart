@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 import { getEffectivePrice, getProductBySlug } from "@/services/product.service";
 import { ProductPageClient } from "./ProductPageClient";
 
@@ -8,7 +9,7 @@ const FALLBACK_METADATA: Metadata = {
 };
 
 function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return getSiteUrl();
 }
 
 async function loadProduct(slug: string) {
