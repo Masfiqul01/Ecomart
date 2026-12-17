@@ -20,6 +20,13 @@ export const metadata: Metadata = {
     description: "Shop sustainable products from trusted independent sellers on EcoMarket.",
     type: "website",
     siteName: "EcoMarket",
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "EcoMarket | Sustainable Marketplace",
+    description: "Shop sustainable products from trusted independent sellers on EcoMarket.",
   },
   robots: { index: true, follow: true },
 };
