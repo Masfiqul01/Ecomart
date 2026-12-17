@@ -1,24 +1,45 @@
 # Ecomart
 
+A full-stack e-commerce marketplace for sustainable products, built with Next.js and Supabase. Customers can browse, search, and order products from independent vendors; vendors get their own dashboard for products, inventory, orders, and payouts. Live at [ecomart.masfiqul.me](https://ecomart.masfiqul.me).
+
+## Features
+
+- **Storefront** — home page with flash sales and curated collections, category browsing, product filters and sorting, product detail pages with variants, quick view, related products, and recently viewed items
+- **Cart & checkout** — persistent cart and wishlist, server-priced orders with stock reservation and idempotent checkout, order cancellation with stock restore
+- **Accounts** — customer and vendor signup with email OTP and Google OAuth, address book, order history, wishlist, and account settings
+- **Vendor portal** — multi-step registration, product and inventory management, order handling, promotions, customer views, analytics, and payout settings
+- **Admin** — control center for platform oversight
+- **Catalog** — real food catalog with estimated BDT pricing plus a clearly marked synthetic showcase catalog (Electronics, Eco-Home, Personal Care)
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router) with React 19 and TypeScript
+- [Supabase](https://supabase.com) — Postgres, Auth (email OTP + Google), and Row Level Security
+- Tailwind CSS 4, Framer Motion, GSAP, Lucide icons
+- Vitest for unit tests, ESLint + TypeScript checks in GitHub Actions CI
+- Deployed on Vercel
+
 ## Getting Started
 
-First, run the development server:
+Install dependencies and run the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You will need a `.env.local` with the Supabase values described below (see `.env.example`). Without them the app still builds — Supabase clients initialize lazily — but data-backed pages need a real project.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Useful scripts:
+
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript, no emit
+npm test           # Vitest unit tests
+npm run build      # production build
+```
 
 ## Supabase Authentication
 
