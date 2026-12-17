@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getPasswordStrengthError, isValidEmail } from "@/services/validation.service";
 
 function isSameOrigin(request: Request) {
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Something went wrong creating your account." }, { status: 500 });
   }
 
-  const { data: profile, error: roleError } = await supabaseAdmin
+  const { data: profile, error: roleError } = await getSupabaseAdmin()
     .from("profiles")
     .update({ role: "vendor" })
     .eq("id", data.user.id)
@@ -101,7 +101,7 @@ export async function POST(request: Request) {
 
   if (roleError || !profile) {
     if (roleError) console.error("Could not assign vendor role after signup.", roleError);
-    const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(data.user.id);
+    const { error: cleanupError } = await getSupabaseAdmin().auth.admin.deleteUser(data.user.id);
     if (cleanupError) console.error("Could not clean up incomplete vendor signup.", cleanupError);
     return NextResponse.json(
       { error: "Could not finish vendor registration. Please try again." },

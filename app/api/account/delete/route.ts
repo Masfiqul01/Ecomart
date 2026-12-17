@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 /**
  * Deleting a user's own auth.users row requires the service-role key, which
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid or expired session." }, { status: 401 });
   }
 
-  const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(user.id);
+  const { error: deleteError } = await getSupabaseAdmin().auth.admin.deleteUser(user.id);
 
   if (deleteError) {
     return NextResponse.json({ error: deleteError.message }, { status: 500 });
