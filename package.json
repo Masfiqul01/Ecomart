@@ -1,6 +1,6 @@
 {
-  "name": "my-app",
-  "version": "0.1.0",
+  "name": "ecomart",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -32,5 +32,15 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7"
+  },
+  "description": "Ecomart \u2014 a full-stack e-commerce storefront with customer and vendor accounts, built with Next.js and Supabase.",
+  "homepage": "https://ecomart.masfiqul.me",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Masfiqul01/Ecomart.git"
+  },
+  "author": "MD. Masfiqul Islam Rasib",
+  "engines": {
+    "node": ">=20"
   }
 }
