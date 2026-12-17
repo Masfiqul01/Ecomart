@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, Search, ShoppingCart, UserCircle, X } from "lucide-react";
 import { AccountTypeModal } from "@/app/components/account/AccountTypeModal";
@@ -112,10 +113,11 @@ export default function Navbar() {
                 className="p-1.5 text-on-surface-variant transition-transform hover:text-primary active:scale-90 sm:p-2"
               >
                 {(user?.avatar ?? vendor?.avatar) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={(user?.avatar ?? vendor?.avatar) as string}
-                    alt={user?.name ?? vendor?.businessName}
+                    alt={user?.name ?? vendor?.businessName ?? "Account avatar"}
+                    width={24}
+                    height={24}
                     className="h-5 w-5 rounded-full object-cover sm:h-6 sm:w-6"
                   />
                 ) : (
