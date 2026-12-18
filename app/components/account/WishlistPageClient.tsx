@@ -48,8 +48,20 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
     }, 300);
   };
 
+  const [addAllFeedback, setAddAllFeedback] = useState<string | null>(null);
+
   const handleAddAllToCart = () => {
-    items.forEach((product) => addItem(product, 1));
+    const available = items.filter((product) => getStockStatus(product) !== "out-of-stock");
+    available.forEach((product) => addItem(product, 1));
+
+    const skipped = items.length - available.length;
+    setAddAllFeedback(
+      available.length === 0
+        ? "Nothing was added — every saved item is out of stock right now."
+        : `Added ${available.length} item${available.length === 1 ? "" : "s"} to your cart${
+            skipped > 0 ? `; skipped ${skipped} out-of-stock item${skipped === 1 ? "" : "s"}` : ""
+          }.`
+    );
   };
 
   return (
@@ -80,6 +92,12 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
           </button>
         </div>
       </header>
+
+      {addAllFeedback && (
+        <p role="status" aria-live="polite" className="mb-6 rounded-xl bg-secondary-container px-4 py-3 text-sm font-medium text-on-secondary-container">
+          {addAllFeedback}
+        </p>
+      )}
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-16 text-center">
