@@ -23,11 +23,42 @@ export function OrderSummary() {
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
   const tax = subtotal * TAX_RATE;
   const total = subtotal + shipping + tax;
+  const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const freeShippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="sticky top-24 rounded-2xl bg-white p-6 shadow-md">
         <h2 className="text-xl font-bold text-foreground">Order Summary</h2>
+
+        <div className="mt-4 rounded-xl bg-surface p-3">
+          <p className="text-xs font-medium text-on-surface-variant" aria-live="polite">
+            {amountToFreeShipping > 0 ? (
+              <>
+                Add <span className="font-bold text-primary">${amountToFreeShipping.toFixed(2)}</span> more for free
+                shipping
+              </>
+            ) : (
+              <span className="font-bold text-primary">You have unlocked free shipping</span>
+            )}
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Progress toward free shipping"
+            aria-valuemin={0}
+            aria-valuemax={FREE_SHIPPING_THRESHOLD}
+            aria-valuenow={Math.min(subtotal, FREE_SHIPPING_THRESHOLD)}
+            className="mt-2 h-2 overflow-hidden rounded-full bg-outline-variant/40"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
+              style={{ width: `${freeShippingProgress}%` }}
+            />
+          </div>
+          <p className="mt-1 text-right text-[11px] text-on-surface-variant">
+            ${Math.min(subtotal, FREE_SHIPPING_THRESHOLD).toFixed(2)} / ${FREE_SHIPPING_THRESHOLD.toFixed(2)}
+          </p>
+        </div>
 
         <div className="mt-4 space-y-3 border-b border-outline-variant pb-4">
           <div className="flex justify-between text-sm text-on-surface-variant">
