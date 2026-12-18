@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Heart, Minus, Plus, Scale, Share2, ShoppingCart } from "lucide-react";
+import { Check, Heart, Link2, Minus, Plus, Scale, Share2, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { memo, useState } from "react";
 import type { Product } from "@/data/products";
@@ -29,6 +29,7 @@ function ProductActionsComponent({
   const router = useRouter();
   const wishlisted = isWishlisted(product.id);
   const [compared, setCompared] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const outOfStock = stock <= 0;
   const isInCart = items.some((item) => item.product.id === product.id);
 
@@ -43,6 +44,20 @@ function ProductActionsComponent({
     addItem(product, quantity);
     router.push("/checkout");
   };
+
+  const handleCopyLink = async () => {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(productUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Clipboard permission denied — the native share button remains available.
+    }
+  };
+
+  const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${productTitle} ${productUrl}`)}`;
+  const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productUrl)}`;
 
   const handleShare = async () => {
     if (typeof navigator === "undefined") return;
@@ -146,6 +161,38 @@ function ProductActionsComponent({
         >
           <Scale aria-hidden="true" className={`h-4 w-4 ${compared ? "text-primary" : ""}`} />
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold text-foreground">Share</span>
+        <button
+          type="button"
+          onClick={handleCopyLink}
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {linkCopied ? (
+            <Check aria-hidden="true" className="h-3.5 w-3.5 text-primary" />
+          ) : (
+            <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
+          )}
+          {linkCopied ? "Link copied" : "Copy link"}
+        </button>
+        <a
+          href={whatsappShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          WhatsApp
+        </a>
+        <a
+          href={facebookShareUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Facebook
+        </a>
       </div>
     </div>
   );
