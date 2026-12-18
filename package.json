@@ -13,7 +13,6 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.110.8",
-    "firebase": "^12.17.1",
     "framer-motion": "^12.42.2",
     "gsap": "^3.15.0",
     "lucide-react": "^1.25.0",
@@ -33,7 +32,7 @@
     "typescript": "^5",
     "vitest": "^3.2.7"
   },
-  "description": "Ecomart \u2014 a full-stack e-commerce storefront with customer and vendor accounts, built with Next.js and Supabase.",
+  "description": "Ecomart — a full-stack e-commerce storefront with customer and vendor accounts, built with Next.js and Supabase.",
   "homepage": "https://ecomart.masfiqul.me",
   "repository": {
     "type": "git",
