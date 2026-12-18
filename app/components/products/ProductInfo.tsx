@@ -1,5 +1,6 @@
-import { Star } from "lucide-react";
+import { Star, Truck } from "lucide-react";
 import { getEffectivePrice, getStockStatus } from "@/services/product.service";
+import { getDeliveryEstimate } from "@/lib/delivery-estimate";
 import type { ProductDetail, StockStatus } from "@/app/types/product";
 
 type ProductInfoProps = {
@@ -60,6 +61,15 @@ export function ProductInfo({ product }: ProductInfoProps) {
         )}
         {product.unit && <span className="text-sm text-on-surface-variant">/ {product.unit}</span>}
       </div>
+
+      {stockStatus !== "out-of-stock" && (
+        <p className="flex items-center gap-2 text-sm text-on-surface-variant">
+          <Truck aria-hidden="true" className="h-4 w-4 shrink-0 text-primary" />
+          <span>
+            Estimated delivery: <span className="font-semibold text-foreground">{getDeliveryEstimate().label}</span>
+          </span>
+        </p>
+      )}
 
       {product.shortDescription && (
         <p className="text-base text-on-surface-variant">{product.shortDescription}</p>
