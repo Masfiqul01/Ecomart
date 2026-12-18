@@ -42,6 +42,35 @@ export default function RootLayout({
       className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                name: "EcoMarket",
+                url: getSiteUrl(),
+                logo: `${getSiteUrl()}/opengraph-image`,
+                description: "Shop sustainable products from trusted independent sellers on EcoMarket.",
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: "EcoMarket",
+                url: getSiteUrl(),
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: {
+                    "@type": "EntryPoint",
+                    urlTemplate: `${getSiteUrl()}/marketplace?search={search_term_string}`,
+                  },
+                  "query-input": "required name=search_term_string",
+                },
+              },
+            ]),
+          }}
+        />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
