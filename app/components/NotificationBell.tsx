@@ -58,14 +58,21 @@ export function NotificationBell({ buttonClassName = DEFAULT_BUTTON_CLASS }: Not
         setIsOpen(false);
       }
     }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsOpen(false);
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, []);
 
   if (!user) {
     return (
       <button type="button" aria-label="Notifications" className={buttonClassName} disabled>
-        <Bell className="h-5 w-5 sm:h-6 sm:w-6" />
+        <Bell aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
       </button>
     );
   }
@@ -96,12 +103,16 @@ export function NotificationBell({ buttonClassName = DEFAULT_BUTTON_CLASS }: Not
     <div className="relative" ref={containerRef}>
       <button
         type="button"
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
         onClick={() => setIsOpen((value) => !value)}
         className={`relative ${buttonClassName}`}
       >
-        <Bell className="h-5 w-5 sm:h-6 sm:w-6" />
-        {unreadCount > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-error" />}
+        <Bell aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
+        {unreadCount > 0 && (
+          <span aria-hidden="true" className="absolute right-1 top-1 h-2 w-2 rounded-full bg-error" />
+        )}
       </button>
 
       {isOpen && (

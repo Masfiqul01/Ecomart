@@ -98,7 +98,7 @@ export default function Navbar() {
               aria-label={itemCount > 0 ? `Shopping cart, ${itemCount} item${itemCount === 1 ? "" : "s"}` : "Shopping cart"}
               className="relative p-1.5 text-on-surface-variant transition-transform hover:text-primary active:scale-90 sm:p-2"
             >
-              <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6" />
+              <ShoppingCart aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
               {itemCount > 0 && (
                 <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-white">
                   {itemCount > 99 ? "99+" : itemCount}
@@ -121,7 +121,7 @@ export default function Navbar() {
                     className="h-5 w-5 rounded-full object-cover sm:h-6 sm:w-6"
                   />
                 ) : (
-                  <UserCircle className="h-5 w-5 sm:h-6 sm:w-6" />
+                  <UserCircle aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
                 )}
               </Link>
             ) : (
@@ -131,7 +131,7 @@ export default function Navbar() {
                 onClick={() => setAccountModalOpen(true)}
                 className="p-1.5 text-on-surface-variant transition-transform hover:text-primary active:scale-90 sm:p-2"
               >
-                <UserCircle className="h-5 w-5 sm:h-6 sm:w-6" />
+                <UserCircle aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
               </button>
             )}
             <button
@@ -142,7 +142,11 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen((open) => !open)}
               className="p-1.5 text-on-surface-variant transition-transform hover:text-primary active:scale-90 sm:p-2 md:hidden"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <Menu className="h-5 w-5 sm:h-6 sm:w-6" />}
+              {mobileMenuOpen ? (
+                <X aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
+              ) : (
+                <Menu aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
+              )}
             </button>
           </div>
         </div>
