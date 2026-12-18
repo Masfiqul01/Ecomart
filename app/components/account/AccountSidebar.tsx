@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart, HelpCircle, LayoutDashboard, LogOut, MapPin, Package, Settings } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -43,8 +44,14 @@ export function AccountSidebar({ customer }: AccountSidebarProps) {
       <div className="flex flex-col items-center p-6 text-center">
         <div className="mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-secondary-container bg-secondary-container text-2xl font-semibold text-primary">
           {customer.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={customer.avatar} alt={customer.name} className="h-full w-full object-cover" />
+            <Image
+              src={customer.avatar}
+              alt={customer.name}
+              width={80}
+              height={80}
+              sizes="80px"
+              className="h-full w-full object-cover"
+            />
           ) : (
             customer.name.charAt(0).toUpperCase()
           )}
