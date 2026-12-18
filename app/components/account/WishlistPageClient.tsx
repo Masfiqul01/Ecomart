@@ -52,14 +52,23 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
 
   const handleAddAllToCart = () => {
     const available = items.filter((product) => getStockStatus(product) !== "out-of-stock");
-    available.forEach((product) => addItem(product, 1));
+    available.forEach((product) => {
+      addItem(product, 1);
+      toggle(product);
+    });
+    if (available.length > 0) {
+      const movedIds = new Set(available.map((product) => product.id));
+      setItems((prev) => prev.filter((item) => !movedIds.has(item.id)));
+    }
 
     const skipped = items.length - available.length;
     setAddAllFeedback(
       available.length === 0
-        ? "Nothing was added — every saved item is out of stock right now."
-        : `Added ${available.length} item${available.length === 1 ? "" : "s"} to your cart${
-            skipped > 0 ? `; skipped ${skipped} out-of-stock item${skipped === 1 ? "" : "s"}` : ""
+        ? "Nothing was moved — every saved item is out of stock right now."
+        : `Moved ${available.length} item${available.length === 1 ? "" : "s"} to your cart${
+            skipped > 0
+              ? `; ${skipped} out-of-stock item${skipped === 1 ? "" : "s"} stayed in your wishlist`
+              : ""
           }.`
     );
   };
@@ -88,7 +97,7 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
             className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white shadow-md transition-all hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
           >
             <ShoppingCart aria-hidden="true" className="h-4 w-4" />
-            Add All to Cart
+            Move All to Cart
           </button>
         </div>
       </header>
