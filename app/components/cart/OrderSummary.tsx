@@ -4,10 +4,7 @@ import { ArrowRight, ChevronDown, ChevronUp, Headset, Lock, RefreshCw, Truck } f
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
-
-const TAX_RATE = 0.08;
-const FREE_SHIPPING_THRESHOLD = 50;
-const STANDARD_SHIPPING_COST = 6.99;
+import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 
 const TRUST_BADGES = [
   { icon: Lock, label: "Secure Payment" },
@@ -20,11 +17,7 @@ export function OrderSummary() {
   const { subtotal } = useCart();
   const [promoOpen, setPromoOpen] = useState(false);
 
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_COST;
-  const tax = subtotal * TAX_RATE;
-  const total = subtotal + shipping + tax;
-  const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const freeShippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const { shipping, tax, total, amountToFreeShipping, freeShippingProgress } = getCartTotals(subtotal);
 
   return (
     <div className="flex flex-col gap-4">
