@@ -6,6 +6,7 @@ import { memo, useState } from "react";
 import type { Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
+import { NotifyMeButton } from "./NotifyMeButton";
 
 type ProductActionsProps = {
   product: Product;
@@ -133,6 +134,8 @@ function ProductActionsComponent({
           Buy Now
         </button>
       </div>
+
+      {outOfStock && <NotifyMeButton product={product} />}
 
       <div className="flex items-center gap-2">
         <button
