@@ -18,6 +18,7 @@ import { VendorCard } from "@/app/components/products/VendorCard";
 import { useCart } from "@/app/context/CartContext";
 import { useProduct } from "@/app/hooks/useProduct";
 import { getEffectivePrice } from "@/services/product.service";
+import { getSiteUrl } from "@/lib/site-url";
 import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
 import Link from "next/link";
 
@@ -96,7 +97,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
   }, 0);
   const totalPrice = (effectivePrice + variantDelta) * quantity;
   const outOfStock = product.stock <= 0;
-  const productUrl = typeof window !== "undefined" ? window.location.href : "";
+  const productUrl = `${getSiteUrl()}/product/${product.slug}`;
   const isInCart = items.some((item) => item.product.id === product.id);
 
   return (
