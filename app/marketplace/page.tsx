@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
@@ -10,6 +11,34 @@ type MarketplacePageProps = {
 
 function firstValue(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
+}
+
+export async function generateMetadata({ searchParams }: MarketplacePageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const search = firstValue(params.search)?.trim() ?? "";
+  const requestedCategory = firstValue(params.category);
+  const category: ProductCategory | undefined = CATEGORIES.find((item) => item === requestedCategory);
+
+  const title = search
+    ? `Search results for "${search}"`
+    : category
+      ? `${category} - Shop Sustainable Products`
+      : "Explore the Marketplace";
+  const description = search
+    ? `Browse EcoMarket results for "${search}" from trusted sustainable sellers.`
+    : category
+      ? `Shop ${category} products from trusted independent vendors on EcoMarket.`
+      : "Discover thoughtful, sustainable products from trusted independent sellers on EcoMarket.";
+  const canonical = category ? `/marketplace?category=${encodeURIComponent(category)}` : "/marketplace";
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { title: `${title} | EcoMarket`, description, type: "website", url: canonical },
+    twitter: { card: "summary_large_image", title: `${title} | EcoMarket`, description },
+    robots: search ? { index: false, follow: true } : { index: true, follow: true },
+  };
 }
 
 export default async function MarketplacePage({ searchParams }: MarketplacePageProps) {
