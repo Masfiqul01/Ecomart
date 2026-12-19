@@ -4,6 +4,7 @@ import { ChevronDown, Download, Package, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
+import { OrderTimeline } from "./OrderTimeline";
 import { getProductsByIds } from "@/services/product.service";
 import {
   cancelCustomerOrder,
@@ -210,6 +211,7 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
 
               {isExpanded && (
                 <div className="mt-4 space-y-3 rounded-xl bg-surface-container-low p-4">
+                  <OrderTimeline status={order.status} />
                   <div className="space-y-2">
                     {order.items.map((item) => (
                       <div key={item.id} className="flex justify-between text-sm text-on-surface-variant">
