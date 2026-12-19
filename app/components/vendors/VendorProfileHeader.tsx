@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
 import { followVendor, isFollowingVendor, unfollowVendor } from "@/services/vendor-follow.service";
 import type { PublicVendorProfile } from "@/services/public-vendor.service";
+import { getSiteUrl } from "@/lib/site-url";
 import { VendorChatPanel } from "./VendorChatPanel";
 
 function formatReviewCount(totalReviews: number) {
@@ -88,7 +89,7 @@ export function VendorProfileHeader({ vendor }: VendorProfileHeaderProps) {
   };
 
   const handleShare = async () => {
-    const url = window.location.href;
+    const url = `${getSiteUrl()}/vendors/${vendor.slug}`;
 
     if (navigator.share) {
       try {
