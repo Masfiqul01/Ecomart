@@ -1,6 +1,7 @@
 "use client";
 
 import { PackageSearch } from "lucide-react";
+import Link from "next/link";
 import { useMemo } from "react";
 import type { ProductCategory } from "@/data/products";
 import Pagination from "@/app/components/common/Pagination";
@@ -118,8 +119,24 @@ export default function ProductGrid({ category, filters, search, itemsPerPage = 
             <PackageSearch className="h-8 w-8 text-primary" />
           </div>
           <p className="text-base font-medium text-on-surface-variant">
-            No products found. Try adjusting your filters.
+            {search
+              ? `No products match "${search}". Try a different search or browse the full marketplace.`
+              : "No products found. Try adjusting your filters."}
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/marketplace"
+              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:bg-on-surface-variant"
+            >
+              Browse all products
+            </Link>
+            <Link
+              href="/deals"
+              className="rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-colors duration-300 ease-out hover:bg-surface"
+            >
+              See flash deals
+            </Link>
+          </div>
         </div>
       )}
 
