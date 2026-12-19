@@ -7,6 +7,7 @@ import { CartItemRow } from "@/app/components/cart/CartItemRow";
 import { OrderSummary } from "@/app/components/cart/OrderSummary";
 import { RecommendedProducts } from "@/app/components/cart/RecommendedProducts";
 import { useCart } from "@/app/context/CartContext";
+import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 import Footer from "@/app/components/layout/Footer";
 
 function EmptyCart() {
@@ -30,7 +31,8 @@ function EmptyCart() {
 }
 
 export default function CartPage() {
-  const { items } = useCart();
+  const { items, subtotal } = useCart();
+  const { amountToFreeShipping, freeShippingProgress, hasFreeShipping } = getCartTotals(subtotal);
 
   return (
     <>
@@ -46,6 +48,21 @@ export default function CartPage() {
         {items.length === 0 ? (
           <EmptyCart />
         ) : (
+          <>
+          <div className="mb-6 rounded-2xl bg-white p-4 shadow-md" aria-live="polite">
+            <p className="text-sm text-on-surface-variant">
+              {hasFreeShipping ? (
+                <span className="font-semibold text-primary">Free shipping unlocked for this order.</span>
+              ) : (
+                <>
+                  Add <span className="font-bold text-primary">${amountToFreeShipping.toFixed(2)}</span> more to unlock free shipping (orders over ${FREE_SHIPPING_THRESHOLD.toFixed(2)}).
+                </>
+              )}
+            </p>
+            <div role="progressbar" aria-label="Progress toward free shipping" aria-valuemin={0} aria-valuemax={FREE_SHIPPING_THRESHOLD} aria-valuenow={Math.min(subtotal, FREE_SHIPPING_THRESHOLD)} className="mt-2 h-2 overflow-hidden rounded-full bg-outline-variant/40">
+              <div className="h-full rounded-full bg-primary transition-all duration-500 ease-out" style={{ width: `${freeShippingProgress}%` }} />
+            </div>
+          </div>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1 space-y-4">
               {items.map((item) => (
@@ -59,6 +76,7 @@ export default function CartPage() {
               <OrderSummary />
             </div>
           </div>
+          </>
         )}
       </main>
       <Footer />
