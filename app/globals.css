@@ -95,3 +95,23 @@ body {
     max-width: min(100% - 6rem, 112rem);
   }
 }
+
+
+/* Consistent, visible keyboard focus across the storefront. Components
+   that define their own focus ring keep it; everything else gets this one. */
+:focus-visible {
+  outline: 2px solid var(--color-primary, #0d631b);
+  outline-offset: 2px;
+}
+
+/* Respect users who prefer reduced motion for CSS-driven animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
