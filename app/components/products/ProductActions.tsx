@@ -2,10 +2,17 @@
 
 import { Check, Heart, Link2, Minus, Plus, Scale, Share2, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { memo, useState } from "react";
+import { memo, useState, useSyncExternalStore } from "react";
 import type { Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
+import { MAX_COMPARE_PRODUCTS, isInCompareList } from "@/lib/compare";
+import {
+  getCompareIds,
+  getServerCompareIds,
+  subscribeToCompareList,
+  toggleCompareProduct,
+} from "@/services/compare.service";
 import { NotifyMeButton } from "./NotifyMeButton";
 
 type ProductActionsProps = {
@@ -29,7 +36,22 @@ function ProductActionsComponent({
   const { isWishlisted, toggle } = useWishlist();
   const router = useRouter();
   const wishlisted = isWishlisted(product.id);
-  const [compared, setCompared] = useState(false);
+  const compareIds = useSyncExternalStore(
+    subscribeToCompareList,
+    getCompareIds,
+    getServerCompareIds
+  );
+  const compared = isInCompareList(compareIds, product.id);
+  const [compareMessage, setCompareMessage] = useState<string | null>(null);
+
+  const handleToggleCompare = () => {
+    const result = toggleCompareProduct(product.id);
+    setCompareMessage(
+      result.rejected
+        ? `You can compare up to ${MAX_COMPARE_PRODUCTS} products. Remove one to add this product.`
+        : null
+    );
+  };
   const [linkCopied, setLinkCopied] = useState(false);
   const outOfStock = stock <= 0;
   const isInCart = items.some((item) => item.product.id === product.id);
@@ -159,12 +181,18 @@ function ProductActionsComponent({
           type="button"
           aria-pressed={compared}
           aria-label={compared ? "Remove from compare" : "Add to compare"}
-          onClick={() => setCompared((prev) => !prev)}
+          onClick={handleToggleCompare}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant text-on-surface-variant transition-all duration-300 ease-out hover:scale-105 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Scale aria-hidden="true" className={`h-4 w-4 ${compared ? "text-primary" : ""}`} />
         </button>
       </div>
+
+      {compareMessage && (
+        <p role="status" className="text-xs font-medium text-primary">
+          {compareMessage}
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-foreground">Share</span>
