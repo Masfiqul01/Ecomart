@@ -18,14 +18,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+const MAX_REQUEST_BYTES = 16 * 1024;
+
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
 
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return NextResponse.json({ error: "Expected a JSON signup request." }, { status: 415 });
+  }
+
+  const bodyText = await request.text();
+  if (new TextEncoder().encode(bodyText).length > MAX_REQUEST_BYTES) {
+    return NextResponse.json({ error: "Signup request is too large." }, { status: 413 });
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(bodyText);
   } catch {
     return NextResponse.json({ error: "Invalid signup request." }, { status: 400 });
   }
