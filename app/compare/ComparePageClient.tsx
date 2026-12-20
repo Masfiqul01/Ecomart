@@ -1,0 +1,238 @@
+"use client";
+
+import { Scale, Star, Trash2, X } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { Product } from "@/data/products";
+import {
+  clearCompareProducts,
+  getCompareIds,
+  getServerCompareIds,
+  removeCompareProduct,
+  subscribeToCompareList,
+} from "@/services/compare.service";
+import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
+
+type LoadState =
+  | { status: "loading" }
+  | { status: "ready"; products: Product[] }
+  | { status: "error" };
+
+function stockLabel(product: Product): string {
+  const status = getStockStatus(product);
+  if (status === "out-of-stock") return "Out of stock";
+  if (status === "low-stock") return `Only ${product.stock} left`;
+  return "In stock";
+}
+
+export function ComparePageClient() {
+  const compareIds = useSyncExternalStore(
+    subscribeToCompareList,
+    getCompareIds,
+    getServerCompareIds
+  );
+  const [state, setState] = useState<LoadState>({ status: "loading" });
+  const idsKey = compareIds.join(",");
+
+  useEffect(() => {
+    if (compareIds.length === 0) return;
+    let cancelled = false;
+    getProductsByIds(compareIds)
+      .then((fetched) => {
+        if (cancelled) return;
+        const byId = new Map(fetched.map((product) => [product.id, product]));
+        setState({
+          status: "ready",
+          products: compareIds
+            .map((id) => byId.get(id))
+            .filter((product): product is Product => Boolean(product)),
+        });
+      })
+      .catch((error: unknown) => {
+        console.warn("Could not load products for comparison.", error);
+        if (!cancelled) setState({ status: "error" });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsKey]);
+
+  if (compareIds.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center">
+        <div
+          aria-hidden="true"
+          className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary-container"
+        >
+          <Scale className="h-8 w-8 text-primary" />
+        </div>
+        <p className="max-w-md text-base font-medium text-on-surface-variant">
+          No products selected yet. Use the compare button on any product page to add up to three
+          products here.
+        </p>
+        <Link
+          href="/marketplace"
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          Browse products
+        </Link>
+      </div>
+    );
+  }
+
+  if (state.status === "loading") {
+    return (
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3" aria-hidden="true">
+        {compareIds.map((id) => (
+          <div key={id} className="overflow-hidden rounded-2xl bg-white shadow-md">
+            <div className="aspect-square animate-pulse bg-surface" />
+            <div className="flex flex-col gap-2 p-4">
+              <div className="h-4 w-4/5 animate-pulse rounded-full bg-surface" />
+              <div className="h-4 w-1/2 animate-pulse rounded-full bg-surface" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <p
+        role="alert"
+        className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant"
+      >
+        The comparison could not be loaded. Check your connection and try again.
+      </p>
+    );
+  }
+
+  const products = state.products;
+  const lowestPrice = Math.min(...products.map(getEffectivePrice));
+  const highestRating = Math.max(...products.map((product) => product.rating));
+
+  const rows: { label: string; render: (product: Product) => React.ReactNode }[] = [
+    {
+      label: "Price",
+      render: (product) => (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-bold text-foreground">
+            ৳{getEffectivePrice(product).toLocaleString("en-BD")}
+          </span>
+          {product.salePrice !== null && product.salePrice < product.price && (
+            <span className="text-on-surface-variant line-through">
+              ৳{product.price.toLocaleString("en-BD")}
+            </span>
+          )}
+          {products.length > 1 && getEffectivePrice(product) === lowestPrice && (
+            <span className="rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-bold text-primary">
+              Lowest price
+            </span>
+          )}
+        </span>
+      ),
+    },
+    {
+      label: "Rating",
+      render: (product) => (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="flex items-center gap-1">
+            <Star aria-hidden="true" className="h-4 w-4 fill-primary text-primary" />
+            {product.rating.toFixed(1)} ({product.reviews})
+          </span>
+          {products.length > 1 && product.rating === highestRating && (
+            <span className="rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-bold text-primary">
+              Top rated
+            </span>
+          )}
+        </span>
+      ),
+    },
+    { label: "Availability", render: stockLabel },
+    { label: "Vendor", render: (product) => product.vendor },
+    { label: "Category", render: (product) => product.category },
+    { label: "Subcategory", render: (product) => product.subcategory },
+    {
+      label: "Discount",
+      render: (product) => (product.discount > 0 ? `${product.discount}% off` : "—"),
+    },
+  ];
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-on-surface-variant" aria-live="polite">
+          Comparing {products.length} of {compareIds.length} selected product
+          {compareIds.length === 1 ? "" : "s"}
+          {compareIds.length < 2 ? " — add one more product to compare side by side." : "."}
+        </p>
+        <button
+          type="button"
+          onClick={clearCompareProducts}
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant bg-white px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+          Clear all
+        </button>
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl bg-white shadow-md">
+        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <caption className="sr-only">Side-by-side product comparison</caption>
+          <thead>
+            <tr className="border-b border-outline-variant">
+              <th scope="col" className="w-36 p-4 align-top font-semibold text-on-surface-variant">
+                Product
+              </th>
+              {products.map((product) => (
+                <th key={product.id} scope="col" className="p-4 align-top">
+                  <div className="flex flex-col gap-3">
+                    <div className="relative aspect-square w-full max-w-44 overflow-hidden rounded-xl bg-surface">
+                      <Image
+                        src={product.images[0]}
+                        alt={product.title}
+                        fill
+                        sizes="(min-width: 640px) 176px, 50vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <Link
+                      href={`/product/${product.slug}`}
+                      className="font-semibold text-foreground transition-colors hover:text-primary"
+                    >
+                      {product.title}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => removeCompareProduct(product.id)}
+                      className="flex w-fit items-center gap-1 rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                      Remove
+                    </button>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label} className="border-b border-outline-variant last:border-b-0">
+                <th scope="row" className="p-4 font-semibold text-on-surface-variant">
+                  {row.label}
+                </th>
+                {products.map((product) => (
+                  <td key={product.id} className="p-4 text-foreground">
+                    {row.render(product)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
