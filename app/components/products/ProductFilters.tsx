@@ -23,7 +23,7 @@ export default function ProductFilters({
   initialFilters,
   onChange,
 }: ProductFiltersProps) {
-  const { filters, toggleCategory, setVendor, toggleRating, setPrice, clearAll } =
+  const { filters, toggleCategory, setVendor, clearVendor, toggleRating, setPrice, clearAll } =
     useProductFilters(onChange, initialFilters);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -55,6 +55,59 @@ export default function ProductFilters({
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  const chips: { key: string; label: string; clear: () => void }[] = [
+    ...filters.categories.map((id) => ({
+      key: `category-${id}`,
+      label: categoryOptions?.find((option) => option.id === id)?.label ?? id,
+      clear: () => toggleCategory(id),
+    })),
+    ...filters.vendors.map((id) => ({
+      key: `vendor-${id}`,
+      label: vendorOptions?.find((option) => option.id === id)?.label ?? id,
+      clear: clearVendor,
+    })),
+    ...filters.ratings.map((rating) => ({
+      key: `rating-${rating}`,
+      label: `${rating} star${rating > 1 ? "s" : ""} & up`,
+      clear: () => toggleRating(rating),
+    })),
+    ...(priceChanged
+      ? [
+          {
+            key: "price",
+            label: `$${filters.price.min}–$${filters.price.max}`,
+            clear: () => setPrice(initialPrice),
+          },
+        ]
+      : []),
+  ];
+
+  function renderChips() {
+    if (chips.length === 0) return null;
+    return (
+      <div className="mt-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+          Active filters
+        </p>
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label="Active filters">
+          {chips.map((chip) => (
+            <li key={chip.key}>
+              <button
+                type="button"
+                onClick={chip.clear}
+                aria-label={`Remove filter: ${chip.label}`}
+                className="flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {chip.label}
+                <X aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   function renderSections(idPrefix: string) {
     return (
@@ -104,6 +157,8 @@ export default function ProductFilters({
             Clear all
           </button>
         </div>
+
+        {renderChips()}
 
         {renderSections("desktop-")}
       </aside>
@@ -162,6 +217,8 @@ export default function ProductFilters({
               </button>
             </div>
           </div>
+
+          {renderChips()}
 
           {renderSections("mobile-")}
         </div>

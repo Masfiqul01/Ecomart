@@ -37,6 +37,10 @@ export function useProductFilters(
     setFilters((prev) => ({ ...prev, vendors: [id] }));
   }, []);
 
+  const clearVendor = useCallback(() => {
+    setFilters((prev) => ({ ...prev, vendors: [] }));
+  }, []);
+
   const toggleRating = useCallback((rating: number) => {
     setFilters((prev) => ({
       ...prev,
@@ -54,5 +58,5 @@ export function useProductFilters(
     setFilters(initialFilters);
   }, [initialFilters]);
 
-  return { filters, toggleCategory, setVendor, toggleRating, setPrice, clearAll };
+  return { filters, toggleCategory, setVendor, clearVendor, toggleRating, setPrice, clearAll };
 }
