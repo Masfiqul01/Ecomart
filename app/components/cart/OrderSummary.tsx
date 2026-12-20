@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, ChevronDown, ChevronUp, Headset, Lock, RefreshCw, Truck } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronUp, Headset, Lock, RefreshCw, Truck, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
+import { validatePromoCode, type PromoValidation } from "@/lib/promo";
 
 const TRUST_BADGES = [
   { icon: Lock, label: "Secure Payment" },
@@ -16,6 +17,34 @@ const TRUST_BADGES = [
 export function OrderSummary() {
   const { subtotal } = useCart();
   const [promoOpen, setPromoOpen] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promoResult, setPromoResult] = useState<PromoValidation | null>(null);
+
+  const handleApplyPromo = () => {
+    setPromoResult(validatePromoCode(promoInput, subtotal));
+  };
+
+  const handleRemovePromo = () => {
+    setPromoInput("");
+    setPromoResult(null);
+  };
+
+  const promoFeedback =
+    promoResult === null
+      ? null
+      : promoResult.status === "empty"
+        ? { tone: "error" as const, text: "Enter a promo code first." }
+        : promoResult.status === "unknown"
+          ? { tone: "error" as const, text: `"${promoResult.code}" is not a valid promo code.` }
+          : promoResult.status === "below-minimum"
+            ? {
+                tone: "error" as const,
+                text: `${promoResult.promo.code} needs a subtotal of $${promoResult.promo.minSubtotal.toFixed(2)} or more — add $${promoResult.amountShort.toFixed(2)} more to use it.`,
+              }
+            : {
+                tone: "success" as const,
+                text: `${promoResult.promo.code} recognized: ${promoResult.promo.description}.`,
+              };
 
   const { shipping, tax, total, amountToFreeShipping, freeShippingProgress } = getCartTotals(subtotal);
 
@@ -122,19 +151,58 @@ export function OrderSummary() {
           )}
         </button>
         {promoOpen && (
-          <div id="promo-content" className="mt-3 flex gap-2">
-            <input
-              type="text"
-              placeholder="ECO2024"
-              aria-label="Promo code"
-              className="flex-1 rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-secondary-container"
-            />
-            <button
-              type="button"
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant"
-            >
-              Apply
-            </button>
+          <div id="promo-content" className="mt-3">
+            {promoResult?.status === "valid" ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary-container px-3 py-2">
+                <span className="flex items-center gap-2 text-sm font-semibold text-primary">
+                  <Check aria-hidden="true" className="h-4 w-4" />
+                  {promoResult.promo.code} — ${promoResult.promo.amountOff.toFixed(2)} off
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRemovePromo}
+                  aria-label={`Remove promo code ${promoResult.promo.code}`}
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-primary transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="DEAL2026"
+                  aria-label="Promo code"
+                  aria-invalid={promoFeedback?.tone === "error"}
+                  value={promoInput}
+                  onChange={(event) => {
+                    setPromoInput(event.target.value);
+                    setPromoResult(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") handleApplyPromo();
+                  }}
+                  className="flex-1 rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm uppercase outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-secondary-container"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Apply
+                </button>
+              </div>
+            )}
+            {promoFeedback && (
+              <p
+                role="status"
+                className={`mt-2 text-xs font-medium ${
+                  promoFeedback.tone === "success" ? "text-primary" : "text-red-600"
+                }`}
+              >
+                {promoFeedback.text}
+              </p>
+            )}
           </div>
         )}
       </div>
