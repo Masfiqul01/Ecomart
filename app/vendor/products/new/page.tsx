@@ -631,13 +631,13 @@ export default function NewProductPage() {
                           </div>
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={image.url} alt="" className="h-full w-full object-cover" />
+                          <img src={image.url} alt={`Product image ${index + 1} preview`} className="h-full w-full object-cover" />
                         )}
                         <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                           <button
                             type="button"
                             onClick={() => removeImage(image.id)}
-                            aria-label="Remove image"
+                            aria-label={`Remove product image ${index + 1}`}
                             className="rounded-full bg-white p-1.5 text-error"
                           >
                             <Trash2 aria-hidden="true" className="h-4 w-4" />

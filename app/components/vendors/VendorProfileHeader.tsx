@@ -112,7 +112,7 @@ export function VendorProfileHeader({ vendor }: VendorProfileHeaderProps) {
       <div className="relative h-36 w-full bg-linear-to-br from-primary to-secondary sm:h-52">
         {vendor.coverImageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={vendor.coverImageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={vendor.coverImageUrl} alt={`${vendor.shopName} cover photo`} className="absolute inset-0 h-full w-full object-cover" />
         )}
       </div>
 

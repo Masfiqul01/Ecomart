@@ -152,7 +152,7 @@ export function ProductGallery({ images, title, video }: ProductGalleryProps) {
               <button
                 key={src + index}
                 type="button"
-                aria-label={`Show image ${index + 1}`}
+                aria-label={`Show ${title} image ${index + 1}`}
                 aria-current={isActive}
                 onClick={() => selectImage(index)}
                 className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
