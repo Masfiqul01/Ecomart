@@ -45,7 +45,11 @@ export async function POST(request: Request) {
   const { error: deleteError } = await getSupabaseAdmin().auth.admin.deleteUser(user.id);
 
   if (deleteError) {
-    return NextResponse.json({ error: deleteError.message }, { status: 500 });
+    console.error("Account deletion failed.", deleteError);
+    return NextResponse.json(
+      { error: "Your account could not be deleted. Please try again." },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ success: true });
