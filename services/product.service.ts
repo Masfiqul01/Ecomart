@@ -18,6 +18,23 @@ export type SortOption = (typeof SORT_OPTIONS)[number]["value"];
 
 export const DEFAULT_SORT: SortOption = "newest";
 
+export function isSortOption(value: unknown): value is SortOption {
+  return (
+    typeof value === "string" &&
+    SORT_OPTIONS.some((option) => option.value === value)
+  );
+}
+
+/**
+ * Reads a sort choice from a URL query value (`?sort=price-low-high`),
+ * falling back to the default for missing or unknown values so shared
+ * links never break the listing.
+ */
+export function parseSortOption(value: string | string[] | undefined): SortOption {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  return isSortOption(candidate) ? candidate : DEFAULT_SORT;
+}
+
 export type GetProductsParams = {
   sort?: SortOption;
   category?: ProductCategory;
