@@ -2,8 +2,10 @@
 
 import { Check, Ticket } from "lucide-react";
 import { useState } from "react";
+import { PROMO_CODES } from "@/lib/promo";
 
-const PROMO_CODE = "DEAL2026";
+const PROMO = PROMO_CODES[0];
+const PROMO_CODE = PROMO.code;
 
 export function PromoCodeBanner() {
   const [copied, setCopied] = useState(false);
@@ -27,8 +29,8 @@ export function PromoCodeBanner() {
         <div>
           <h3 className="text-xl font-bold">Extra Savings for Eco-Warriors</h3>
           <p className="opacity-90">
-            Use code <span className="border-b border-dashed font-bold">{PROMO_CODE}</span> for extra $5 OFF on
-            orders above $50
+            Use code <span className="border-b border-dashed font-bold">{PROMO_CODE}</span> for extra{" "}
+            {PROMO.description}
           </p>
         </div>
       </div>
