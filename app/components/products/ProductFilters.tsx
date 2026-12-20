@@ -2,7 +2,7 @@
 
 import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useProductFilters } from "@/app/hooks/useProductFilters";
+import { DEFAULT_PRICE_RANGE, useProductFilters } from "@/app/hooks/useProductFilters";
 import { CategoryFilter } from "./filters/CategoryFilter";
 import { FilterSection } from "./filters/FilterSection";
 import { PriceRangeFilter } from "./filters/PriceRangeFilter";
@@ -27,13 +27,17 @@ export default function ProductFilters({
     useProductFilters(onChange, initialFilters);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const initialPrice = initialFilters?.price ?? DEFAULT_PRICE_RANGE;
+  const priceChanged =
+    filters.price.min !== initialPrice.min || filters.price.max !== initialPrice.max;
+
   const activeCount = useMemo(
     () =>
       filters.categories.length +
       filters.vendors.length +
       filters.ratings.length +
-      (filters.price.min !== 0 || filters.price.max !== 100 ? 1 : 0),
-    [filters]
+      (priceChanged ? 1 : 0),
+    [filters, priceChanged]
   );
 
   useEffect(() => {
