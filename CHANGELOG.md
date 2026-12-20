@@ -1,0 +1,84 @@
+# Changelog
+
+All notable changes to EcoMarket are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
+while the project is pre-1.0 in public releases.
+
+## 2026-12-20
+
+### Added
+
+- Product comparison: compare up to three products from the product page,
+  with a floating compare tray and a side-by-side comparison page at
+  `/compare` highlighting the lowest price and top rating.
+- Recent searches in the navbar search box, with per-item removal and
+  clear-all.
+- Shareable marketplace sort URLs (`?sort=price-low-high` and friends),
+  preserved across category links.
+- Active filter chips with one-click clear on category pages.
+- Promo code validation in the cart summary with inline error/success
+  feedback and an applied-code chip.
+- Footer trust links for secure payment, carbon-neutral delivery,
+  30-day returns and support, plus Compare and Track Your Order links.
+
+### Fixed
+
+- Active filter count now compares against each page's initial price
+  range instead of a hard-coded maximum.
+- Vendor signup API now requires JSON and caps request size, matching
+  the orders API.
+- Account deletion API no longer leaks internal error details.
+
+### Accessibility & performance
+
+- Descriptive labels for gallery thumbnails, vendor cover photos and
+  product upload previews.
+- Navbar avatar image now declares its display size.
+
+## 2026-12-19
+
+### Added
+
+- Shared cart totals with a free-shipping progress hint on the cart page.
+- Order tracking timeline in account orders.
+- Back-in-stock "notify me" subscriptions on out-of-stock products.
+- Flash sale countdown end-state and empty-search recovery actions.
+- Architecture and deployment documentation.
+
+### Fixed
+
+- Product and vendor sharing now uses canonical URLs without tracking
+  parameters.
+
+### SEO
+
+- Per-page metadata for flash deals, marketplace search/category views
+  and vendor profiles.
+
+## 2026-12-18
+
+### Added
+
+- Loading skeletons, error boundaries, a helpful 404 page with search,
+  wishlist move-all-to-cart, delivery date estimates and a promo code
+  banner on the deals page.
+- GitHub issue/PR templates, Dependabot and a contributing guide.
+- Organization and WebSite structured data.
+
+### Changed
+
+- Framework security update (Next.js 16.5.1, React 19.3.1) and removal
+  of the unused Firebase integration.
+
+## 2026-12-17
+
+### Added
+
+- GitHub Actions CI, Vitest unit tests, skip-to-content link, product
+  metadata with JSON-LD and Open Graph images.
+- Site URL resolution so production SEO output never points at
+  localhost.
+
+### Fixed
+
+- Lazy Supabase client creation so builds pass without credentials.
