@@ -107,7 +107,6 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
         type="search"
         name="search"
         aria-label="Search marketplace"
-        aria-expanded={open && suggestions.length > 0}
         placeholder="Search marketplace..."
         value={value}
         onChange={(event) => setValue(event.target.value)}
