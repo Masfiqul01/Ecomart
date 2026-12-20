@@ -110,6 +110,7 @@ export default function Navbar() {
                     alt={user?.name ?? vendor?.businessName ?? "Account avatar"}
                     width={24}
                     height={24}
+                    sizes="24px"
                     className="h-5 w-5 rounded-full object-cover sm:h-6 sm:w-6"
                   />
                 ) : (
