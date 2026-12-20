@@ -4,6 +4,7 @@ import { CartProvider } from "./context/CartContext";
 import { VendorAuthProvider } from "./context/VendorAuthContext";
 import { VendorProvider } from "./context/VendorContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { CompareTray } from "./components/products/CompareTray";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -85,6 +86,7 @@ export default function RootLayout({
                   <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
                     {children}
                   </div>
+                  <CompareTray />
                 </VendorProvider>
               </WishlistProvider>
             </CartProvider>
