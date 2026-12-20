@@ -1,3 +1,4 @@
+import { Headset, Lock, RefreshCw, Truck } from "lucide-react";
 import Link from "next/link";
 
 const shopLinks = [
@@ -5,6 +6,15 @@ const shopLinks = [
   { label: "Groceries", href: "/groceries" },
   { label: "Organic Products", href: "/organic" },
   { label: "Special Offers", href: "/deals" },
+  { label: "Compare Products", href: "/compare" },
+  { label: "Track Your Order", href: "/account/orders" },
+];
+
+const trustItems = [
+  { icon: Lock, label: "Secure Payment", href: "/policies" },
+  { icon: Truck, label: "Carbon-Neutral Delivery", href: "/policies" },
+  { icon: RefreshCw, label: "30-Day Returns", href: "/policies" },
+  { icon: Headset, label: "24/7 Eco Support", href: "/support" },
 ];
 
 const marketplaceLinks = [
@@ -71,6 +81,23 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+        <ul
+          aria-label="Shopping with EcoMarket"
+          className="mt-10 grid grid-cols-2 gap-4 border-t border-outline-variant pt-6 lg:grid-cols-4"
+        >
+          {trustItems.map(({ icon: Icon, label, href }) => (
+            <li key={label}>
+              <Link
+                href={href}
+                className="flex items-center gap-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-primary"
+              >
+                <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-primary" />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-outline-variant pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-on-surface-variant">
