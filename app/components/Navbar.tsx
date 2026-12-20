@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, Search, ShoppingCart, UserCircle, X } from "lucide-react";
+import { Menu, ShoppingCart, UserCircle, X } from "lucide-react";
 import { AccountTypeModal } from "@/app/components/account/AccountTypeModal";
 import { NotificationBell } from "@/app/components/NotificationBell";
+import { SearchBox } from "@/app/components/SearchBox";
 import { useAuth } from "@/app/context/AuthContext";
 import { useVendorAuth } from "@/app/context/VendorAuthContext";
 import { useCart } from "@/app/context/CartContext";
@@ -78,19 +79,10 @@ export default function Navbar() {
         </div>
 
         <div className="flex shrink-0 items-center gap-4 lg:gap-6 xl:gap-8">
-          <form action="/marketplace" role="search" className="relative hidden lg:block">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant"
-            />
-            <input
-              type="search"
-              name="search"
-              aria-label="Search marketplace"
-              placeholder="Search marketplace..."
-              className="w-64 rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container xl:w-80 2xl:w-96"
-            />
-          </form>
+          <SearchBox
+            className="relative hidden lg:block"
+            inputClassName="w-64 rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container xl:w-80 2xl:w-96"
+          />
 
           <div className="flex items-center gap-1 sm:gap-3">
             <Link
@@ -157,19 +149,11 @@ export default function Navbar() {
           id="mobile-menu"
           className="w-full border-t border-outline-variant bg-surface px-6 py-4 md:hidden"
         >
-          <form action="/marketplace" role="search" className="relative mb-4">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant"
-            />
-            <input
-              type="search"
-              name="search"
-              aria-label="Search marketplace"
-              placeholder="Search marketplace..."
-              className="w-full rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container"
-            />
-          </form>
+          <SearchBox
+            className="relative mb-4"
+            inputClassName="w-full rounded-full border border-outline-variant py-2 pl-10 pr-4 outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container"
+            onNavigate={() => setMobileMenuOpen(false)}
+          />
 
           <nav aria-label="Main" className="flex flex-col gap-4 text-base">
             {navLinks.map((link) => (

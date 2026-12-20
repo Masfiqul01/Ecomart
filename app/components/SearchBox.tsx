@@ -1,0 +1,161 @@
+"use client";
+
+import { Clock, Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import {
+  addRecentSearch,
+  normalizeSearchTerm,
+  parseRecentSearches,
+  removeRecentSearch,
+} from "@/lib/recent-searches";
+
+const STORAGE_KEY = "ecomarket:recent-searches:v1";
+
+function readRecentSearches(): string[] {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored ? parseRecentSearches(JSON.parse(stored)) : [];
+  } catch (error) {
+    console.warn("Could not read recent searches.", error);
+    return [];
+  }
+}
+
+function saveRecentSearches(searches: string[]): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(searches));
+  } catch (error) {
+    console.warn("Could not save recent searches.", error);
+  }
+}
+
+type SearchBoxProps = {
+  className?: string;
+  inputClassName?: string;
+  onNavigate?: () => void;
+};
+
+export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxProps) {
+  const router = useRouter();
+  const [value, setValue] = useState("");
+  const [recent, setRecent] = useState<string[]>([]);
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLFormElement>(null);
+
+  const suggestions = recent.filter(
+    (term) =>
+      !value.trim() || term.toLowerCase().includes(value.trim().toLowerCase())
+  );
+
+  const handleFocus = () => {
+    setRecent(readRecentSearches());
+    setOpen(true);
+  };
+
+  const handleBlur = (event: React.FocusEvent) => {
+    if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
+      setOpen(false);
+    }
+  };
+
+  const handleSubmit = () => {
+    const term = normalizeSearchTerm(value);
+    if (term) {
+      const next = addRecentSearch(readRecentSearches(), term);
+      saveRecentSearches(next);
+      setRecent(next);
+    }
+    setOpen(false);
+    onNavigate?.();
+  };
+
+  const handlePick = (term: string) => {
+    const next = addRecentSearch(readRecentSearches(), term);
+    saveRecentSearches(next);
+    setRecent(next);
+    setOpen(false);
+    onNavigate?.();
+    router.push(`/marketplace?search=${encodeURIComponent(term)}`);
+  };
+
+  const handleRemove = (term: string) => {
+    const next = removeRecentSearch(readRecentSearches(), term);
+    saveRecentSearches(next);
+    setRecent(next);
+  };
+
+  const handleClearAll = () => {
+    saveRecentSearches([]);
+    setRecent([]);
+  };
+
+  return (
+    <form
+      ref={containerRef}
+      action="/marketplace"
+      role="search"
+      className={className}
+      onSubmit={handleSubmit}
+      onBlur={handleBlur}
+    >
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant"
+      />
+      <input
+        type="search"
+        name="search"
+        aria-label="Search marketplace"
+        aria-expanded={open && suggestions.length > 0}
+        placeholder="Search marketplace..."
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        onFocus={handleFocus}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+        className={inputClassName}
+      />
+
+      {open && suggestions.length > 0 && (
+        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-outline-variant bg-white shadow-xl">
+          <div className="flex items-center justify-between px-4 pt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+              Recent searches
+            </p>
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="text-xs font-semibold text-primary transition-colors hover:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Clear all
+            </button>
+          </div>
+          <ul className="py-2">
+            {suggestions.map((term) => (
+              <li key={term} className="flex items-center gap-1 px-2">
+                <button
+                  type="button"
+                  onClick={() => handlePick(term)}
+                  className="flex flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Clock aria-hidden="true" className="h-4 w-4 shrink-0 text-on-surface-variant" />
+                  <span className="truncate">{term}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove "${term}" from recent searches`}
+                  onClick={() => handleRemove(term)}
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </form>
+  );
+}
