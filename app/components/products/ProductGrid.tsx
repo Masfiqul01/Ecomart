@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import type { ProductCategory } from "@/data/products";
 import Pagination from "@/app/components/common/Pagination";
 import { useProducts, type ProductQueryFilters } from "@/app/hooks/useProducts";
+import { DEFAULT_SORT, type SortOption } from "@/services/product.service";
 import { useQuickView } from "@/app/hooks/useQuickView";
 import { ProductCard } from "./ProductCard";
 import { ProductToolbar } from "./ProductToolbar";
@@ -27,6 +28,9 @@ type ProductGridProps = {
   filters?: ProductFiltersState;
   search?: string;
   itemsPerPage?: number;
+  initialSort?: SortOption;
+  /** Mirror sort changes into the ?sort= URL param so views are shareable. */
+  syncSortToUrl?: boolean;
 };
 
 function ProductGridSkeleton() {
@@ -46,7 +50,14 @@ function ProductGridSkeleton() {
   );
 }
 
-export default function ProductGrid({ category, filters, search, itemsPerPage = 8 }: ProductGridProps) {
+export default function ProductGrid({
+  category,
+  filters,
+  search,
+  itemsPerPage = 8,
+  initialSort,
+  syncSortToUrl = false,
+}: ProductGridProps) {
   const quickView = useQuickView();
   const subcategoriesKey = filters?.categories.join(",") ?? "";
   const subcategories = useMemo(
@@ -80,11 +91,23 @@ export default function ProductGrid({ category, filters, search, itemsPerPage = 
     setSort,
     isLoading,
     loadError,
-  } = useProducts({ category, filters: queryFilters, search, itemsPerPage });
+  } = useProducts({ category, filters: queryFilters, search, itemsPerPage, initialSort });
+
+  const handleSortChange = (nextSort: SortOption) => {
+    setSort(nextSort);
+    if (!syncSortToUrl || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (nextSort === DEFAULT_SORT) {
+      url.searchParams.delete("sort");
+    } else {
+      url.searchParams.set("sort", nextSort);
+    }
+    window.history.replaceState(null, "", url);
+  };
 
   return (
     <div>
-      <ProductToolbar shown={products.length} total={total} sort={sort} onSortChange={setSort} />
+      <ProductToolbar shown={products.length} total={total} sort={sort} onSortChange={handleSortChange} />
 
       {isLoading ? (
         <ProductGridSkeleton />

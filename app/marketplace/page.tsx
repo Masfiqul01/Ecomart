@@ -4,9 +4,14 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { CATEGORIES, type ProductCategory } from "@/data/products";
+import { DEFAULT_SORT, parseSortOption } from "@/services/product.service";
 
 type MarketplacePageProps = {
-  searchParams: Promise<{ search?: string | string[]; category?: string | string[] }>;
+  searchParams: Promise<{
+    search?: string | string[];
+    category?: string | string[];
+    sort?: string | string[];
+  }>;
 };
 
 function firstValue(value: string | string[] | undefined) {
@@ -46,6 +51,8 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
   const search = firstValue(params.search)?.trim() ?? "";
   const requestedCategory = firstValue(params.category);
   const category: ProductCategory | undefined = CATEGORIES.find((item) => item === requestedCategory);
+  const sort = parseSortOption(params.sort);
+  const sortSuffix = sort === DEFAULT_SORT ? "" : `&sort=${sort}`;
 
   return (
     <>
@@ -63,7 +70,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
 
         <nav aria-label="Shop by category" className="mb-8 flex flex-wrap gap-2">
           <Link
-            href="/marketplace"
+            href={sort === DEFAULT_SORT ? "/marketplace" : `/marketplace?sort=${sort}`}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${!category ? "bg-primary text-white" : "bg-white text-foreground"}`}
           >
             All products
@@ -71,7 +78,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           {CATEGORIES.map((item) => (
             <Link
               key={item}
-              href={`/marketplace?category=${encodeURIComponent(item)}`}
+              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}`}
               aria-current={category === item ? "page" : undefined}
               className={`rounded-full px-4 py-2 text-sm font-semibold ${category === item ? "bg-primary text-white" : "bg-white text-foreground"}`}
             >
@@ -80,7 +87,13 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           ))}
         </nav>
 
-        <ProductGrid category={category} search={search || undefined} itemsPerPage={12} />
+        <ProductGrid
+          category={category}
+          search={search || undefined}
+          itemsPerPage={12}
+          initialSort={sort}
+          syncSortToUrl
+        />
       </main>
       <Footer />
     </>
