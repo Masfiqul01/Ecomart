@@ -23,11 +23,20 @@ export const metadata: Metadata = {
     siteName: "EcoMarket",
     url: "/",
     locale: "en_US",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "EcoMarket — Sustainable Marketplace",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "EcoMarket | Sustainable Marketplace",
     description: "Shop sustainable products from trusted independent sellers on EcoMarket.",
+    images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
 };
@@ -52,7 +61,7 @@ export default function RootLayout({
                 "@type": "Organization",
                 name: "EcoMarket",
                 url: getSiteUrl(),
-                logo: `${getSiteUrl()}/opengraph-image`,
+                logo: `${getSiteUrl()}/og-image.png`,
                 description: "Shop sustainable products from trusted independent sellers on EcoMarket.",
               },
               {
