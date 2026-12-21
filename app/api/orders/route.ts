@@ -167,16 +167,39 @@ export async function POST(request: Request) {
     return responseWithAuthCookies(authResponse, { error: "An active customer account is required." }, 403);
   }
 
-  const { data, error } = await supabase.rpc("place_customer_order", {
+  const rpcItems = orderRequest.items.map((item) => ({
+    product_id: item.productId,
+    quantity: item.quantity,
+  }));
+
+  let { data, error } = await supabase.rpc("place_customer_order", {
     p_idempotency_key: orderRequest.idempotencyKey,
-    p_items: orderRequest.items.map((item) => ({
-      product_id: item.productId,
-      quantity: item.quantity,
-    })),
+    p_items: rpcItems,
     p_shipping_address: orderRequest.shipping,
     p_delivery_method: orderRequest.delivery,
     p_promo_code: orderRequest.promoCode,
   });
+
+  // Until the promo migration is applied in Supabase the 5-argument RPC
+  // does not exist yet. Non-promo orders fall back to the original
+  // 4-argument function so checkout never breaks; promo orders wait for
+  // the migration instead of silently losing their discount.
+  const promoRpcMissing =
+    error && (error.code === "PGRST202" || error.code === "42883");
+  if (promoRpcMissing && orderRequest.promoCode === null) {
+    ({ data, error } = await supabase.rpc("place_customer_order", {
+      p_idempotency_key: orderRequest.idempotencyKey,
+      p_items: rpcItems,
+      p_shipping_address: orderRequest.shipping,
+      p_delivery_method: orderRequest.delivery,
+    }));
+  } else if (promoRpcMissing) {
+    return responseWithAuthCookies(
+      authResponse,
+      { error: "Promo codes are not active yet. Please place the order without the code or try again shortly." },
+      503
+    );
+  }
 
   if (error) {
     if (error.code === "P0001") {
