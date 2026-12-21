@@ -1,14 +1,15 @@
 "use client";
 
 import { Search, Zap } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
-import { getVendorsForCategory } from "@/services/product.service";
+import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
 
 const CATEGORY_OPTIONS = [
   { id: "vegetables", label: "Vegetables" },
@@ -21,7 +22,9 @@ const CATEGORY_OPTIONS = [
 
 const PILLS = [{ id: "all", label: "All Essentials" }, ...CATEGORY_OPTIONS];
 
-export default function GroceriesPage() {
+function GroceriesPageContent() {
+  const searchParams = useSearchParams();
+  const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const [filters, setFilters] = useState<ProductFiltersState>(DEFAULT_PRODUCT_FILTERS);
   const [activePill, setActivePill] = useState("all");
   const [search, setSearch] = useState("");
@@ -107,12 +110,27 @@ export default function GroceriesPage() {
 
           <div className="min-w-0 flex-1">
             <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl">Grocery Essentials</h1>
-            <ProductGrid category="Fresh Produce" filters={filters} search={search} itemsPerPage={8} />
+            <ProductGrid
+              category="Fresh Produce"
+              filters={filters}
+              search={search}
+              itemsPerPage={8}
+              initialSort={initialSort}
+              syncSortToUrl
+            />
           </div>
         </div>
       </main>
 
       <Footer />
     </>
+  );
+}
+
+export default function GroceriesPage() {
+  return (
+    <Suspense>
+      <GroceriesPageContent />
+    </Suspense>
   );
 }
