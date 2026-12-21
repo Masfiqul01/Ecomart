@@ -4,6 +4,31 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-21
+
+### Added
+
+- District delivery estimator on product pages and in checkout review:
+  pick a district to see the zone fee (inside Dhaka, Dhaka Division, or
+  nationwide), free delivery over ৳2,000, and the expected arrival window.
+- Shareable comparison links (`/compare?ids=...`) with a copy-link button;
+  opening a shared link loads that selection, and each compared product
+  now has an add-to-cart action.
+- Live product suggestions in the search dropdown, ranked by title
+  relevance above recent searches.
+- Shareable sort URLs on the groceries, organic, and electronics pages,
+  matching the marketplace.
+- Promo code validation in checkout order review, reusing the cart rules.
+
+### Fixed
+
+- Compare tray no longer overlaps the mobile Filters button.
+
+### Accessibility & performance
+
+- Small muted labels in orders and auth screens raised to AA contrast.
+- Below-the-fold newsletter section split out of the home page bundle.
+
 ## 2026-12-20
 
 ### Added
