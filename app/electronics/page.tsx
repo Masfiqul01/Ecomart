@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { ProductBreadcrumb } from "@/app/components/products/ProductBreadcrumb";
@@ -8,7 +9,7 @@ import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
-import { getVendorsForCategory } from "@/services/product.service";
+import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
 
 const CATEGORY_OPTIONS = [
   { id: "solar-power", label: "Solar Power" },
@@ -20,7 +21,9 @@ const CATEGORY_OPTIONS = [
 // laptop is $499), so this page seeds a wider starting price range.
 const INITIAL_FILTERS: ProductFiltersState = { ...DEFAULT_PRODUCT_FILTERS, price: { min: 0, max: 1000 } };
 
-export default function ElectronicsPage() {
+function ElectronicsPageContent() {
+  const searchParams = useSearchParams();
+  const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const [filters, setFilters] = useState<ProductFiltersState>(INITIAL_FILTERS);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
 
@@ -62,12 +65,23 @@ export default function ElectronicsPage() {
           />
 
           <div className="min-w-0 flex-1">
-            <ProductGrid category="Electronics" filters={filters} itemsPerPage={4} />
+            <ProductGrid category="Electronics" filters={filters} itemsPerPage={4}
+              initialSort={initialSort}
+              syncSortToUrl
+            />
           </div>
         </div>
       </main>
 
       <Footer />
     </>
+  );
+}
+
+export default function ElectronicsPage() {
+  return (
+    <Suspense>
+      <ElectronicsPageContent />
+    </Suspense>
   );
 }
