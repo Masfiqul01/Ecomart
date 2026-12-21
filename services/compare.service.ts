@@ -64,6 +64,11 @@ export function clearCompareProducts(): void {
   saveCompareIds(EMPTY_IDS);
 }
 
+/** Replaces the whole selection, e.g. when opening a shared compare link. */
+export function setCompareProducts(ids: string[]): void {
+  saveCompareIds(parseCompareIds(ids));
+}
+
 export function subscribeToCompareList(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", callback);

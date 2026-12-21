@@ -10,8 +10,10 @@ import {
   getCompareIds,
   getServerCompareIds,
   removeCompareProduct,
+  setCompareProducts,
   subscribeToCompareList,
 } from "@/services/compare.service";
+import { buildComparePath, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 
 type LoadState =
@@ -34,6 +36,24 @@ export function ComparePageClient() {
   );
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const idsKey = compareIds.join(",");
+
+  // Opening a shared /compare?ids=... link loads that selection.
+  useEffect(() => {
+    const shared = parseCompareUrlParam(
+      new URLSearchParams(window.location.search).get(COMPARE_IDS_PARAM)
+    );
+    if (shared.length > 0 && shared.join(",") !== getCompareIds().join(",")) {
+      setCompareProducts(shared);
+    }
+  }, []);
+
+  // Keep the URL shareable as the selection changes.
+  useEffect(() => {
+    const next = buildComparePath(compareIds);
+    if (`${window.location.pathname}${window.location.search}` !== next) {
+      window.history.replaceState(null, "", next);
+    }
+  }, [idsKey, compareIds]);
 
   useEffect(() => {
     if (compareIds.length === 0) return;
