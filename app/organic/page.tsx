@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
-import { getVendorsForCategory } from "@/services/product.service";
+import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 
-export default function OrganicPage() {
+function OrganicPageContent() {
+  const searchParams = useSearchParams();
+  const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const [filters, setFilters] = useState<ProductFiltersState>(DEFAULT_PRODUCT_FILTERS);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
 
@@ -38,11 +41,25 @@ export default function OrganicPage() {
             Certified organic produce and pantry staples from vendors we trust.
           </p>
 
-          <ProductGrid category="Fresh Produce" filters={filters} itemsPerPage={6} />
+          <ProductGrid
+            category="Fresh Produce"
+            filters={filters}
+            itemsPerPage={6}
+            initialSort={initialSort}
+            syncSortToUrl
+          />
         </div>
       </main>
 
       <Footer />
     </>
+  );
+}
+
+export default function OrganicPage() {
+  return (
+    <Suspense>
+      <OrganicPageContent />
+    </Suspense>
   );
 }
