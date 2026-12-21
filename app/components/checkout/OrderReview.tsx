@@ -7,6 +7,8 @@ import { useState } from "react";
 import type { CartItem } from "@/app/context/CartContext";
 import { useCart } from "@/app/context/CartContext";
 import { getEffectivePrice } from "@/services/product.service";
+import { getDeliveryEstimate } from "@/lib/delivery-estimate";
+import { estimateDeliveryFee } from "@/lib/delivery-estimator";
 import {
   placeOrder,
   TAX_RATE,
@@ -31,6 +33,17 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
   const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
   const tax = subtotal * TAX_RATE;
   const total = subtotal + shippingCost + tax;
+
+  // Display-only district estimate; the charged shipping cost above still
+  // comes from the selected delivery method.
+  const district = shipping.city.trim() || shipping.state.trim();
+  const deliveryEstimate = district ? estimateDeliveryFee(district, subtotal) : null;
+  const deliveryDates = deliveryEstimate
+    ? getDeliveryEstimate(new Date(), {
+        minTransitBusinessDays: deliveryEstimate.zone.minTransitBusinessDays,
+        maxTransitBusinessDays: deliveryEstimate.zone.maxTransitBusinessDays,
+      })
+    : null;
 
   const handlePlaceOrder = async () => {
     setError(null);
@@ -91,6 +104,14 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
           <span>Shipping</span>
           <span>{shippingCost === 0 ? "FREE" : `$${shippingCost.toFixed(2)}`}</span>
         </div>
+        {deliveryEstimate && deliveryDates && (
+          <p className="text-sm text-on-surface-variant">
+            Estimated delivery to {district} ({deliveryEstimate.zone.label}): {deliveryDates.label}
+            {deliveryEstimate.isFree
+              ? " — free delivery zone rate applies at this order value."
+              : ` — zone rate ৳${deliveryEstimate.fee.toLocaleString("en-BD")} for guidance; final shipping is shown above.`}
+          </p>
+        )}
         <div className="flex justify-between text-on-surface-variant">
           <span>Tax</span>
           <span>${tax.toFixed(2)}</span>
