@@ -56,7 +56,7 @@ export function CompareTray() {
     <div
       role="region"
       aria-label="Products selected for comparison"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-outline-variant bg-white p-3 shadow-2xl sm:inset-x-6"
+      className="fixed inset-x-3 bottom-24 z-50 mx-auto max-w-3xl rounded-2xl border border-outline-variant bg-white p-3 shadow-2xl sm:inset-x-6 lg:bottom-3"
     >
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
