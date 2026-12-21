@@ -31,7 +31,7 @@
     "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "description": "Ecomart — a full-stack e-commerce storefront with customer and vendor accounts, built with Next.js and Supabase.",
   "homepage": "https://ecomart.masfiqul.me",
