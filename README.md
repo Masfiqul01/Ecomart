@@ -1,11 +1,17 @@
 # Ecomart
 
+[![CI](https://github.com/Masfiqul01/Ecomart/actions/workflows/ci.yml/badge.svg)](https://github.com/Masfiqul01/Ecomart/actions/workflows/ci.yml)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres-green?logo=supabase)](https://supabase.com)
+[![Deployed on Vercel](https://img.shields.io/badge/Vercel-live-black?logo=vercel)](https://ecomart.masfiqul.me)
+
 A full-stack e-commerce marketplace for sustainable products, built with Next.js and Supabase. Customers can browse, search, and order products from independent vendors; vendors get their own dashboard for products, inventory, orders, and payouts. Live at [ecomart.masfiqul.me](https://ecomart.masfiqul.me).
 
 ## Features
 
-- **Storefront** — home page with flash sales and curated collections, category browsing, product filters and sorting, product detail pages with variants, quick view, related products, and recently viewed items
-- **Cart & checkout** — persistent cart and wishlist, server-priced orders with stock reservation and idempotent checkout, order cancellation with stock restore
+- **Storefront** — home page with flash sales and curated collections, category browsing, product filters and shareable sort URLs, product detail pages with variants, quick view, related products, recently viewed items, side-by-side product comparison with shareable links, live search suggestions with recent searches, and a district delivery-charge estimator
+- **Cart & checkout** — persistent cart and wishlist, free-shipping progress, promo-code validation, server-priced orders with stock reservation and idempotent checkout, order cancellation with stock restore, and an order tracking timeline
 - **Accounts** — customer and vendor signup with email OTP and Google OAuth, address book, order history, wishlist, and account settings
 - **Vendor portal** — multi-step registration, product and inventory management, order handling, promotions, customer views, analytics, and payout settings
 - **Admin** — control center for platform oversight
@@ -16,7 +22,7 @@ A full-stack e-commerce marketplace for sustainable products, built with Next.js
 - [Next.js 16](https://nextjs.org) (App Router) with React 19 and TypeScript
 - [Supabase](https://supabase.com) — Postgres, Auth (email OTP + Google), and Row Level Security
 - Tailwind CSS 4, Framer Motion, GSAP, Lucide icons
-- Vitest for unit tests, ESLint + TypeScript checks in GitHub Actions CI
+- Vitest for unit tests (100+ tests), ESLint + TypeScript checks in GitHub Actions CI, Dependabot for weekly updates
 - Deployed on Vercel
 
 ## Getting Started
