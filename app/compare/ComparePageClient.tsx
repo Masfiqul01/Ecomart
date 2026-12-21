@@ -1,6 +1,6 @@
 "use client";
 
-import { Scale, Star, Trash2, X } from "lucide-react";
+import { Check, Link2, Scale, Star, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -13,7 +13,7 @@ import {
   setCompareProducts,
   subscribeToCompareList,
 } from "@/services/compare.service";
-import { buildComparePath, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
+import { buildComparePath, buildCompareShareUrl, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 
 type LoadState =
@@ -35,6 +35,7 @@ export function ComparePageClient() {
     getServerCompareIds
   );
   const [state, setState] = useState<LoadState>({ status: "loading" });
+  const [linkCopied, setLinkCopied] = useState(false);
   const idsKey = compareIds.join(",");
 
   // Opening a shared /compare?ids=... link loads that selection.
@@ -188,6 +189,29 @@ export function ComparePageClient() {
           {compareIds.length === 1 ? "" : "s"}
           {compareIds.length < 2 ? " — add one more product to compare side by side." : "."}
         </p>
+        <span className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(
+                buildCompareShareUrl(window.location.origin, compareIds)
+              );
+              setLinkCopied(true);
+              window.setTimeout(() => setLinkCopied(false), 2000);
+            } catch (error) {
+              console.warn("Could not copy the comparison link.", error);
+            }
+          }}
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant bg-white px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {linkCopied ? (
+            <Check aria-hidden="true" className="h-3.5 w-3.5" />
+          ) : (
+            <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
+          )}
+          {linkCopied ? "Link copied" : "Copy share link"}
+        </button>
         <button
           type="button"
           onClick={clearCompareProducts}
@@ -196,6 +220,7 @@ export function ComparePageClient() {
           <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
           Clear all
         </button>
+        </span>
       </div>
 
       <div className="overflow-x-auto rounded-2xl bg-white shadow-md">
