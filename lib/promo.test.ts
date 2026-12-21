@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { normalizePromoCode, validatePromoCode } from "./promo";
+import {
+  applyPromoDiscount,
+  getPromoDiscount,
+  normalizePromoCode,
+  validatePromoCode,
+} from "./promo";
 
 describe("normalizePromoCode", () => {
   it("trims, uppercases and removes inner spaces", () => {
@@ -40,5 +45,29 @@ describe("validatePromoCode", () => {
   it("treats invalid subtotals as zero", () => {
     expect(validatePromoCode("DEAL2026", Number.NaN).status).toBe("below-minimum");
     expect(validatePromoCode("DEAL2026", -10).status).toBe("below-minimum");
+  });
+});
+
+describe("promo discount money math", () => {
+  it("earns the flat amount once for a valid code at the threshold", () => {
+    expect(getPromoDiscount("DEAL2026", 50)).toBe(5);
+    expect(getPromoDiscount(" deal2026 ", 120)).toBe(5);
+  });
+
+  it("earns nothing for unknown, empty or below-minimum codes", () => {
+    expect(getPromoDiscount("NOPE", 200)).toBe(0);
+    expect(getPromoDiscount("", 200)).toBe(0);
+    expect(getPromoDiscount("DEAL2026", 49.99)).toBe(0);
+  });
+
+  it("never discounts more than the subtotal", () => {
+    expect(getPromoDiscount("DEAL2026", 50)).toBeLessThanOrEqual(50);
+  });
+
+  it("applies the discount once and floors the total at zero", () => {
+    expect(applyPromoDiscount(59, 5)).toBe(54);
+    expect(applyPromoDiscount(3, 5)).toBe(0);
+    expect(applyPromoDiscount(59, 0)).toBe(59);
+    expect(applyPromoDiscount(Number.NaN, 5)).toBe(0);
   });
 });

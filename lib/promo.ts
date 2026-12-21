@@ -1,8 +1,8 @@
 /**
- * Promo code rules shared by the deals banner and the cart summary.
- * Validation only: applying a discount to the charged order total needs
- * server-side support, so the UI reports eligibility without changing
- * money math.
+ * Promo code rules shared by the deals banner, the cart summary and the
+ * checkout review. The place_customer_order RPC enforces the same rules
+ * server-side and applies the discount to the charged total, so these
+ * helpers only mirror what the server will do.
  */
 
 export type PromoCode = {
@@ -50,4 +50,24 @@ export function validatePromoCode(value: string, subtotal: number): PromoValidat
   }
 
   return { status: "valid", promo };
+}
+
+/**
+ * The discount a code earns against a subtotal: the promo's flat amount
+ * when the code is valid for that subtotal, otherwise 0. The server
+ * re-checks this and rejects invalid codes outright, so a tampered
+ * client can never widen the discount.
+ */
+export function getPromoDiscount(value: string, subtotal: number): number {
+  const result = validatePromoCode(value, subtotal);
+  if (result.status !== "valid") return 0;
+  const safeSubtotal = Number.isFinite(subtotal) && subtotal > 0 ? subtotal : 0;
+  return Math.min(result.promo.amountOff, safeSubtotal);
+}
+
+/** Apply a discount to a total exactly once, never below zero. */
+export function applyPromoDiscount(total: number, discount: number): number {
+  const safeTotal = Number.isFinite(total) && total > 0 ? total : 0;
+  const safeDiscount = Number.isFinite(discount) && discount > 0 ? discount : 0;
+  return Math.max(0, safeTotal - safeDiscount);
 }
