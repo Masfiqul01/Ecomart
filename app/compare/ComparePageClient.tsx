@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Link2, Scale, Star, Trash2, X } from "lucide-react";
+import { Check, Link2, Scale, ShoppingCart, Star, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -15,6 +15,7 @@ import {
 } from "@/services/compare.service";
 import { buildComparePath, buildCompareShareUrl, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
+import { useCart } from "@/app/context/CartContext";
 
 type LoadState =
   | { status: "loading" }
@@ -29,6 +30,8 @@ function stockLabel(product: Product): string {
 }
 
 export function ComparePageClient() {
+  const { addItem } = useCart();
+  const [addedId, setAddedId] = useState<string | null>(null);
   const compareIds = useSyncExternalStore(
     subscribeToCompareList,
     getCompareIds,
@@ -249,6 +252,27 @@ export function ComparePageClient() {
                     >
                       {product.title}
                     </Link>
+                    <button
+                      type="button"
+                      disabled={getStockStatus(product) === "out-of-stock"}
+                      onClick={() => {
+                        addItem(product, 1);
+                        setAddedId(product.id);
+                        window.setTimeout(() => setAddedId(null), 2000);
+                      }}
+                      className="flex w-fit items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:bg-surface disabled:text-on-surface-variant"
+                    >
+                      {addedId === product.id ? (
+                        <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                      ) : (
+                        <ShoppingCart aria-hidden="true" className="h-3.5 w-3.5" />
+                      )}
+                      {getStockStatus(product) === "out-of-stock"
+                        ? "Out of stock"
+                        : addedId === product.id
+                          ? "Added to cart"
+                          : "Add to cart"}
+                    </button>
                     <button
                       type="button"
                       onClick={() => removeCompareProduct(product.id)}
