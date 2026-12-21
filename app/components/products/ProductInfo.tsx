@@ -1,6 +1,7 @@
 import { Star, Truck } from "lucide-react";
 import { getEffectivePrice, getStockStatus } from "@/services/product.service";
 import { getDeliveryEstimate } from "@/lib/delivery-estimate";
+import { DeliveryEstimator } from "./DeliveryEstimator";
 import type { ProductDetail, StockStatus } from "@/app/types/product";
 
 type ProductInfoProps = {
@@ -70,6 +71,8 @@ export function ProductInfo({ product }: ProductInfoProps) {
           </span>
         </p>
       )}
+
+      {stockStatus !== "out-of-stock" && <DeliveryEstimator subtotal={effectivePrice} />}
 
       {product.shortDescription && (
         <p className="text-base text-on-surface-variant">{product.shortDescription}</p>
