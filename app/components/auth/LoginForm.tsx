@@ -150,7 +150,7 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
 
       <div className="my-6 flex items-center gap-3">
         <div className="h-px flex-grow bg-outline-variant" />
-        <span className="text-xs font-semibold uppercase tracking-wider text-outline">Or Continue With</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Or Continue With</span>
         <div className="h-px flex-grow bg-outline-variant" />
       </div>
 

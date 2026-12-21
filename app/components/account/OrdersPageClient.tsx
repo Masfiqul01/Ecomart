@@ -198,11 +198,11 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
 
                   <div className="mt-2 grid grid-cols-2 gap-4 md:grid-cols-3">
                     <div>
-                      <p className="text-xs text-outline">Placed On</p>
+                      <p className="text-xs text-on-surface-variant">Placed On</p>
                       <p className="text-sm text-foreground">{formatOrderDate(order.placedAt)}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-outline">Total Price</p>
+                      <p className="text-xs text-on-surface-variant">Total Price</p>
                       <p className="text-sm font-bold text-foreground">${order.totalAmount.toFixed(2)}</p>
                     </div>
                   </div>
@@ -227,7 +227,7 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
 
                   {statusHistory.length > 0 && (
                     <div className="border-t border-outline-variant/50 pt-3">
-                      <p className="mb-2 text-xs font-semibold uppercase text-outline">Order Timeline</p>
+                      <p className="mb-2 text-xs font-semibold uppercase text-on-surface-variant">Order Timeline</p>
                       <div className="space-y-1.5">
                         {statusHistory.map((event) => (
                           <div key={event.id} className="flex justify-between text-xs text-on-surface-variant">
