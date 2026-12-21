@@ -111,12 +111,14 @@ export async function cancelCustomerOrder(orderId: string): Promise<OrderActionR
 async function getOrderIdempotencyKey(
   items: CartItem[],
   shipping: ShippingInfo,
-  delivery: DeliveryMethodOption
+  delivery: DeliveryMethodOption,
+  promoCode: string | null
 ): Promise<{ key: string; storageKey: string }> {
   const request = {
     items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
     shipping,
     delivery,
+    promoCode,
   };
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(request)));
   const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -135,15 +137,18 @@ async function getOrderIdempotencyKey(
 export async function placeOrder(
   items: CartItem[],
   shipping: ShippingInfo,
-  delivery: DeliveryMethodOption
+  delivery: DeliveryMethodOption,
+  promoCode?: string
 ): Promise<PlaceOrderResult> {
   if (items.length === 0) {
     return { success: false, error: "Your cart is empty." };
   }
 
+  const normalizedPromoCode = promoCode?.trim() ? promoCode.trim() : null;
+
   let idempotency: { key: string; storageKey: string };
   try {
-    idempotency = await getOrderIdempotencyKey(items, shipping, delivery);
+    idempotency = await getOrderIdempotencyKey(items, shipping, delivery, normalizedPromoCode);
   } catch {
     return { success: false, error: "Unable to prepare a secure order retry. Please check your browser settings." };
   }
@@ -158,6 +163,7 @@ export async function placeOrder(
         items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
         shipping,
         delivery,
+        promoCode: normalizedPromoCode,
       }),
     });
   } catch {

@@ -9,7 +9,12 @@ import { useCart } from "@/app/context/CartContext";
 import { getEffectivePrice } from "@/services/product.service";
 import { getDeliveryEstimate } from "@/lib/delivery-estimate";
 import { estimateDeliveryFee } from "@/lib/delivery-estimator";
-import { validatePromoCode, type PromoValidation } from "@/lib/promo";
+import {
+  applyPromoDiscount,
+  getPromoDiscount,
+  validatePromoCode,
+  type PromoValidation,
+} from "@/lib/promo";
 import {
   placeOrder,
   TAX_RATE,
@@ -34,7 +39,11 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
 
   const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
   const tax = subtotal * TAX_RATE;
-  const total = subtotal + shippingCost + tax;
+  // Mirrors the server RPC: a valid code takes its flat amount off the
+  // charged total once. Recomputed from the live subtotal so removing
+  // items below the minimum drops the discount automatically.
+  const promoDiscount = promoResult?.status === "valid" ? getPromoDiscount(promoCode, subtotal) : 0;
+  const total = applyPromoDiscount(subtotal + shippingCost + tax, promoDiscount);
 
   // Display-only district estimate; the charged shipping cost above still
   // comes from the selected delivery method.
@@ -70,7 +79,7 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
               }
             : {
                 tone: "success" as const,
-                text: `${promoResult.promo.code} recognized: ${promoResult.promo.description}. The discount is confirmed when your order is placed.`,
+                text: `${promoResult.promo.code} applied: ${promoResult.promo.description}. The discount is included in the total below.`,
               };
 
   const handlePlaceOrder = async () => {
@@ -90,7 +99,12 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
     }
 
     setIsPlacingOrder(true);
-    const result = await placeOrder(items, shipping, delivery);
+    const result = await placeOrder(
+      items,
+      shipping,
+      delivery,
+      promoDiscount > 0 && promoResult?.status === "valid" ? promoResult.promo.code : undefined
+    );
     setIsPlacingOrder(false);
 
     if (!result.success) {
@@ -144,6 +158,12 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
           <span>Tax</span>
           <span>${tax.toFixed(2)}</span>
         </div>
+        {promoDiscount > 0 && promoResult?.status === "valid" && (
+          <div className="flex justify-between font-medium text-primary">
+            <span>Promo ({promoResult.promo.code})</span>
+            <span>-${promoDiscount.toFixed(2)}</span>
+          </div>
+        )}
         <div className="flex justify-between border-t border-outline-variant pt-3 text-xl font-bold text-foreground">
           <span>Total</span>
           <span className="text-primary">${total.toFixed(2)}</span>

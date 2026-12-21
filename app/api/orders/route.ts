@@ -12,6 +12,7 @@ type OrderRequest = {
   items: OrderRequestItem[];
   shipping: ShippingInfo;
   delivery: DeliveryMethodOption;
+  promoCode: string | null;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,6 +62,13 @@ function parseOrderRequest(value: unknown): OrderRequest | null {
 
   if (value.delivery !== "standard" && value.delivery !== "eco") return null;
 
+  // Shape only: the RPC re-validates the code and rejects invalid ones.
+  let promoCode: string | null = null;
+  if (value.promoCode !== undefined && value.promoCode !== null) {
+    if (typeof value.promoCode !== "string" || value.promoCode.trim().length > 32) return null;
+    promoCode = value.promoCode.trim() || null;
+  }
+
   return {
     idempotencyKey,
     items,
@@ -74,6 +82,7 @@ function parseOrderRequest(value: unknown): OrderRequest | null {
       zipCode: shipping.zipCode.trim(),
     },
     delivery: value.delivery,
+    promoCode,
   };
 }
 
@@ -166,6 +175,7 @@ export async function POST(request: Request) {
     })),
     p_shipping_address: orderRequest.shipping,
     p_delivery_method: orderRequest.delivery,
+    p_promo_code: orderRequest.promoCode,
   });
 
   if (error) {
