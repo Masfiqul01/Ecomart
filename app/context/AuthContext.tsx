@@ -5,6 +5,7 @@ import type { Customer } from "@/data/customers";
 import { getPasswordStrengthError, isValidEmail } from "@/services/validation.service";
 import { recordLoginActivity, recordSession } from "@/services/account.service";
 import { supabase } from "@/lib/supabase";
+import { describeAuthError } from "@/lib/auth-errors";
 
 export type SignupInput = {
   name: string;
@@ -157,10 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
 
     if (error) {
-      const message = error.message.toLowerCase().includes("already registered")
-        ? `An account with this ${email ? "email" : "phone number"} already exists.`
-        : error.message;
-      return { success: false, error: message };
+      return { success: false, error: describeAuthError(error) };
     }
 
     // Supabase returns a "success" response with an empty identities array for
@@ -196,7 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     if (error || !data.user) {
-      return { success: false, error: error?.message ?? "Invalid or expired code. Please try again." };
+      return { success: false, error: error ? describeAuthError(error) : "Invalid or expired code. Please try again." };
     }
 
     const profile = await fetchProfile(data.user.id);
@@ -209,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resendSignupOtp = useCallback(async (email: string): Promise<AuthResult> => {
     const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
     if (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: describeAuthError(error) };
     }
     return { success: true };
   }, []);
@@ -218,15 +216,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const trimmedIdentifier = identifier.trim();
 
     if (!trimmedIdentifier || !password) {
-      return { success: false, error: "Please enter your email/phone and password." };
+      return { success: false, error: "Please enter your email and password." };
     }
 
-    const { data, error } = trimmedIdentifier.includes("@")
-      ? await supabase.auth.signInWithPassword({ email: trimmedIdentifier, password })
-      : await supabase.auth.signInWithPassword({ phone: trimmedIdentifier, password });
+    // Phone sign-in is disabled on the Supabase project (no SMS provider),
+    // so a phone number can never succeed here — say so instead of failing
+    // with a misleading "invalid credentials".
+    if (!trimmedIdentifier.includes("@")) {
+      return {
+        success: false,
+        error: "Phone sign-in is not available yet. Please sign in with your email address.",
+      };
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: trimmedIdentifier,
+      password,
+    });
 
     if (error || !data.user) {
-      return { success: false, error: "Invalid email/phone or password." };
+      return { success: false, error: describeAuthError(error) };
     }
 
     const profile = await fetchProfile(data.user.id);

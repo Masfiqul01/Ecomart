@@ -21,6 +21,7 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
 
@@ -46,18 +47,25 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
     setError(null);
 
     if (!identifier.trim() || !password) {
-      setError("Please enter your email/phone and password.");
+      setError("Please enter your email and password.");
       return;
     }
 
-    const result = await login(identifier, password);
+    setIsSubmitting(true);
+    try {
+      const result = await login(identifier, password);
 
-    if (!result.success) {
-      setError(result.error);
-      return;
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+
+      router.push(getSafeInternalPath(new URLSearchParams(window.location.search).get("next")));
+    } catch {
+      setError("Sign-in could not be completed. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    router.push(getSafeInternalPath(new URLSearchParams(window.location.search).get("next")));
   };
 
   return (
@@ -70,7 +78,7 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
       <form className="space-y-3" onSubmit={handleSubmit}>
         <div className="space-y-1.5">
           <label htmlFor="email-login" className="text-sm font-medium text-foreground">
-            Email or Phone
+            Email
           </label>
           <div className="relative">
             <Mail
@@ -79,7 +87,8 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
             />
             <input
               id="email-login"
-              type="text"
+              type="email"
+              autoComplete="email"
               required
               placeholder="name@example.com"
               value={identifier}
@@ -142,9 +151,10 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
 
         <button
           type="submit"
-          className="mt-2 w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-on-surface-variant active:scale-[0.98]"
+          disabled={isSubmitting}
+          className="mt-2 w-full rounded-lg bg-primary py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-on-surface-variant active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
         >
-          Log In
+          {isSubmitting ? "Signing in…" : "Log In"}
         </button>
       </form>
 
