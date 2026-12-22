@@ -18,8 +18,14 @@ async function productEntries(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     for (let page = 1; page <= MAX_PRODUCT_PAGES; page += 1) {
       const result = await getProducts({ page, limit: PRODUCTS_PER_PAGE });
       for (const product of result.products) {
+        const updatedAt = new Date(product.updatedAt);
         entries.push({
           url: `${baseUrl}/product/${product.slug}`,
+          // Real catalogue timestamps help crawlers revisit changed
+          // products first; skip the field if a row has a bad date.
+          ...(Number.isNaN(updatedAt.getTime())
+            ? {}
+            : { lastModified: updatedAt }),
           changeFrequency: "weekly",
           priority: 0.8,
         });
