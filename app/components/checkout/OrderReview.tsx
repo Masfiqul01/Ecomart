@@ -113,7 +113,7 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
     }
 
     clearCart();
-    router.push("/account/orders");
+    router.push(`/checkout/success?order=${encodeURIComponent(result.orderNumber)}`);
   };
 
   return (
