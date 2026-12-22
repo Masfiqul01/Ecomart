@@ -9,7 +9,7 @@ import {
   parseRecentSearches,
   removeRecentSearch,
 } from "@/lib/recent-searches";
-import { rankSearchSuggestions } from "@/lib/search-suggestions";
+import { rankSearchSuggestions, splitMatchSegments } from "@/lib/search-suggestions";
 import type { Product } from "@/data/products";
 import { getProducts } from "@/services/product.service";
 
@@ -215,7 +215,20 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
                       }`}
                     >
                       <Package aria-hidden="true" className="h-4 w-4 shrink-0 text-on-surface-variant" />
-                      <span className="min-w-0 flex-1 truncate">{product.title}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {splitMatchSegments(product.title, value).map((segment, segmentIndex) =>
+                          segment.matched ? (
+                            <mark
+                              key={segmentIndex}
+                              className="bg-secondary-container font-semibold text-primary"
+                            >
+                              {segment.text}
+                            </mark>
+                          ) : (
+                            <span key={segmentIndex}>{segment.text}</span>
+                          )
+                        )}
+                      </span>
                       <span className="shrink-0 text-xs text-on-surface-variant">{product.category}</span>
                     </button>
                   </li>
