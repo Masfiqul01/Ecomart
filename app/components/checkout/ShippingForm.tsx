@@ -1,3 +1,4 @@
+import { DISTRICT_OPTIONS } from "@/lib/delivery-estimator";
 import type { ShippingInfo } from "@/services/order.service";
 
 const inputClass =
@@ -61,7 +62,31 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         value={value.street}
         onChange={setField("street")}
       />
-      <Field label="City" type="text" placeholder="Portland" required value={value.city} onChange={setField("city")} />
+      <div className="space-y-1.5">
+        <label htmlFor="shipping-district" className="text-sm font-medium text-on-surface-variant">
+          District
+        </label>
+        <select
+          id="shipping-district"
+          required
+          value={value.city}
+          onChange={(event) => onChange({ ...value, city: event.target.value })}
+          className={inputClass}
+        >
+          <option value="" disabled>
+            Select your district
+          </option>
+          {value.city &&
+            !DISTRICT_OPTIONS.some((option) => option.name === value.city) && (
+              <option value={value.city}>{value.city}</option>
+            )}
+          {DISTRICT_OPTIONS.map((option) => (
+            <option key={option.name} value={option.name}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="State" type="text" placeholder="OR" required value={value.state} onChange={setField("state")} />
         <Field
