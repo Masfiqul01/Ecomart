@@ -2,7 +2,7 @@
 
 import { Check, Heart, Link2, Minus, Plus, Scale, Share2, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { memo, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
@@ -13,6 +13,7 @@ import {
   subscribeToCompareList,
   toggleCompareProduct,
 } from "@/services/compare.service";
+import { getEffectivePrice } from "@/services/product.service";
 import { NotifyMeButton } from "./NotifyMeButton";
 
 type ProductActionsProps = {
@@ -53,6 +54,23 @@ function ProductActionsComponent({
     );
   };
   const [linkCopied, setLinkCopied] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
+  // Mobile sticky bar appears once the main actions scroll above the
+  // viewport, so add-to-cart stays reachable on long product pages.
+  useEffect(() => {
+    const node = actionsRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const outOfStock = stock <= 0;
   const isInCart = items.some((item) => item.product.id === product.id);
 
@@ -100,7 +118,7 @@ function ProductActionsComponent({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={actionsRef} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-4">
         <span className="text-sm font-semibold text-foreground">Quantity</span>
         <div className="flex items-center rounded-full border border-outline-variant">
@@ -225,6 +243,32 @@ function ProductActionsComponent({
           Facebook
         </a>
       </div>
+
+      {showStickyBar && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant bg-white/95 px-4 py-3 shadow-[0px_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-foreground">{productTitle}</p>
+              <p className="text-sm font-bold text-primary">
+                ৳{getEffectivePrice(product).toLocaleString("en-BD")}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={handleAddToCart}
+              className="flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:bg-outline-variant disabled:text-on-surface-variant"
+            >
+              {isInCart ? (
+                <Check aria-hidden="true" className="h-4 w-4" />
+              ) : (
+                <ShoppingCart aria-hidden="true" className="h-4 w-4" />
+              )}
+              {outOfStock ? "Out of Stock" : isInCart ? "Added" : "Add to Cart"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
