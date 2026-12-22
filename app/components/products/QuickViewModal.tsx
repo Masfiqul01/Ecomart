@@ -162,7 +162,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                   <div className="flex items-center rounded-full border border-outline-variant">
                     <button
                       type="button"
-                      aria-label="Decrease quantity"
+                      aria-label={`Decrease quantity of ${product.title}`}
                       disabled={outOfStock || quantity <= 1}
                       onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                       className="flex h-9 w-9 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
@@ -174,7 +174,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                     </span>
                     <button
                       type="button"
-                      aria-label="Increase quantity"
+                      aria-label={`Increase quantity of ${product.title}`}
                       disabled={outOfStock || quantity >= product.stock}
                       onClick={() => setQuantity((value) => Math.min(product.stock, value + 1))}
                       className="flex h-9 w-9 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"

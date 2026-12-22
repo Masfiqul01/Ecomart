@@ -124,7 +124,7 @@ function ProductActionsComponent({
         <div className="flex items-center rounded-full border border-outline-variant">
           <button
             type="button"
-            aria-label="Decrease quantity"
+            aria-label={`Decrease quantity of ${productTitle}`}
             disabled={outOfStock || quantity <= 1}
             onClick={decrease}
             className="flex h-10 w-10 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
@@ -136,7 +136,7 @@ function ProductActionsComponent({
           </span>
           <button
             type="button"
-            aria-label="Increase quantity"
+            aria-label={`Increase quantity of ${productTitle}`}
             disabled={outOfStock || quantity >= stock}
             onClick={increase}
             className="flex h-10 w-10 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"

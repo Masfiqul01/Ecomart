@@ -62,7 +62,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
           <div className="flex items-center rounded-full border border-outline-variant">
             <button
               type="button"
-              aria-label="Decrease quantity"
+              aria-label={`Decrease quantity of ${product.title}`}
               disabled={quantity <= 1}
               onClick={() => updateQuantity(product.id, quantity - 1)}
               className="flex h-9 w-9 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
@@ -74,7 +74,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
             </span>
             <button
               type="button"
-              aria-label="Increase quantity"
+              aria-label={`Increase quantity of ${product.title}`}
               disabled={quantity >= product.stock}
               onClick={() => updateQuantity(product.id, quantity + 1)}
               className="flex h-9 w-9 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"

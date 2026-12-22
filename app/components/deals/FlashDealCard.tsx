@@ -97,7 +97,7 @@ export function FlashDealCard({ product }: FlashDealCardProps) {
           <div className="flex w-1/3 items-center justify-between rounded-xl border border-outline-variant bg-white px-3 py-2">
             <button
               type="button"
-              aria-label="Decrease quantity"
+              aria-label={`Decrease quantity of ${product.title}`}
               disabled={quantity <= 1}
               onClick={decrease}
               className="text-on-surface-variant transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
@@ -107,7 +107,7 @@ export function FlashDealCard({ product }: FlashDealCardProps) {
             <span className="text-sm font-medium">{quantity}</span>
             <button
               type="button"
-              aria-label="Increase quantity"
+              aria-label={`Increase quantity of ${product.title}`}
               disabled={quantity >= product.stock}
               onClick={increase}
               className="text-on-surface-variant transition-colors hover:text-primary disabled:pointer-events-none disabled:opacity-40"
