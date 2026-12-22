@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Link2, Scale, ShoppingCart, Star, Trash2, X } from "lucide-react";
+import { Award, Check, Link2, Scale, ShoppingCart, Star, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -14,6 +14,7 @@ import {
   subscribeToCompareList,
 } from "@/services/compare.service";
 import { buildComparePath, buildCompareShareUrl, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
+import { pickBestValueId } from "@/lib/compare-value";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { useCart } from "@/app/context/CartContext";
 
@@ -134,6 +135,13 @@ export function ComparePageClient() {
   }
 
   const products = state.products;
+  const bestValueId = pickBestValueId(
+    products.map((product) => ({
+      id: product.id,
+      price: getEffectivePrice(product),
+      rating: product.rating,
+    }))
+  );
   const lowestPrice = Math.min(...products.map(getEffectivePrice));
   const highestRating = Math.max(...products.map((product) => product.rating));
 
@@ -252,6 +260,12 @@ export function ComparePageClient() {
                     >
                       {product.title}
                     </Link>
+                    {product.id === bestValueId && (
+                      <span className="flex w-fit items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white">
+                        <Award aria-hidden="true" className="h-3.5 w-3.5" />
+                        Best value
+                      </span>
+                    )}
                     <button
                       type="button"
                       disabled={getStockStatus(product) === "out-of-stock"}
