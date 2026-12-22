@@ -51,3 +51,41 @@ export function rankSearchSuggestions<T extends SuggestibleProduct>(
     .slice(0, Math.max(limit, 0))
     .map((entry) => entry.product);
 }
+
+export type MatchSegment = {
+  text: string;
+  matched: boolean;
+};
+
+/**
+ * Splits a suggestion title into matched/unmatched segments for the query
+ * so the dropdown can highlight what the shopper typed. Case-insensitive,
+ * every occurrence is marked, and the segments always reassemble into the
+ * original title. Empty or unmatched queries return one plain segment.
+ */
+export function splitMatchSegments(title: string, query: string): MatchSegment[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [{ text: title, matched: false }];
+
+  const haystack = title.toLowerCase();
+  const segments: MatchSegment[] = [];
+  let cursor = 0;
+  let found = haystack.indexOf(needle, cursor);
+  if (found === -1) return [{ text: title, matched: false }];
+
+  while (found !== -1) {
+    if (found > cursor) {
+      segments.push({ text: title.slice(cursor, found), matched: false });
+    }
+    segments.push({
+      text: title.slice(found, found + needle.length),
+      matched: true,
+    });
+    cursor = found + needle.length;
+    found = haystack.indexOf(needle, cursor);
+  }
+  if (cursor < title.length) {
+    segments.push({ text: title.slice(cursor), matched: false });
+  }
+  return segments;
+}
