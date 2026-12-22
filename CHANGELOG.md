@@ -4,6 +4,32 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-22
+
+### Added
+
+- The delivery district chosen on a product page is now remembered across
+  product pages and prefilled at checkout, where the district is picked
+  from the same delivery-zone list so estimates match the address.
+- Search dropdown keyboard navigation (arrow keys, Enter, Escape) with
+  the matched text highlighted in product suggestions.
+- Sticky mobile add-to-cart bar on product pages once the main actions
+  scroll out of view.
+- Vendors directory at `/vendors` listing seller shops with ratings and
+  product counts, included in the sitemap.
+- "Best value" badge on the comparison page, scoring price and rating
+  together.
+- Shareable wishlist links: the Share List button copies a link to a
+  read-only shared wishlist view with live prices and stock.
+- Order confirmation page after checkout showing the order number, with
+  links to order tracking and continued shopping.
+
+### Accessibility, SEO & performance
+
+- Quantity stepper buttons now name their product for screen readers.
+- Sitemap product entries carry real last-modified dates.
+- Home section images sized for their actual mobile slots.
+
 ## 2026-12-21
 
 ### Added
