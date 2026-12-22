@@ -1,13 +1,27 @@
 "use client";
 
 import { Truck } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { getDeliveryEstimate } from "@/lib/delivery-estimate";
 import {
   DISTRICT_OPTIONS,
   estimateDeliveryFee,
   FREE_DELIVERY_THRESHOLD,
 } from "@/lib/delivery-estimator";
+import {
+  DEFAULT_DELIVERY_DISTRICT,
+  readStoredDistrict,
+  saveStoredDistrict,
+} from "@/lib/delivery-district";
+
+function subscribeToStoredDistrict(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+function getServerDistrict(): string {
+  return DEFAULT_DELIVERY_DISTRICT;
+}
 
 type DeliveryEstimatorProps = {
   /** Product price in BDT, used for the free-delivery threshold check. */
@@ -16,7 +30,20 @@ type DeliveryEstimatorProps = {
 
 export function DeliveryEstimator({ subtotal }: DeliveryEstimatorProps) {
   const selectId = useId();
-  const [district, setDistrict] = useState("Dhaka");
+  // Restore the district chosen on an earlier product page. The server
+  // snapshot is the default district, so hydration stays consistent.
+  const storedDistrict = useSyncExternalStore(
+    subscribeToStoredDistrict,
+    readStoredDistrict,
+    getServerDistrict
+  );
+  const [chosenDistrict, setChosenDistrict] = useState<string | null>(null);
+  const district = chosenDistrict ?? storedDistrict;
+
+  const handleDistrictChange = (next: string) => {
+    setChosenDistrict(next);
+    saveStoredDistrict(next);
+  };
 
   const estimate = estimateDeliveryFee(district, subtotal);
   const dateRange = getDeliveryEstimate(new Date(), {
@@ -37,7 +64,7 @@ export function DeliveryEstimator({ subtotal }: DeliveryEstimatorProps) {
       <select
         id={selectId}
         value={district}
-        onChange={(event) => setDistrict(event.target.value)}
+        onChange={(event) => handleDistrictChange(event.target.value)}
         className="mt-1 w-full rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm text-foreground outline-none transition-colors focus:border-primary focus-visible:ring-2 focus-visible:ring-primary"
       >
         {DISTRICT_OPTIONS.map((option) => (
