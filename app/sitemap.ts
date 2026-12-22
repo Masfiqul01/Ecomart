@@ -3,7 +3,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getProducts } from "@/services/product.service";
 import { fetchTopVendors } from "@/services/public-vendor.service";
 
-const publicRoutes = ["/", "/marketplace", "/deals", "/organic", "/electronics", "/groceries", "/collections", "/about", "/support", "/policies"];
+const publicRoutes = ["/", "/marketplace", "/deals", "/organic", "/electronics", "/groceries", "/collections", "/vendors", "/about", "/support", "/policies"];
 
 // Bounds build-time work while covering the catalogue: 20 pages x 60
 // products per page. Raise alongside generateSitemaps if the catalogue
