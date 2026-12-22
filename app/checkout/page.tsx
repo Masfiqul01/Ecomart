@@ -2,7 +2,7 @@
 
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CheckoutHeader } from "@/app/components/checkout/CheckoutHeader";
 import { CheckoutFooter } from "@/app/components/checkout/CheckoutFooter";
 import { ShippingForm } from "@/app/components/checkout/ShippingForm";
@@ -12,6 +12,11 @@ import { TrustBadges } from "@/app/components/checkout/TrustBadges";
 import { OrderReview } from "@/app/components/checkout/OrderReview";
 import { useCart } from "@/app/context/CartContext";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
+import {
+  DEFAULT_DELIVERY_DISTRICT,
+  readStoredDistrict,
+  saveStoredDistrict,
+} from "@/lib/delivery-district";
 import type { ShippingInfo } from "@/services/order.service";
 
 const SHIPPING_COST: Record<DeliveryOption, number> = {
@@ -49,11 +54,31 @@ function EmptyCheckout() {
   );
 }
 
+function subscribeToStoredDistrict(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 export default function CheckoutPage() {
   const { items } = useCart();
   const { user: customer, isLoading } = useAuthGuard();
   const [delivery, setDelivery] = useState<DeliveryOption>("standard");
   const [shipping, setShipping] = useState<ShippingInfo>(EMPTY_SHIPPING);
+  // Prefill the district remembered from the product-page estimator so the
+  // delivery estimate in the review matches the entered address.
+  const storedDistrict = useSyncExternalStore(
+    subscribeToStoredDistrict,
+    readStoredDistrict,
+    () => DEFAULT_DELIVERY_DISTRICT
+  );
+  const effectiveShipping: ShippingInfo = {
+    ...shipping,
+    city: shipping.city || storedDistrict,
+  };
+  const handleShippingChange = (next: ShippingInfo) => {
+    setShipping(next);
+    if (next.city && next.city !== shipping.city) saveStoredDistrict(next.city);
+  };
 
   if (isLoading || !customer) return null;
 
@@ -71,7 +96,7 @@ export default function CheckoutPage() {
                   <StepNumber step={1} />
                   <h2 className="text-xl font-bold text-foreground">Shipping Information</h2>
                 </div>
-                <ShippingForm value={shipping} onChange={setShipping} />
+                <ShippingForm value={effectiveShipping} onChange={handleShippingChange} />
               </section>
 
               <section className="space-y-4">
@@ -97,7 +122,7 @@ export default function CheckoutPage() {
               <OrderReview
                 items={items}
                 shippingCost={SHIPPING_COST[delivery]}
-                shipping={shipping}
+                shipping={effectiveShipping}
                 delivery={delivery}
               />
             </div>
