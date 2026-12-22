@@ -45,6 +45,7 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
   const [recent, setRecent] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [productSuggestions, setProductSuggestions] = useState<Product[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef<HTMLFormElement>(null);
 
   const suggestions = recent.filter(
@@ -76,6 +77,39 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
 
   const visibleProductSuggestions =
     open && value.trim().length >= 2 ? productSuggestions : [];
+
+  // Keyboard navigation walks product suggestions first, then recents.
+  const navigableCount = visibleProductSuggestions.length + suggestions.length;
+  const clampedActiveIndex =
+    activeIndex >= 0 && activeIndex < navigableCount ? activeIndex : -1;
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+    if (!open || navigableCount === 0) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((current) => (current + 1) % navigableCount);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((current) =>
+        current <= 0 ? navigableCount - 1 : current - 1
+      );
+    } else if (event.key === "Enter" && clampedActiveIndex >= 0) {
+      event.preventDefault();
+      setActiveIndex(-1);
+      if (clampedActiveIndex < visibleProductSuggestions.length) {
+        handlePickProduct(visibleProductSuggestions[clampedActiveIndex]);
+      } else {
+        handlePick(
+          suggestions[clampedActiveIndex - visibleProductSuggestions.length]
+        );
+      }
+    }
+  };
 
   const handleFocus = () => {
     setRecent(readRecentSearches());
@@ -147,11 +181,17 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
         aria-label="Search marketplace"
         placeholder="Search marketplace..."
         value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onFocus={handleFocus}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setOpen(false);
+        onChange={(event) => {
+          setValue(event.target.value);
+          setActiveIndex(-1);
         }}
+        onFocus={handleFocus}
+        aria-activedescendant={
+          clampedActiveIndex >= 0
+            ? `searchbox-option-${clampedActiveIndex}`
+            : undefined
+        }
+        onKeyDown={handleKeyDown}
         className={inputClassName}
       />
 
@@ -163,12 +203,16 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
                 Products
               </p>
               <ul className="py-2">
-                {visibleProductSuggestions.map((product) => (
+                {visibleProductSuggestions.map((product, index) => (
                   <li key={product.id} className="px-2">
                     <button
                       type="button"
+                      id={`searchbox-option-${index}`}
                       onClick={() => handlePickProduct(product)}
-                      className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      onMouseEnter={() => setActiveIndex(index)}
+                      className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        clampedActiveIndex === index ? "bg-surface" : ""
+                      }`}
                     >
                       <Package aria-hidden="true" className="h-4 w-4 shrink-0 text-on-surface-variant" />
                       <span className="min-w-0 flex-1 truncate">{product.title}</span>
@@ -194,12 +238,18 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
             </button>
           </div>
           <ul className="py-2">
-            {suggestions.map((term) => (
+            {suggestions.map((term, index) => {
+              const optionIndex = visibleProductSuggestions.length + index;
+              return (
               <li key={term} className="flex items-center gap-1 px-2">
                 <button
                   type="button"
+                  id={`searchbox-option-${optionIndex}`}
                   onClick={() => handlePick(term)}
-                  className="flex flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  onMouseEnter={() => setActiveIndex(optionIndex)}
+                  className={`flex flex-1 items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    clampedActiveIndex === optionIndex ? "bg-surface" : ""
+                  }`}
                 >
                   <Clock aria-hidden="true" className="h-4 w-4 shrink-0 text-on-surface-variant" />
                   <span className="truncate">{term}</span>
@@ -213,7 +263,8 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
                   <X aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
               </li>
-            ))}
+              );
+            })}
           </ul>
           </>
           )}
