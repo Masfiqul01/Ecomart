@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2, ShoppingCart, Trash2 } from "lucide-react";
+import { Check, Share2, ShoppingCart, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -8,6 +8,7 @@ import type { Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
+import { buildWishlistShareUrl } from "@/lib/wishlist-share";
 
 type WishlistPageClientProps = {
   recommended: Product[];
@@ -49,6 +50,26 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
   };
 
   const [addAllFeedback, setAddAllFeedback] = useState<string | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+
+  const handleShareList = async () => {
+    const url = buildWishlistShareUrl(window.location.origin, productIds);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "My EcoMarket wishlist", url });
+        return;
+      } catch {
+        // Share sheet dismissed — fall through to copying the link.
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareFeedback("Share link copied — anyone with it can view this wishlist.");
+    } catch {
+      setShareFeedback(`Copy this link to share your wishlist: ${url}`);
+    }
+    window.setTimeout(() => setShareFeedback(null), 4000);
+  };
 
   const handleAddAllToCart = () => {
     const available = items.filter((product) => getStockStatus(product) !== "out-of-stock");
@@ -85,9 +106,15 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
         <div className="flex gap-2">
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-full bg-surface-container-highest px-4 py-2 text-sm font-medium text-foreground transition-all hover:bg-surface-variant"
+            onClick={handleShareList}
+            disabled={items.length === 0}
+            className="flex items-center gap-1.5 rounded-full bg-surface-container-highest px-4 py-2 text-sm font-medium text-foreground transition-all hover:bg-surface-variant disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Share2 aria-hidden="true" className="h-4 w-4" />
+            {shareFeedback ? (
+              <Check aria-hidden="true" className="h-4 w-4 text-primary" />
+            ) : (
+              <Share2 aria-hidden="true" className="h-4 w-4" />
+            )}
             Share List
           </button>
           <button
@@ -101,6 +128,12 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
           </button>
         </div>
       </header>
+
+      {shareFeedback && (
+        <p role="status" aria-live="polite" className="mb-6 rounded-xl bg-secondary-container px-4 py-3 text-sm font-medium text-on-secondary-container">
+          {shareFeedback}
+        </p>
+      )}
 
       {addAllFeedback && (
         <p role="status" aria-live="polite" className="mb-6 rounded-xl bg-secondary-container px-4 py-3 text-sm font-medium text-on-secondary-container">
