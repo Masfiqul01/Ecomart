@@ -123,7 +123,7 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
           </p>
         </header>
 
-        <form method="get" role="search" className="mb-8 flex max-w-xl gap-2">
+        <form method="get" role="search" className="mb-8 flex max-w-xl flex-wrap gap-2">
           <label htmlFor="vendor-search" className="sr-only">
             Search vendors by name
           </label>
@@ -133,7 +133,7 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
             type="search"
             defaultValue={query}
             placeholder="Search vendors by name…"
-            className="w-full rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm text-foreground outline-none transition-all placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-secondary-container/40"
+            className="min-w-48 flex-1 rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm text-foreground outline-none transition-all placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-secondary-container/40"
           />
           <label htmlFor="vendor-sort" className="sr-only">
             Sort vendors
