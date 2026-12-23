@@ -15,6 +15,7 @@ import {
 } from "@/services/compare.service";
 import { buildComparePath, buildCompareShareUrl, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
 import { pickBestValueId } from "@/lib/compare-value";
+import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { useCart } from "@/app/context/CartContext";
 
@@ -40,6 +41,7 @@ export function ComparePageClient() {
   );
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [linkCopied, setLinkCopied] = useState(false);
+  const [differencesOnly, setDifferencesOnly] = useState(false);
   const idsKey = compareIds.join(",");
 
   // Opening a shared /compare?ids=... link loads that selection.
@@ -145,9 +147,14 @@ export function ComparePageClient() {
   const lowestPrice = Math.min(...products.map(getEffectivePrice));
   const highestRating = Math.max(...products.map((product) => product.rating));
 
-  const rows: { label: string; render: (product: Product) => React.ReactNode }[] = [
+  const rows: {
+    label: string;
+    value: (product: Product) => string;
+    render: (product: Product) => React.ReactNode;
+  }[] = [
     {
       label: "Price",
+      value: (product) => String(getEffectivePrice(product)),
       render: (product) => (
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-bold text-foreground">
@@ -168,6 +175,7 @@ export function ComparePageClient() {
     },
     {
       label: "Rating",
+      value: (product) => `${product.rating} (${product.reviews})`,
       render: (product) => (
         <span className="flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1">
@@ -182,15 +190,22 @@ export function ComparePageClient() {
         </span>
       ),
     },
-    { label: "Availability", render: stockLabel },
-    { label: "Vendor", render: (product) => product.vendor },
-    { label: "Category", render: (product) => product.category },
-    { label: "Subcategory", render: (product) => product.subcategory },
+    { label: "Availability", value: stockLabel, render: stockLabel },
+    { label: "Vendor", value: (product) => product.vendor, render: (product) => product.vendor },
+    { label: "Category", value: (product) => product.category, render: (product) => product.category },
+    { label: "Subcategory", value: (product) => product.subcategory, render: (product) => product.subcategory },
     {
       label: "Discount",
+      value: (product) => String(product.discount),
       render: (product) => (product.discount > 0 ? `${product.discount}% off` : "—"),
     },
   ];
+
+  const differingLabels = differingRowLabels(rows, products);
+  const visibleRows =
+    differencesOnly && products.length > 1
+      ? rows.filter((row) => differingLabels.has(row.label))
+      : rows;
 
   return (
     <div>
@@ -200,7 +215,18 @@ export function ComparePageClient() {
           {compareIds.length === 1 ? "" : "s"}
           {compareIds.length < 2 ? " — add one more product to compare side by side." : "."}
         </p>
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-2">
+        {products.length > 1 ? (
+          <label className="flex cursor-pointer items-center gap-2 rounded-full border border-outline-variant bg-white px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary">
+            <input
+              type="checkbox"
+              checked={differencesOnly}
+              onChange={(event) => setDifferencesOnly(event.target.checked)}
+              className="h-3.5 w-3.5 accent-primary"
+            />
+            Differences only
+          </label>
+        ) : null}
         <button
           type="button"
           onClick={async () => {
@@ -301,7 +327,7 @@ export function ComparePageClient() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {visibleRows.map((row) => (
               <tr key={row.label} className="border-b border-outline-variant last:border-b-0">
                 <th scope="row" className="p-4 font-semibold text-on-surface-variant">
                   {row.label}
@@ -313,6 +339,16 @@ export function ComparePageClient() {
                 ))}
               </tr>
             ))}
+            {visibleRows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={products.length + 1}
+                  className="p-4 text-center text-on-surface-variant"
+                >
+                  These products match on every compared detail.
+                </td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       </div>
