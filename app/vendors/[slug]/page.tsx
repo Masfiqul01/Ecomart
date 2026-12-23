@@ -5,6 +5,9 @@ import Footer from "@/app/components/layout/Footer";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { VendorProfileHeader } from "@/app/components/vendors/VendorProfileHeader";
 import { fetchVendorBySlug } from "@/services/public-vendor.service";
+import { getProducts } from "@/services/product.service";
+import { getSiteUrl } from "@/lib/site-url";
+import { buildItemListJsonLd } from "@/lib/structured-data";
 
 type VendorProfilePageProps = {
   params: Promise<{ slug: string }>;
@@ -51,8 +54,32 @@ export default async function VendorProfilePage({
     notFound();
   }
 
+  // Structured data is progressive enhancement: a product fetch failure
+  // must never take the shop page itself down with it.
+  let itemListJsonLd = null;
+  try {
+    const { products } = await getProducts({ vendorId: vendor.id, limit: 24 });
+    itemListJsonLd = buildItemListJsonLd(
+      `Products by ${vendor.shopName}`,
+      products.map((product) => ({
+        name: product.title,
+        url: `${getSiteUrl()}/product/${product.slug}`,
+      }))
+    );
+  } catch {
+    itemListJsonLd = null;
+  }
+
   return (
     <>
+      {itemListJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      ) : null}
       <Navbar />
       <main className="w-full bg-surface py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
