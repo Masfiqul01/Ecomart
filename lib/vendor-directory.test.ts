@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import {
+  filterVendorsByQuery,
+  parseVendorSortOption,
+  sortVendors,
+  type DirectoryVendor,
+} from "./vendor-directory";
+
+const vendors: DirectoryVendor[] = [
+  { shopName: "GreenLeaf Co.", bio: "Organic groceries", totalSales: 120, productCount: 30, avgRating: 4.6, reviewCount: 40 },
+  { shopName: "PurePantry", bio: "Pantry staples", totalSales: 300, productCount: 12, avgRating: 4.9, reviewCount: 15 },
+  { shopName: "EcoTextiles", bio: "Organic fabrics", totalSales: 300, productCount: 45, avgRating: 4.9, reviewCount: 60 },
+];
+
+describe("parseVendorSortOption", () => {
+  it("accepts known options and falls back to sales", () => {
+    expect(parseVendorSortOption("rating")).toBe("rating");
+    expect(parseVendorSortOption(["name", "rating"])).toBe("name");
+    expect(parseVendorSortOption("bogus")).toBe("sales");
+    expect(parseVendorSortOption(undefined)).toBe("sales");
+  });
+});
+
+describe("filterVendorsByQuery", () => {
+  it("matches shop name and bio case-insensitively", () => {
+    expect(filterVendorsByQuery(vendors, "pure").map((v) => v.shopName)).toEqual(["PurePantry"]);
+    expect(filterVendorsByQuery(vendors, "ORGANIC").map((v) => v.shopName)).toEqual([
+      "GreenLeaf Co.",
+      "EcoTextiles",
+    ]);
+  });
+
+  it("keeps everyone for a blank query and nobody for a miss", () => {
+    expect(filterVendorsByQuery(vendors, "  ")).toHaveLength(3);
+    expect(filterVendorsByQuery(vendors, "zzz")).toEqual([]);
+  });
+});
+
+describe("sortVendors", () => {
+  it("sorts by sales, then product count on ties", () => {
+    expect(sortVendors(vendors, "sales").map((v) => v.shopName)).toEqual([
+      "EcoTextiles",
+      "PurePantry",
+      "GreenLeaf Co.",
+    ]);
+  });
+
+  it("sorts by rating, then review count on ties", () => {
+    expect(sortVendors(vendors, "rating").map((v) => v.shopName)).toEqual([
+      "EcoTextiles",
+      "PurePantry",
+      "GreenLeaf Co.",
+    ]);
+  });
+
+  it("sorts by product count and by name without mutating input", () => {
+    expect(sortVendors(vendors, "products")[0].shopName).toBe("EcoTextiles");
+    expect(sortVendors(vendors, "name").map((v) => v.shopName)).toEqual([
+      "EcoTextiles",
+      "GreenLeaf Co.",
+      "PurePantry",
+    ]);
+    expect(vendors[0].shopName).toBe("GreenLeaf Co.");
+  });
+});
