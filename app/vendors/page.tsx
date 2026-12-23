@@ -4,6 +4,7 @@ import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
+import { filterVendorsByQuery } from "@/lib/vendor-directory";
 
 export const metadata: Metadata = {
   title: "Our Vendors",
@@ -85,14 +86,22 @@ function VendorDirectoryCard({ vendor }: { vendor: TopVendor }) {
   );
 }
 
-export default async function VendorsPage() {
-  let vendors: TopVendor[] = [];
+type VendorsPageProps = {
+  searchParams: Promise<{ q?: string | string[] }>;
+};
+
+export default async function VendorsPage({ searchParams }: VendorsPageProps) {
+  const params = await searchParams;
+  const query = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim() ?? "";
+
+  let allVendors: TopVendor[] = [];
   try {
-    vendors = await fetchTopVendors(48);
+    allVendors = await fetchTopVendors(48);
   } catch {
     // A data outage shows the empty state below instead of an error page.
-    vendors = [];
+    allVendors = [];
   }
+  const vendors = filterVendorsByQuery(allVendors, query);
 
   return (
     <>
@@ -107,6 +116,40 @@ export default async function VendorsPage() {
           </p>
         </header>
 
+        <form method="get" role="search" className="mb-8 flex max-w-xl gap-2">
+          <label htmlFor="vendor-search" className="sr-only">
+            Search vendors by name
+          </label>
+          <input
+            id="vendor-search"
+            name="q"
+            type="search"
+            defaultValue={query}
+            placeholder="Search vendors by name…"
+            className="w-full rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm text-foreground outline-none transition-all placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-secondary-container/40"
+          />
+          <button
+            type="submit"
+            className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Search
+          </button>
+          {query ? (
+            <Link
+              href="/vendors"
+              className="flex shrink-0 items-center rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Clear
+            </Link>
+          ) : null}
+        </form>
+
+        {query ? (
+          <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
+            {vendors.length} vendor{vendors.length === 1 ? "" : "s"} matching &ldquo;{query}&rdquo;
+          </p>
+        ) : null}
+
         {vendors.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center">
             <div
@@ -116,7 +159,9 @@ export default async function VendorsPage() {
               <Store className="h-8 w-8 text-primary" />
             </div>
             <p className="max-w-md text-base font-medium text-on-surface-variant">
-              No vendor shops are available right now. Browse the marketplace instead.
+              {query
+                ? `No vendors match "${query}". Try a different name or browse the full directory.`
+                : "No vendor shops are available right now. Browse the marketplace instead."}
             </p>
             <Link
               href="/marketplace"
