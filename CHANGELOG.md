@@ -4,6 +4,31 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-23
+
+### Added
+
+- Vendors directory search and sorting: filter shops by name from
+  `/vendors?q=...` and sort by sales, rating, product count or name
+  via `?sort=...`, both shareable in the URL; the footer now links
+  to the directory.
+- "Did you mean" corrections on zero-result marketplace searches,
+  suggesting the closest catalog term for a mistyped query.
+- "Differences only" toggle on the comparison page, hiding rows
+  where every compared product matches.
+- Shared wishlist recipients can add every in-stock item to their
+  cart in one tap, with out-of-stock items skipped and reported.
+
+### Accessibility, SEO & CI
+
+- Breadcrumb structured data on product pages and a product
+  ItemList on vendor shop pages, alongside the existing schema.
+- Checkout shipping form labels are now associated with their
+  inputs, with browser autocomplete hints on every field.
+- CI cancels superseded runs when a newer push lands on the same
+  branch, and `docs/SEARCH.md` documents search ranking, keyboard
+  navigation and corrections.
+
 ## 2026-12-22
 
 ### Added
