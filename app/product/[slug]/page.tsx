@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
+import { buildBreadcrumbJsonLd } from "@/lib/structured-data";
 import { getEffectivePrice, getProductBySlug } from "@/services/product.service";
 import { ProductPageClient } from "./ProductPageClient";
 
@@ -86,6 +87,15 @@ export default async function ProductDetailPage({
       }
     : null;
 
+  const breadcrumbJsonLd = product
+    ? buildBreadcrumbJsonLd([
+        { name: "Home", url: `${siteUrl()}/` },
+        { name: "Marketplace", url: `${siteUrl()}/marketplace` },
+        { name: product.category, url: `${siteUrl()}/marketplace?category=${encodeURIComponent(product.category)}` },
+        { name: product.title },
+      ])
+    : null;
+
   return (
     <>
       {jsonLd ? (
@@ -93,6 +103,14 @@ export default async function ProductDetailPage({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      ) : null}
+      {breadcrumbJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
           }}
         />
       ) : null}
