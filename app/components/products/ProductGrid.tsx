@@ -8,6 +8,7 @@ import Pagination from "@/app/components/common/Pagination";
 import { useProducts, type ProductQueryFilters } from "@/app/hooks/useProducts";
 import { DEFAULT_SORT, type SortOption } from "@/services/product.service";
 import { useQuickView } from "@/app/hooks/useQuickView";
+import { suggestSearchCorrection } from "@/lib/search-correction";
 import { ProductCard } from "./ProductCard";
 import { ProductToolbar } from "./ProductToolbar";
 import { QuickViewModal } from "./QuickViewModal";
@@ -146,6 +147,18 @@ export default function ProductGrid({
               ? `No products match "${search}". Try a different search or browse the full marketplace.`
               : "No products found. Try adjusting your filters."}
           </p>
+          {search && suggestSearchCorrection(search) ? (
+            <p className="text-sm text-on-surface-variant">
+              Did you mean{" "}
+              <Link
+                href={`/marketplace?search=${encodeURIComponent(suggestSearchCorrection(search) ?? "")}`}
+                className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {suggestSearchCorrection(search)}
+              </Link>
+              ?
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/marketplace"
