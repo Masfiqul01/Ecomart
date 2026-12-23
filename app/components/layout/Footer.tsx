@@ -19,6 +19,7 @@ const trustItems = [
 
 const marketplaceLinks = [
   { label: "About Us", href: "/about" },
+  { label: "Our Vendors", href: "/vendors" },
   { label: "Vendor Terms", href: "/policies#vendor-terms" },
   { label: "Privacy Policy", href: "/policies#privacy" },
   { label: "Customer Support", href: "/support" },
