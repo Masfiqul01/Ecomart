@@ -7,12 +7,15 @@ const inputClass =
 function Field({
   label,
   className,
+  id,
   ...props
 }: { label: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className={`space-y-1.5 ${className ?? ""}`}>
-      <label className="text-sm font-medium text-on-surface-variant">{label}</label>
-      <input className={inputClass} {...props} />
+      <label htmlFor={id} className="text-sm font-medium text-on-surface-variant">
+        {label}
+      </label>
+      <input id={id} className={inputClass} {...props} />
     </div>
   );
 }
@@ -30,6 +33,7 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
     <div className="grid grid-cols-1 gap-4 rounded-xl border border-outline-variant bg-white p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.04)] sm:p-6 md:grid-cols-2">
       <Field
         label="Full Name"
+        id="shipping-full-name" autoComplete="name"
         type="text"
         placeholder="Jane Doe"
         className="md:col-span-2"
@@ -39,6 +43,7 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
       />
       <Field
         label="Email Address"
+        id="shipping-email" autoComplete="email"
         type="email"
         placeholder="jane@example.com"
         required
@@ -47,6 +52,7 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
       />
       <Field
         label="Phone Number"
+        id="shipping-phone" autoComplete="tel"
         type="tel"
         placeholder="+880 1XXX-XXXXXX"
         required
@@ -55,6 +61,7 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
       />
       <Field
         label="Street Address"
+        id="shipping-street" autoComplete="street-address"
         type="text"
         placeholder="123 Eco Way"
         className="md:col-span-2"
@@ -68,6 +75,7 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         </label>
         <select
           id="shipping-district"
+          autoComplete="address-level2"
           required
           value={value.city}
           onChange={(event) => onChange({ ...value, city: event.target.value })}
@@ -88,9 +96,20 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         </select>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="State" type="text" placeholder="OR" required value={value.state} onChange={setField("state")} />
+        <Field
+          label="State"
+          id="shipping-state"
+          autoComplete="address-level1"
+          type="text"
+          placeholder="OR"
+          required
+          value={value.state}
+          onChange={setField("state")}
+        />
         <Field
           label="Zip Code"
+          id="shipping-zip"
+          autoComplete="postal-code"
           type="text"
           placeholder="97201"
           required
