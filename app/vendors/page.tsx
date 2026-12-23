@@ -4,7 +4,13 @@ import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
-import { filterVendorsByQuery } from "@/lib/vendor-directory";
+import {
+  DEFAULT_VENDOR_SORT,
+  filterVendorsByQuery,
+  parseVendorSortOption,
+  sortVendors,
+  VENDOR_SORT_OPTIONS,
+} from "@/lib/vendor-directory";
 
 export const metadata: Metadata = {
   title: "Our Vendors",
@@ -87,7 +93,7 @@ function VendorDirectoryCard({ vendor }: { vendor: TopVendor }) {
 }
 
 type VendorsPageProps = {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; sort?: string | string[] }>;
 };
 
 export default async function VendorsPage({ searchParams }: VendorsPageProps) {
@@ -101,7 +107,8 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
     // A data outage shows the empty state below instead of an error page.
     allVendors = [];
   }
-  const vendors = filterVendorsByQuery(allVendors, query);
+  const sort = parseVendorSortOption(params.sort);
+  const vendors = sortVendors(filterVendorsByQuery(allVendors, query), sort);
 
   return (
     <>
@@ -128,13 +135,28 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
             placeholder="Search vendors by name…"
             className="w-full rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm text-foreground outline-none transition-all placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-secondary-container/40"
           />
+          <label htmlFor="vendor-sort" className="sr-only">
+            Sort vendors
+          </label>
+          <select
+            id="vendor-sort"
+            name="sort"
+            defaultValue={sort}
+            className="shrink-0 rounded-full border border-outline-variant bg-white px-4 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container/40"
+          >
+            {VENDOR_SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <button
             type="submit"
             className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Search
           </button>
-          {query ? (
+          {query || sort !== DEFAULT_VENDOR_SORT ? (
             <Link
               href="/vendors"
               className="flex shrink-0 items-center rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
