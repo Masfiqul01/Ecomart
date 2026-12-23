@@ -7,6 +7,7 @@ import Footer from "@/app/components/layout/Footer";
 import { parseWishlistShareParam, WISHLIST_IDS_PARAM } from "@/lib/wishlist-share";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import type { Product } from "@/data/products";
+import { AddAllToCartButton } from "./AddAllToCartButton";
 
 export const metadata: Metadata = {
   title: "Shared Wishlist",
@@ -82,6 +83,11 @@ export default async function SharedWishlistPage({ searchParams }: SharedWishlis
           <p className="mt-2 max-w-2xl text-on-surface-variant">
             Someone saved these products and shared them with you. Prices and stock are live.
           </p>
+          {products.length > 0 ? (
+            <div className="mt-5">
+              <AddAllToCartButton products={products} />
+            </div>
+          ) : null}
         </header>
 
         {products.length === 0 ? (
