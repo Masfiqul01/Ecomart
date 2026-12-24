@@ -4,6 +4,32 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-24
+
+### Added
+
+- Shareable marketplace price filters: `/marketplace?min=100&max=500`
+  narrows the listing, survives category switches, and shows a clear
+  action while active.
+- Stock urgency copy on product pages: three or fewer left now reads
+  "Only X left — order soon", on top of the existing low-stock tier.
+- The comparison page's "Differences only" toggle persists in the URL
+  (`?diff=1`), so shared compare links open in the same view.
+- Search product suggestions show the live price next to each title.
+- Shared wishlist recipients can add single items to their cart, not
+  just add-all; cart rows gained "Save for later" into the wishlist.
+- Vendors directory always shows its shop count, with a clear-search
+  action in the empty state.
+- Checkout shipping shows inline email/phone format errors after the
+  field is left, and the order confirmation page explains the next
+  steps (confirmed, packed, on its way).
+
+### SEO & CI
+
+- `robots.txt` now also disallows `/cart` and `/checkout/`.
+- CI caches `.next/cache` between runs, keyed on the lockfile and
+  app sources.
+
 ## 2026-12-23
 
 ### Added
