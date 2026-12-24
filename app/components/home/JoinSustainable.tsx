@@ -77,7 +77,7 @@ function NewsletterForm({ onSubscribe = defaultSubscribe }: NewsletterFormProps)
               setErrorMessage("");
             }
           }}
-          placeholder="Enter your email"
+          placeholder="Your Email Address"
           aria-invalid={status === "error"}
           aria-describedby={status === "error" ? "newsletter-email-error" : undefined}
           className="h-11 w-full rounded-lg bg-white px-4 text-sm text-foreground outline-none transition-shadow duration-300 ease-out hover:shadow-[0_0_0_3px_rgba(255,255,255,0.35)] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.5)]"
@@ -97,7 +97,7 @@ function NewsletterForm({ onSubscribe = defaultSubscribe }: NewsletterFormProps)
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="h-11 shrink-0 rounded-lg bg-foreground px-6 text-sm font-semibold text-white transition-transform duration-300 ease-out hover:scale-[1.03] disabled:opacity-70"
+        className="h-11 shrink-0 rounded-lg bg-[#0a9b3c] px-6 text-sm font-semibold text-white transition-transform duration-300 ease-out hover:scale-[1.03] disabled:opacity-70"
       >
         {status === "submitting" ? "Subscribing..." : "Subscribe"}
       </button>
@@ -107,20 +107,17 @@ function NewsletterForm({ onSubscribe = defaultSubscribe }: NewsletterFormProps)
 
 export default function JoinSustainable() {
   return (
-    <section aria-labelledby="join-sustainable-heading" className="w-full py-20 xl:py-24">
-      <div className="mx-auto w-full max-w-7xl px-6 lg:px-8 2xl:px-12">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-primary px-6 py-8 sm:flex-row sm:items-center sm:px-10 lg:px-12 xl:px-14">
-          <div className="max-w-2xl">
-            <h2 id="join-sustainable-heading" className="text-xl font-bold text-white sm:text-2xl">
-              Join the Sustainable Revolution
-            </h2>
-            <p className="mt-1 text-sm text-white/85">
-              Get weekly updates on new vendors, sustainable tips, and exclusive deals.
-            </p>
-          </div>
-
-          <NewsletterForm />
+    <section aria-labelledby="join-sustainable-heading" className="w-full bg-[#07130c] pb-2 pt-10">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col items-start justify-between gap-5 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-10">
+        <div>
+          <h2 id="join-sustainable-heading" className="text-lg font-black text-white">
+            Subscribe to Our Newsletter
+          </h2>
+          <p className="mt-1 text-sm text-white/65">
+            Get the latest deals and updates.
+          </p>
         </div>
+        <NewsletterForm />
       </div>
     </section>
   );

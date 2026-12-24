@@ -3,52 +3,233 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Heart, ShoppingCart, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Gift, Heart, LayoutGrid, ShoppingCart, Star, Zap } from "lucide-react";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import type { Product } from "@/data/products";
 import { getProducts, getEffectivePrice } from "@/services/product.service";
+import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
 import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
 
 const categoryCards = [
-  { title: "Fresh produce", subtitle: "Shop now", href: "/organic", image: "/home/component2-im1.jpg" },
-  { title: "Electronics", subtitle: "Shop now", href: "/electronics", image: "/home/component4-im1.jpg" },
-  { title: "Personal care", subtitle: "Shop now", href: "/marketplace?category=Personal%20Care", image: "/home/component2-im3.jpg" },
-  { title: "Fitness", subtitle: "Shop now", href: "/marketplace?category=Fitness", image: "/home/component4-im2.jpg" },
-  { title: "Sustainable home", subtitle: "Shop now", href: "/marketplace?category=Eco-Home", image: "/home/component2-im2.jpg" },
-  { title: "Accessories", subtitle: "Shop now", href: "/marketplace", image: "/home/component4-im3.jpg" },
+  { title: "Electronics", href: "/electronics", image: "/home/component4-im1.jpg", bg: "bg-[#e8f3ff]" },
+  { title: "Fashion", href: "/marketplace", image: "/home/component2-im3.jpg", bg: "bg-[#ffe9ef]" },
+  { title: "Home & Living", href: "/marketplace?category=Eco-Home", image: "/home/component2-im2.jpg", bg: "bg-[#fff1e2]" },
+  { title: "Beauty & Personal Care", href: "/marketplace?category=Personal%20Care", image: "/home/component2-im4.jpg", bg: "bg-[#ffeef7]" },
+  { title: "Sports & Fitness", href: "/marketplace", image: "/home/component4-im2.jpg", bg: "bg-[#eaf7ee]" },
+  { title: "Books & Stationery", href: "/collections", image: "/home/component4-im3.jpg", bg: "bg-[#fff7df]" },
+  { title: "Toys & Games", href: "/marketplace", image: "/home/component4-im4.jpg", bg: "bg-[#f1eaff]" },
+  { title: "More", href: "/marketplace", image: "", bg: "bg-[#eef3ee]" },
 ];
 
-function Stars({ rating }: { rating: number }) {
-  return <span className="flex items-center gap-0.5 text-[#b88a2d]" aria-label={`${rating} out of 5 stars`}>{Array.from({ length: 5 }).map((_, index) => <Star key={index} className={`h-3 w-3 ${index < Math.round(rating) ? "fill-current" : ""}`} />)}</span>;
+function SectionHeading({ title, subtitle, href, linkLabel }: { title: string; subtitle: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="mb-5 flex items-end justify-between gap-4">
+      <div className="border-l-4 border-[#0a9b3c] pl-3">
+        <h2 className="text-[26px] font-black leading-tight tracking-tight text-[#101812] sm:text-3xl">{title}</h2>
+        <p className="mt-0.5 text-sm text-[#66756a]">{subtitle}</p>
+      </div>
+      {href && linkLabel && (
+        <Link href={href} className="hidden shrink-0 items-center gap-1 text-sm font-bold text-[#078233] hover:underline sm:inline-flex">
+          {linkLabel} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </Link>
+      )}
+    </div>
+  );
 }
 
 function ProductTile({ product }: { product: Product }) {
   const { addItem } = useCart();
   const { isWishlisted, toggle } = useWishlist();
   const price = getEffectivePrice(product);
-  return <article className="group relative overflow-hidden rounded-2xl bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"><div className="relative aspect-square overflow-hidden bg-[#f1f3ed]"><Link href={`/product/${product.slug}`} onClick={() => trackRecentlyViewedProduct(product)} aria-label={`View ${product.title}`}><Image src={product.images[0]} alt={product.title} fill sizes="(min-width: 1280px) 17vw, (min-width: 768px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-110" /></Link>{product.discount > 0 && <span className="absolute left-3 top-3 rounded-md bg-[#df5b31] px-2 py-1 text-[10px] font-black text-white">-{product.discount}%</span>}<button type="button" aria-label={isWishlisted(product.id) ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`} onClick={() => toggle(product)} className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-primary shadow-sm transition-transform hover:scale-110"><Heart className={`h-4 w-4 ${isWishlisted(product.id) ? "fill-primary" : ""}`} /></button></div><div className="p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">{product.category}</p><Link href={`/product/${product.slug}`} className="mt-1 block truncate text-sm font-bold text-[#20251f]" onClick={() => trackRecentlyViewedProduct(product)}>{product.title}</Link><div className="mt-2 flex items-center gap-2"><Stars rating={product.rating} /><span className="text-[10px] text-on-surface-variant">({product.reviews})</span></div><div className="mt-3 flex items-center justify-between"><div><span className="text-base font-black text-primary">৳{price.toLocaleString("en-BD")}</span>{product.salePrice !== null && <span className="ml-1 text-[10px] text-on-surface-variant line-through">৳{product.price.toLocaleString("en-BD")}</span>}</div><button type="button" aria-label={`Add ${product.title} to cart`} onClick={() => addItem(product, 1)} className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white transition-all hover:bg-primary-container active:scale-90"><ShoppingCart className="h-4 w-4" /></button></div></div></article>;
+  const wishlisted = isWishlisted(product.id);
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-[#e5eee6] bg-white shadow-[0_2px_10px_rgba(10,70,35,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative aspect-[1.08] overflow-hidden bg-[#f7faf7]">
+        <Link href={`/product/${product.slug}`} onClick={() => trackRecentlyViewedProduct(product)} aria-label={`View ${product.title}`}>
+          <Image src={product.images[0]} alt={product.title} fill sizes="(min-width:1280px) 19vw, (min-width:768px) 30vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+        </Link>
+        {product.discount > 0 && <span className="absolute left-0 top-3 rounded-r-md bg-[#e11d2e] px-2 py-0.5 text-[11px] font-black text-white">-{product.discount}%</span>}
+        <button type="button" aria-label={wishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`} onClick={() => toggle(product)} className="absolute right-2.5 top-2.5 rounded-full bg-white/95 p-1.5 text-[#43544a] shadow-sm transition-transform hover:scale-110 hover:text-[#e11d2e]">
+          <Heart aria-hidden="true" className={`h-4 w-4 ${wishlisted ? "fill-[#e11d2e] text-[#e11d2e]" : ""}`} />
+        </button>
+      </div>
+      <div className="flex flex-1 flex-col p-3.5">
+        <Link href={`/product/${product.slug}`} onClick={() => trackRecentlyViewedProduct(product)} className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-[#17231a] hover:text-[#078233]">
+          {product.title}
+        </Link>
+        <div className="mt-1.5 flex items-center gap-1 text-xs">
+          <Star aria-hidden="true" className="h-3.5 w-3.5 fill-[#f59e0b] text-[#f59e0b]" />
+          <span className="font-bold text-[#17231a]">{product.rating.toFixed(1)}</span>
+          <span className="text-[#849087]">({product.reviews} reviews)</span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="text-lg font-black text-[#101812]">৳{price.toLocaleString("en-BD")}</span>
+          {product.salePrice !== null && <span className="text-xs text-[#98a29a] line-through">৳{product.price.toLocaleString("en-BD")}</span>}
+        </div>
+        <button type="button" onClick={() => addItem(product, 1)} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#0a9b3c] py-2.5 text-sm font-bold text-white transition-all hover:bg-[#078233] active:scale-[0.98]">
+          <ShoppingCart aria-hidden="true" className="h-4 w-4" /> Add to Cart
+        </button>
+      </div>
+    </article>
+  );
 }
+
+type VendorTile = { id: string; name: string; slug: string; productCount: number; verified: boolean; logoUrl: string | null };
 
 export default function ReferenceHomeSections() {
   const [products, setProducts] = useState<Product[]>([]);
-  useEffect(() => { let active = true; getProducts({ limit: 500, sort: "newest-arrivals" }).then((result) => { if (active) setProducts(result.products); }).catch(() => setProducts([])); return () => { active = false; }; }, []);
-  const arrivals = useMemo(() => products.filter((product) => product.newArrival).slice(0, 6), [products]);
-  const bestSellers = useMemo(() => products.filter((product) => product.bestSeller).sort((a, b) => b.rating - a.rating).slice(0, 3), [products]);
-  const fallbackProducts = products.slice(0, 6);
-  const visibleArrivals = arrivals.length ? arrivals : fallbackProducts;
-  const visibleBestSellers = bestSellers.length ? bestSellers : products.slice(0, 3);
+  const [vendors, setVendors] = useState<TopVendor[]>([]);
+  const [activeTab, setActiveTab] = useState("All");
 
-  return <main className="bg-[#f8faf6]">
-    <section aria-labelledby="shop-categories-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16"><div className="mb-6 flex items-end justify-between"><div><h2 id="shop-categories-heading" className="text-2xl font-black tracking-tight text-[#20251f] sm:text-3xl">Shop by category</h2><p className="mt-1 text-sm text-on-surface-variant">Everything you need for a greener everyday.</p></div><Link href="/marketplace" className="hidden items-center gap-1 text-xs font-bold text-primary sm:inline-flex">View all categories <ArrowRight className="h-4 w-4" /></Link></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{categoryCards.map((card, index) => <Link key={card.title} href={card.href} className="animate-fade-up group relative aspect-[0.82] overflow-hidden rounded-2xl bg-white shadow-sm" style={{ animationDelay: `${index * 50}ms` }}><Image src={card.image} alt={card.title} fill sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-110" /><div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-3 text-white"><h3 className="text-sm font-bold">{card.title}</h3><span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold">{card.subtitle} <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" /></span></div></Link>)}</div></section>
+  useEffect(() => {
+    let active = true;
+    getProducts({ limit: 500, sort: "best-selling" })
+      .then((result) => { if (active) setProducts(result.products); })
+      .catch(() => setProducts([]));
+    fetchTopVendors(5)
+      .then((result) => { if (active) setVendors(result); })
+      .catch(() => setVendors([]));
+    return () => { active = false; };
+  }, []);
 
-    <section aria-labelledby="reference-new-arrivals-heading" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-10 lg:pb-16"><div className="mb-6 flex items-end justify-between"><div><h2 id="reference-new-arrivals-heading" className="text-2xl font-black tracking-tight text-[#20251f] sm:text-3xl">New arrivals</h2><p className="mt-1 text-sm text-on-surface-variant">Fresh picks, thoughtfully sourced.</p></div><Link href="/marketplace?sort=newest-arrivals" className="hidden items-center gap-1 text-xs font-bold text-primary sm:inline-flex">View all new arrivals <ArrowRight className="h-4 w-4" /></Link></div>{visibleArrivals.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{visibleArrivals.map((product) => <ProductTile key={product.id} product={product} />)}</div> : <div className="rounded-2xl border border-dashed border-outline-variant bg-white p-12 text-center text-sm text-on-surface-variant">New products are arriving soon.</div>}</section>
+  const tabs = useMemo(() => ["All", ...Array.from(new Set(products.map((p) => p.category)))].slice(0, 5), [products]);
+  const featured = useMemo(() => {
+    const pool = products.filter((p) => p.featured || p.bestSeller);
+    const base = pool.length >= 5 ? pool : products;
+    const filtered = activeTab === "All" ? base : base.filter((p) => p.category === activeTab);
+    return (filtered.length ? filtered : products.filter((p) => p.category === activeTab)).slice(0, 5);
+  }, [products, activeTab]);
 
-    <section aria-labelledby="best-sellers-heading" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-10 lg:pb-16"><div className="mb-6 flex items-end justify-between"><div><h2 id="best-sellers-heading" className="text-2xl font-black tracking-tight text-[#20251f] sm:text-3xl">Best sellers</h2><p className="mt-1 text-sm text-on-surface-variant">Loved by the EcoMarket community.</p></div><Link href="/marketplace?sort=best-selling" className="hidden items-center gap-1 text-xs font-bold text-primary sm:inline-flex">View all best sellers <ArrowRight className="h-4 w-4" /></Link></div><div className="grid gap-4 lg:grid-cols-3">{visibleBestSellers.map((product) => <Link key={product.id} href={`/product/${product.slug}`} className="group flex items-center gap-4 overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"><div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-xl bg-[#f1f3ed]"><Image src={product.images[0]} alt={product.title} fill sizes="128px" className="object-cover transition-transform duration-500 group-hover:scale-110" /></div><div className="min-w-0 flex-1"><span className="rounded-full bg-secondary-container/40 px-2 py-1 text-[10px] font-black uppercase text-primary">Bestseller</span><h3 className="mt-2 truncate text-base font-bold text-[#20251f]">{product.title}</h3><div className="mt-2 flex items-center gap-2"><Stars rating={product.rating} /><span className="text-[10px] text-on-surface-variant">({product.reviews})</span></div><p className="mt-2 font-black text-primary">৳{getEffectivePrice(product).toLocaleString("en-BD")}</p></div><ArrowRight className="mr-2 h-5 w-5 shrink-0 text-outline transition-transform group-hover:translate-x-1 group-hover:text-primary" /></Link>)}</div></section>
+  const vendorTiles: VendorTile[] = useMemo(() => {
+    if (vendors.length) {
+      return vendors.map((v) => ({ id: v.id, name: v.shopName, slug: v.slug, productCount: v.productCount, verified: v.verificationStatus === "approved", logoUrl: v.logoUrl }));
+    }
+    const byVendor = new Map<string, VendorTile>();
+    for (const p of products) {
+      const existing = byVendor.get(p.vendor);
+      if (existing) existing.productCount += 1;
+      else byVendor.set(p.vendor, { id: p.vendorId || p.vendor, name: p.vendor, slug: "", productCount: 1, verified: false, logoUrl: null });
+    }
+    return Array.from(byVendor.values()).sort((a, b) => b.productCount - a.productCount).slice(0, 5);
+  }, [vendors, products]);
 
-    <section aria-label="Seasonal promotions" className="mx-auto grid max-w-7xl gap-4 px-4 pb-12 sm:px-6 lg:grid-cols-2 lg:px-10 lg:pb-16"><Link href="/deals#flash-sales" className="group relative min-h-[220px] overflow-hidden rounded-2xl bg-primary p-6 text-white sm:p-8"><div className="relative z-10 max-w-[55%]"><span className="text-[10px] font-black uppercase tracking-[0.18em] text-secondary-container">Flash sale</span><h2 className="mt-2 text-3xl font-black leading-tight">Up to 70% off</h2><p className="mt-2 text-sm text-white/75">Limited-time deals on everyday sustainable essentials.</p><span className="mt-5 inline-flex rounded-lg bg-white px-4 py-2 text-xs font-black text-primary">Shop flash sales</span></div><Image src="/home/component5.png" alt="EcoMarket flash sale" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover object-right opacity-35 mix-blend-screen transition-transform duration-700 group-hover:scale-105" /></Link><Link href="/marketplace" className="group relative min-h-[220px] overflow-hidden rounded-2xl bg-[#202d25] p-6 text-white sm:p-8"><div className="relative z-10 max-w-[55%]"><span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#bce3a5]">New collection</span><h2 className="mt-2 text-3xl font-black leading-tight">Better choices,<br />beautifully made.</h2><p className="mt-2 text-sm text-white/70">Meet independent makers changing the way we shop.</p><span className="mt-5 inline-flex rounded-lg bg-white px-4 py-2 text-xs font-black text-[#202d25]">Shop collection</span></div><Image src="/home/unnamed.jpg" alt="Sustainable new collection" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover object-right opacity-45 transition-transform duration-700 group-hover:scale-105" /></Link></section>
+  return (
+    <main className="bg-white">
+      {/* Shop by Category */}
+      <section aria-labelledby="shop-categories-heading" className="mx-auto w-full max-w-[1400px] px-4 pb-4 pt-8 sm:px-6 lg:px-10">
+        <div id="shop-categories-heading"><SectionHeading title="Shop by Category" subtitle="Find what you love" /></div>
+        <div className="grid grid-cols-4 gap-2.5 sm:gap-3 lg:grid-cols-8">
+          {categoryCards.map((card) => (
+            <Link key={card.title} href={card.href} className={`group flex flex-col items-center rounded-xl ${card.bg} px-2 py-4 text-center transition-all hover:-translate-y-1 hover:shadow-md`}>
+              {card.image ? (
+                <span className="relative h-12 w-full overflow-hidden rounded-lg sm:h-14">
+                  <Image src={card.image} alt="" fill sizes="(min-width:1024px) 11vw, 22vw" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                </span>
+              ) : (
+                <span className="flex h-12 items-center justify-center sm:h-14"><LayoutGrid aria-hidden="true" className="h-9 w-9 text-[#43544a]" /></span>
+              )}
+              <span className="mt-2.5 text-[11px] font-bold leading-tight text-[#24352a] sm:text-xs">{card.title}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-    <section className="border-y border-[#e0e8dc] bg-white px-4 py-7 sm:px-6 lg:px-10"><div className="mx-auto grid max-w-7xl gap-5 sm:grid-cols-2 lg:grid-cols-4">{[{ title: "Premium quality", text: "Guaranteed best materials" }, { title: "Fast delivery", text: "Quick and reliable shipping" }, { title: "Secure checkout", text: "Your data is protected" }, { title: "Customer satisfaction", text: "Top rated by our community" }].map((item) => <div key={item.title} className="text-center"><p className="text-sm font-black text-[#20251f]">{item.title}</p><p className="mt-1 text-xs text-on-surface-variant">{item.text}</p></div>)}</div></section>
-  </main>;
+      {/* Flash sale banners */}
+      <section aria-label="Promotions" className="mx-auto grid w-full max-w-[1400px] gap-4 px-4 py-5 sm:px-6 lg:grid-cols-2 lg:px-10">
+        <Link href="/deals" className="group relative min-h-[150px] overflow-hidden rounded-xl bg-gradient-to-r from-[#062f57] via-[#074a7a] to-[#0a6ea8] p-6 text-white sm:p-7">
+          <div className="relative z-10">
+            <p className="flex items-center gap-1.5 text-xl font-black"><Zap aria-hidden="true" className="h-6 w-6 fill-[#ffd21f] text-[#ffd21f]" /> Flash Sale</p>
+            <p className="mt-1 text-3xl font-black sm:text-4xl">Up to <span className="text-[#ffd21f]">60% OFF</span></p>
+            <p className="mt-1 text-sm font-medium text-white/85">Limited Time Only!</p>
+            <span className="mt-4 inline-block rounded-full bg-[#ffd21f] px-5 py-2 text-sm font-black text-[#17231a] transition-transform group-hover:scale-105">Shop Now →</span>
+          </div>
+          <span aria-hidden="true" className="absolute -right-4 bottom-0 text-[120px] leading-none opacity-90 transition-transform duration-500 group-hover:-translate-y-2 group-hover:rotate-6">🚀</span>
+        </Link>
+        <Link href="/deals" className="group relative min-h-[150px] overflow-hidden rounded-xl bg-gradient-to-r from-[#fff4e5] to-[#ffe8d6] p-6 text-[#17231a] sm:p-7">
+          <div className="relative z-10 max-w-[62%]">
+            <p className="text-2xl font-black leading-tight sm:text-3xl">Best Deals<br />from Top Sellers</p>
+            <p className="mt-1.5 text-sm font-medium text-[#5b4a38]">Shop Smart, Save Big!</p>
+            <span className="mt-4 inline-block rounded-full bg-[#17231a] px-5 py-2 text-sm font-bold text-white transition-transform group-hover:scale-105">Explore Deals →</span>
+          </div>
+          <span aria-hidden="true" className="absolute bottom-2 right-4 text-[92px] leading-none transition-transform duration-500 group-hover:-translate-y-2">🎁</span>
+          <span aria-hidden="true" className="absolute bottom-2 right-28 hidden text-[64px] leading-none sm:block">🎁</span>
+        </Link>
+      </section>
+
+      {/* Featured Products */}
+      <section aria-labelledby="featured-products-heading" className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 lg:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div id="featured-products-heading"><SectionHeading title="Featured Products" subtitle="Handpicked for you" /></div>
+          <div className="mb-5 flex flex-wrap gap-1.5" role="tablist" aria-label="Featured product categories">
+            {tabs.map((tab) => (
+              <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${activeTab === tab ? "bg-[#0a9b3c] text-white" : "bg-[#f0f4f0] text-[#43544a] hover:bg-[#e2f2e5] hover:text-[#078233]"}`}>
+                {tab}
+              </button>
+            ))}
+            <Link href="/marketplace" className="rounded-full bg-[#f0f4f0] px-3.5 py-1.5 text-xs font-bold text-[#43544a] hover:bg-[#e2f2e5] hover:text-[#078233]">More →</Link>
+          </div>
+        </div>
+        {featured.length ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {featured.map((product) => <ProductTile key={product.id} product={product} />)}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-[#cfe0d2] bg-[#f7fbf7] p-12 text-center text-sm text-[#66756a]">Featured products are arriving soon.</div>
+        )}
+      </section>
+
+      {/* Top Vendors */}
+      <section aria-labelledby="top-vendors-heading" className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 lg:px-10">
+        <div id="top-vendors-heading"><SectionHeading title="Top Vendors" subtitle="Shop from trusted and verified sellers" href="/vendors" linkLabel="View All Vendors" /></div>
+        <div className="relative">
+          <span aria-hidden="true" className="absolute -left-3 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#43544a] shadow-md ring-1 ring-[#e5eee6] lg:flex"><ChevronLeft className="h-5 w-5" /></span>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {vendorTiles.map((vendor, index) => {
+              const hues = ["bg-[#e8f3ff] text-[#1473c9]", "bg-[#ffe9ef] text-[#d6336c]", "bg-[#eaf7ee] text-[#078233]", "bg-[#fff1e2] text-[#d97706]", "bg-[#f1eaff] text-[#7c3aed]"];
+              const card = (
+                <>
+                  {vendor.logoUrl ? (
+                    <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg"><Image src={vendor.logoUrl} alt="" fill sizes="44px" className="object-cover" /></span>
+                  ) : (
+                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg font-black ${hues[index % hues.length]}`}>{vendor.name.charAt(0).toUpperCase()}</span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-black text-[#17231a]">{vendor.name}</span>
+                    <span className="block text-xs text-[#849087]">{vendor.productCount.toLocaleString("en-BD")} Products</span>
+                    {vendor.verified && <span className="mt-0.5 flex items-center gap-1 text-[11px] font-bold text-[#078233]"><BadgeCheck aria-hidden="true" className="h-3.5 w-3.5" /> Verified</span>}
+                  </span>
+                </>
+              );
+              const className = "flex items-center gap-3 rounded-xl border border-[#e5eee6] bg-white p-3.5 shadow-[0_2px_10px_rgba(10,70,35,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md";
+              return vendor.slug ? (
+                <Link key={vendor.id} href={`/vendors/${vendor.slug}`} className={className}>{card}</Link>
+              ) : (
+                <Link key={vendor.id} href="/vendors" className={className}>{card}</Link>
+              );
+            })}
+            {!vendorTiles.length && <div className="col-span-full rounded-xl border border-dashed border-[#cfe0d2] bg-[#f7fbf7] p-10 text-center text-sm text-[#66756a]">Vendors are joining soon.</div>}
+          </div>
+          <span aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#43544a] shadow-md ring-1 ring-[#e5eee6] lg:flex"><ChevronRight className="h-5 w-5" /></span>
+        </div>
+      </section>
+
+      {/* Join banner */}
+      <section aria-labelledby="join-marketplace-heading" className="mx-auto w-full max-w-[1400px] px-4 pb-8 pt-4 sm:px-6 lg:px-10">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#063d1e] via-[#0a7a34] to-[#12b76a] px-6 py-7 text-white sm:px-10">
+          <Gift aria-hidden="true" className="absolute -left-3 bottom-0 h-28 w-28 text-white/15 sm:left-6" />
+          <div className="relative flex flex-wrap items-center justify-between gap-5 pl-0 sm:pl-28">
+            <div>
+              <h2 id="join-marketplace-heading" className="text-2xl font-black sm:text-3xl">Join EcoMarket Today!</h2>
+              <p className="mt-1 text-sm text-white/85">Get exclusive deals, early access and more.</p>
+            </div>
+            <Link href="/login" className="rounded-full bg-[#12c95e] px-7 py-3 text-sm font-black text-white shadow-lg shadow-black/20 ring-1 ring-white/40 transition-all hover:-translate-y-0.5 hover:bg-[#0a9b3c]">
+              Create Account →
+            </Link>
+            <span aria-hidden="true" className="hidden text-right font-black italic leading-tight text-white/90 lg:block">Shop<br />Smarter!</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }
-

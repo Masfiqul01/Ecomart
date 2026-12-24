@@ -171,15 +171,18 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
       onSubmit={handleSubmit}
       onBlur={handleBlur}
     >
-      <Search
-        aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant"
-      />
+      <button
+        type="submit"
+        aria-label="Search"
+        className="absolute right-0 top-0 flex h-full w-12 items-center justify-center rounded-r-lg bg-[#0a9b3c] text-white transition-colors hover:bg-[#078233]"
+      >
+        <Search aria-hidden="true" className="h-5 w-5" />
+      </button>
       <input
         type="search"
         name="search"
         aria-label="Search marketplace"
-        placeholder="Search marketplace..."
+        placeholder="Search products, brands and more..."
         value={value}
         onChange={(event) => {
           setValue(event.target.value);
