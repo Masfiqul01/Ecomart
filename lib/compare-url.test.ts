@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildComparePath, buildCompareShareUrl, parseCompareUrlParam } from "./compare-url";
+import {
+  buildComparePath,
+  buildCompareShareUrl,
+  parseCompareDiffParam,
+  parseCompareUrlParam,
+} from "./compare-url";
 
 describe("buildComparePath", () => {
   it("builds a plain path for an empty selection", () => {
@@ -51,5 +56,31 @@ describe("parseCompareUrlParam", () => {
 
   it("dedupes and caps shared ids like the compare list", () => {
     expect(parseCompareUrlParam("a,a,b,c,d")).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("differences-only compare links", () => {
+  it("appends diff=1 after the ids", () => {
+    expect(buildComparePath(["a", "b"], true)).toBe("/compare?ids=a,b&diff=1");
+  });
+
+  it("keeps diff-only links and omits the flag when off", () => {
+    expect(buildComparePath([], true)).toBe("/compare?diff=1");
+    expect(buildComparePath(["a"], false)).toBe("/compare?ids=a");
+  });
+
+  it("includes the flag in absolute share URLs", () => {
+    expect(buildCompareShareUrl("https://ecomart.masfiqul.me", ["a"], true)).toBe(
+      "https://ecomart.masfiqul.me/compare?ids=a&diff=1"
+    );
+  });
+
+  it("parses only explicit on values", () => {
+    expect(parseCompareDiffParam("1")).toBe(true);
+    expect(parseCompareDiffParam("true")).toBe(true);
+    expect(parseCompareDiffParam(["1"])).toBe(true);
+    expect(parseCompareDiffParam("0")).toBe(false);
+    expect(parseCompareDiffParam(undefined)).toBe(false);
+    expect(parseCompareDiffParam(null)).toBe(false);
   });
 });
