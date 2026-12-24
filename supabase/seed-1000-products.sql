@@ -80,8 +80,8 @@ with vendors as (
 ('Dark Chocolate Bar','grocery',349,'photo-1511381939415-e44015466834')
 ), numbered as (select *,row_number() over()-1 rn from base),
 gen as (
- select g.i,b.*,v.id vendor_id,c.id category_id,
-  (array['Classic','Premium','Pro','Plus','Deluxe','Essential','Ultra','Smart','Elite','Value'])[1+(g.i/64)%10] variant
+ select i,b.*,v.id vendor_id,c.id category_id,
+  (array['Classic','Premium','Pro','Plus','Deluxe','Essential','Ultra','Smart','Elite','Value'])[1+(i/64)%10] variant
  from generate_series(1,1000) i
  join numbered b on b.rn=(i-1)%64
  join vendors v on v.rn=(i-1)%v.cnt
