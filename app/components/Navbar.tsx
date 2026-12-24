@@ -108,7 +108,7 @@ export default function Navbar() {
               </button>
             )}
 
-            <Link href="/wishlist" aria-label={productIds.size > 0 ? `Wishlist, ${productIds.size} items` : "Wishlist"} className="relative p-1.5 text-[#123524] transition-all hover:text-[#0a9b3c] active:scale-90 sm:p-2">
+            <Link href="/account/wishlist" aria-label={productIds.size > 0 ? `Wishlist, ${productIds.size} items` : "Wishlist"} className="relative p-1.5 text-[#123524] transition-all hover:text-[#0a9b3c] active:scale-90 sm:p-2">
               <Heart aria-hidden="true" className="h-6 w-6" />
               {productIds.size > 0 && <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0a9b3c] px-1 text-[10px] font-bold leading-none text-white">{productIds.size > 99 ? "99+" : productIds.size}</span>}
             </Link>

@@ -8,10 +8,9 @@ export function PaymentMethod() {
       <div className="flex items-start gap-3">
         <Clock3 aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
         <div>
-          <p className="font-semibold text-foreground">Manual payment — pending verification</p>
+          <p className="font-semibold text-foreground">Cash on Delivery (COD)</p>
           <p className="mt-1 text-sm text-on-surface-variant">
-            No payment details are collected here. Your order remains unpaid until an authorized administrator
-            verifies payment.
+            Pay in cash when your order is delivered. No online payment is required.
           </p>
         </div>
       </div>

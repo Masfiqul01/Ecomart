@@ -149,6 +149,7 @@ function toProduct(row: RawProductRow): Product {
     .slice()
     .sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
     .map((image) => image.url);
+  if (!images.length) images.push("/og-image.png");
 
   return {
     id: row.id,
@@ -168,7 +169,7 @@ function toProduct(row: RawProductRow): Product {
     stock: row.stock,
     rating,
     reviews: row.review_count,
-    discount: salePrice ? Math.round((1 - salePrice / price) * 100) : 0,
+    discount: salePrice && price > 0 ? Math.round((1 - salePrice / price) * 100) : 0,
     featured: rating >= FEATURED_MIN_RATING && row.review_count >= FEATURED_MIN_REVIEWS,
     bestSeller: row.units_sold >= BEST_SELLER_THRESHOLD,
     newArrival: daysSinceCreated <= NEW_ARRIVAL_WINDOW_DAYS,

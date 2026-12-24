@@ -13,6 +13,7 @@ const policySections = [
   ["compliance", "Compliance"],
 ] as const;
 
+const policyText: Record<string,string> = {"privacy": "We collect only order, account and delivery information needed to fulfil orders. We never sell personal data.", "terms": "By ordering you agree to provide correct delivery information and pay cash on delivery. Prices and stock are confirmed at order placement.", "vendor-terms": "Sellers must list accurate products, prices and stock, dispatch on time and honour returns for damaged or wrong items.", "shipping": "Orders are delivered across Bangladesh. Delivery fee is shown at checkout before you confirm.", "returns": "Damaged, defective or wrong items can be returned at delivery or reported within 7 days for replacement or refund.", "payment-terms": "We accept Cash on Delivery. Pay the delivery person after receiving and checking your order. No online payment is required.", "impact": "We encourage eco-friendly products and minimal packaging from our sellers.", "compliance": "Sellers are responsible for lawful products, accurate labelling and applicable taxes."};
 export default function PoliciesPage() {
   return (
     <>
@@ -20,10 +21,7 @@ export default function PoliciesPage() {
       <main className="mx-auto w-full max-w-4xl grow px-4 py-12 sm:px-6 lg:px-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-primary">Store information</p>
         <h1 className="mt-2 text-3xl font-bold text-foreground sm:text-4xl">Policies and terms</h1>
-        <p className="mt-3 rounded-xl border border-secondary-container bg-secondary-container/30 p-4 text-sm leading-6 text-on-surface-variant">
-          Store-specific legal and delivery policies have not been configured in this development build. Please
-          review and publish approved policies before accepting real customer orders.
-        </p>
+<p className="mt-3 text-sm leading-6 text-on-surface-variant">Cash on Delivery available across Bangladesh. Inspect your product at delivery.</p>
         <nav aria-label="Policy sections" className="mt-6 flex flex-wrap gap-2">
           {policySections.map(([id, title]) => (
             <Link
@@ -40,7 +38,7 @@ export default function PoliciesPage() {
             <section key={id} id={id} className="scroll-mt-24 rounded-2xl bg-white p-6 shadow-sm">
               <h2 className="text-lg font-semibold text-foreground">{title}</h2>
               <p className="mt-2 text-sm leading-6 text-on-surface-variant">
-                This policy is awaiting review and publication by the EcoMarket store operator.
+                {policyText[id]}
               </p>
             </section>
           ))}

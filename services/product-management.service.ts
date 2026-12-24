@@ -53,6 +53,8 @@ export type ProductInput = {
   metaDescription: string;
   slug: string;
   status: "draft" | "pending_review" | "active";
+  price: number;
+  stock: number;
 };
 
 export async function saveProduct(input: ProductInput): Promise<void> {
@@ -69,6 +71,8 @@ export async function saveProduct(input: ProductInput): Promise<void> {
     video_url: input.videoUrl || null,
     slug: input.slug,
     status: input.status,
+    price: input.price,
+    stock: input.stock,
   });
   if (error) throw new Error(error.message);
 }

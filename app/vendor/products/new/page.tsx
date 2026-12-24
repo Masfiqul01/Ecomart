@@ -237,10 +237,10 @@ export default function NewProductPage() {
   const persistProduct = async (status: "draft" | "pending_review" | "active"): Promise<boolean> => {
     if (!vendor) return false;
 
-    if (!title.trim() || !sku.trim()) {
-      setFormError("Product Title and SKU are required.");
-      return false;
-    }
+    if (!title.trim() || !sku.trim()) { setFormError("Product Title and SKU are required."); return false; }
+    const basePrice = Math.max(0, ...variants.map(v=>Number(v.price)||0));
+    const totalStock = variants.reduce((s,v)=>s+(Number(v.stock)||0),0);
+    if (status !== "draft" && (basePrice <= 0 || totalStock <= 0 || !categoryId || !images.some(i=>i.url && !i.isUploading))) { setFormError("Publish korte price, stock, category ar ontoto ekta image lagbe."); return false; }
 
     setFormError(null);
     setSaveState("saving");
@@ -265,7 +265,9 @@ export default function NewProductPage() {
         metaTitle,
         metaDescription,
         slug,
-        status,
+        status: status === "active" ? "pending_review" : status,
+        price: basePrice,
+        stock: totalStock,
       });
 
       await replaceProductImages(
@@ -283,7 +285,7 @@ export default function NewProductPage() {
                 name: attributeGroups.map((g) => g.name).join(" / "),
                 options: variants.map((variant) => ({
                   value: variant.tags.join(", "),
-                  priceDelta: Number(variant.price) || 0,
+                  priceDelta: (Number(variant.price) || 0) - basePrice,
                   stock: Number(variant.stock) || 0,
                   sku: variant.sku,
                 })),

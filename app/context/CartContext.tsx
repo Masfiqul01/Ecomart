@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Product } from "@/data/products";
 import { getEffectivePrice } from "@/services/product.service";
 
@@ -22,9 +22,10 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => { try { const raw = typeof window !== "undefined" ? localStorage.getItem("ecomart-cart") : null; return raw ? (JSON.parse(raw) as CartItem[]).filter(i=>i.quantity>0 && i.product.stock>0) : []; } catch { return []; } });
+  useEffect(()=>{ try{localStorage.setItem("ecomart-cart", JSON.stringify(items));}catch{} },[items]);
 
-  const addItem = useCallback((product: Product, quantity = 1) => {
+  const addItem = useCallback((product: Product, quantity = 1) => { if (product.stock <= 0) return;
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {

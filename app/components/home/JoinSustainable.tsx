@@ -7,8 +7,10 @@ type NewsletterFormProps = {
   onSubscribe?: (email: string) => Promise<void>;
 };
 
-async function defaultSubscribe(): Promise<void> {
-  throw new Error("Newsletter sign-up is not configured yet.");
+async function defaultSubscribe(email: string): Promise<void> {
+  const list = JSON.parse(localStorage.getItem("ecomart-newsletter") || "[]") as string[];
+  if (!list.includes(email)) list.push(email);
+  localStorage.setItem("ecomart-newsletter", JSON.stringify(list));
 }
 
 function isValidEmail(email: string) {

@@ -198,3 +198,5 @@ export async function updateUserStatus(id: string, status: AdminStatus) {
   if (error) throw new Error(error.message);
 }
 
+
+export async function updateOrderPayment(id:string,status:"pending"|"paid"|"failed"|"refunded"){const {error}=await supabase.from("orders").update({payment_status:status}).eq("id",id);if(error)throw new Error(error.message);}

@@ -51,8 +51,7 @@ export default function SupportPage() {
         <section id="security" className="mt-10 rounded-2xl border border-outline-variant bg-surface p-6">
           <h2 className="text-lg font-semibold text-foreground">Security and support</h2>
           <p className="mt-2 text-sm leading-6 text-on-surface-variant">
-            For account security, use a unique password and sign out on shared devices. Support contact details have
-            not been configured for this store yet.
+            For account security, use a unique password and sign out on shared devices. Contact us on WhatsApp +880 1814-634028 or email im.masfiqul@gmail.com, 9am-9pm Bangladesh time.
           </p>
         </section>
       </main>

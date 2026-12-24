@@ -1,5 +1,6 @@
 "use client";
 
+import { getCheckoutEmailError, getCheckoutPhoneError } from "@/lib/checkout-validation";
 import { Check, ChevronRight, Loader2, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -98,6 +99,8 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
       return;
     }
 
+    const emailError=getCheckoutEmailError(shipping.email); const phoneError=getCheckoutPhoneError(shipping.phone);
+    if(emailError||phoneError){setError(emailError||phoneError);return;}
     setIsPlacingOrder(true);
     const result = await placeOrder(
       items,
