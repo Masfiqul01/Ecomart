@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CheckCircle2, PackageSearch, ShoppingBag } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Package, PackageSearch, ShoppingBag, Truck } from "lucide-react";
 import Link from "next/link";
 import { CheckoutFooter } from "@/app/components/checkout/CheckoutFooter";
 import { CheckoutHeader } from "@/app/components/checkout/CheckoutHeader";
@@ -40,6 +40,36 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
               Order number: <span className="text-primary">{orderNumber}</span>
             </p>
           )}
+          <ol className="mx-auto mt-10 grid max-w-xl grid-cols-1 gap-4 text-left sm:grid-cols-3">
+            {[
+              {
+                icon: ClipboardCheck,
+                title: "Order confirmed",
+                text: "We have received your order and the seller is notified.",
+              },
+              {
+                icon: Package,
+                title: "Packed with care",
+                text: "The seller prepares and packs your items for delivery.",
+              },
+              {
+                icon: Truck,
+                title: "On its way",
+                text: "Follow delivery progress any time from your account orders.",
+              },
+            ].map((stepItem, index) => (
+              <li
+                key={stepItem.title}
+                className="rounded-xl border border-outline-variant bg-surface px-4 py-4"
+              >
+                <stepItem.icon aria-hidden="true" className="h-6 w-6 text-primary" />
+                <p className="mt-2 text-sm font-semibold text-foreground">
+                  {index + 1}. {stepItem.title}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">{stepItem.text}</p>
+              </li>
+            ))}
+          </ol>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/account/orders"
