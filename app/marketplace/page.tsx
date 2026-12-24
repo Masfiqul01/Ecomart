@@ -5,7 +5,7 @@ import Footer from "@/app/components/layout/Footer";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { CATEGORIES, type ProductCategory } from "@/data/products";
 import { DEFAULT_SORT, parseSortOption } from "@/services/product.service";
-import { formatPriceRange, hasPriceRange, parsePriceRangeParams } from "@/lib/price-range-url";
+import { buildPriceRangeQuery, formatPriceRange, hasPriceRange, parsePriceRangeParams } from "@/lib/price-range-url";
 
 type MarketplacePageProps = {
   searchParams: Promise<{
@@ -65,6 +65,12 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
       }
     : undefined;
   const sortSuffix = sort === DEFAULT_SORT ? "" : `&sort=${sort}`;
+  const priceQuery = buildPriceRangeQuery(priceRange);
+  const priceSuffix = priceQuery ? `&${priceQuery}` : "";
+  const allProductsParams = [
+    ...(sort === DEFAULT_SORT ? [] : [`sort=${sort}`]),
+    ...(priceQuery ? [priceQuery] : []),
+  ].join("&");
 
   return (
     <>
@@ -82,7 +88,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
 
         <nav aria-label="Shop by category" className="mb-8 flex flex-wrap gap-2">
           <Link
-            href={sort === DEFAULT_SORT ? "/marketplace" : `/marketplace?sort=${sort}`}
+            href={allProductsParams ? `/marketplace?${allProductsParams}` : "/marketplace"}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${!category ? "bg-primary text-white" : "bg-white text-foreground"}`}
           >
             All products
@@ -90,7 +96,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           {CATEGORIES.map((item) => (
             <Link
               key={item}
-              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}`}
+              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}${priceSuffix}`}
               aria-current={category === item ? "page" : undefined}
               className={`rounded-full px-4 py-2 text-sm font-semibold ${category === item ? "bg-primary text-white" : "bg-white text-foreground"}`}
             >
