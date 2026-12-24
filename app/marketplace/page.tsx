@@ -5,12 +5,15 @@ import Footer from "@/app/components/layout/Footer";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { CATEGORIES, type ProductCategory } from "@/data/products";
 import { DEFAULT_SORT, parseSortOption } from "@/services/product.service";
+import { formatPriceRange, hasPriceRange, parsePriceRangeParams } from "@/lib/price-range-url";
 
 type MarketplacePageProps = {
   searchParams: Promise<{
     search?: string | string[];
     category?: string | string[];
     sort?: string | string[];
+    min?: string | string[];
+    max?: string | string[];
   }>;
 };
 
@@ -52,6 +55,15 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
   const requestedCategory = firstValue(params.category);
   const category: ProductCategory | undefined = CATEGORIES.find((item) => item === requestedCategory);
   const sort = parseSortOption(params.sort);
+  const priceRange = parsePriceRangeParams(params.min, params.max);
+  const priceFilters = hasPriceRange(priceRange)
+    ? {
+        categories: [],
+        vendors: [],
+        ratings: [],
+        price: { min: priceRange.min ?? 0, max: priceRange.max ?? 999999999 },
+      }
+    : undefined;
   const sortSuffix = sort === DEFAULT_SORT ? "" : `&sort=${sort}`;
 
   return (
@@ -87,8 +99,24 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           ))}
         </nav>
 
+        {priceFilters ? (
+          <p className="mb-6 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant" aria-live="polite">
+            <span>
+              Showing products priced{" "}
+              <span className="font-semibold text-foreground">{formatPriceRange(priceRange)}</span>
+            </span>
+            <Link
+              href={category ? `/marketplace?category=${encodeURIComponent(category)}` : "/marketplace"}
+              className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Clear price filter
+            </Link>
+          </p>
+        ) : null}
+
         <ProductGrid
           category={category}
+          filters={priceFilters}
           search={search || undefined}
           itemsPerPage={12}
           initialSort={sort}
