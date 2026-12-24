@@ -1,4 +1,4 @@
--- Ecomart: replace catalog with 1000 products (Masfi instruction 2026-12-24)
+-- Ecomart: delete all products, add 1000 new, HQ images w=1200 q=80 verified 2026-12-24 (64 unique sources, 3 gallery crops each)
 begin;
 insert into public.categories(name,slug,sort_order) values
 ('Electronics','electronics',1),('Fashion','fashion',2),('Home & Living','home-living',3),
@@ -31,7 +31,7 @@ with vendors as (
 ('Sunglasses UV400','fashion',799,'photo-1572635196237-14b3f281503f'),
 ('Analog Wrist Watch','fashion',2599,'photo-1524592094714-0f0654e20314'),
 ('Air Fryer Multifunction','home-living',7799,'photo-1626074353765-517a681e40be'),
-('Non-Stick Cookware Set','home-living',3899,'photo-1584990347449-a2d4c2c6c0c8'),
+('Non-Stick Cookware Set','home-living',3899,'photo-1556911220-bff31c812dba'),
 ('LED Desk Lamp','home-living',1299,'photo-1507473885765-e6ed057f782c'),
 ('Cotton Bed Sheet Set','home-living',1999,'photo-1522771739844-6a9f6d5f14af'),
 ('Electric Kettle 1.8L','home-living',1699,'photo-1594213114663-d94db9b17125'),
@@ -56,10 +56,10 @@ with vendors as (
 ('Badminton Racket','sports-fitness',1599,'photo-1626224583764-f87db24ac4ea'),
 ('Notebook Premium A5','books-stationery',299,'photo-1531346878377-a5be20888e57'),
 ('Gel Pen Pack 12','books-stationery',249,'photo-1585336261022-680e295ce3fe'),
-('School Bag Kids','books-stationery',1399,'photo-1553062407-98eeb64c6a62'),
+('School Bag Kids','books-stationery',1399,'photo-1566576912321-d58ddd7a6088'),
 ('Desk Organizer','books-stationery',799,'photo-1517971129774-8a2b38fa128e'),
 ('Watercolor Set 24','books-stationery',649,'photo-1513364776144-60967b0f800f'),
-('Scientific Calculator','books-stationery',1199,'photo-1564473185935-1c8a3b8d3d3d'),
+('Scientific Calculator','books-stationery',1199,'photo-1585515320310-259814833e62'),
 ('Story Book Collection','books-stationery',899,'photo-1544716278-ca5e3f4abd8c'),
 ('Sticky Notes Pack','books-stationery',199,'photo-1586075010923-2dd4570fb338'),
 ('Plush Teddy Bear','toys-games',999,'photo-1559454403-b8fb88521f11'),
@@ -68,14 +68,14 @@ with vendors as (
 ('Puzzle 1000 Pieces','toys-games',799,'photo-1606092195730-5d7b9af1efc5'),
 ('Chess Board Wooden','toys-games',1299,'photo-1529699211952-734e80c4d42b'),
 ('Kids Drawing Tablet','toys-games',899,'photo-1566140967404-b8b3932483f5'),
-('Action Figure','toys-games',1199,'photo-1608889476561-71849ce20c83'),
+('Action Figure','toys-games',1199,'photo-1558060370-d644479cb6f7'),
 ('Board Game Family','toys-games',1099,'photo-1610890716171-6b1bb98ffd09'),
 ('Organic Honey 500g','grocery',649,'photo-1587049352846-4a222e784d38'),
 ('Premium Basmati Rice 5kg','grocery',899,'photo-1586201375761-83865001e31c'),
 ('Extra Virgin Olive Oil','grocery',1199,'photo-1474979266404-7eaacbcd87c5'),
 ('Roasted Cashew 250g','grocery',749,'photo-1508061253366-f7da158b6d46'),
 ('Green Tea 100 Bags','grocery',549,'photo-1564890369478-c89ca6d9cde9'),
-('Dates Premium 1kg','grocery',999,'photo-1593904308074-e1a8f0f4c48a'),
+('Dates Premium 1kg','grocery',999,'photo-1590301157890-4810ed352733'),
 ('Spice Combo Pack','grocery',699,'photo-1596040033229-a9821ebd058d'),
 ('Dark Chocolate Bar','grocery',349,'photo-1511381939415-e44015466834')
 ), numbered as (select *,row_number() over()-1 rn from base),
@@ -99,8 +99,9 @@ gen as (
  from gen returning id,slug
 )
 insert into public.product_images(product_id,url,sort_order,is_primary)
-select ins.id,'https://images.unsplash.com/'||g.img||'?auto=format&fit=crop&w=900&q=80',0,true
-from inserted ins join gen g on ins.slug='product-'||g.i||'-'||regexp_replace(lower(g.name),'[^a-z0-9]+','-','g');
+select ins.id,'https://images.unsplash.com/'||g.img||'?auto=format&fit=crop&w=1200&q=80'||crop.suffix,crop.ord,crop.ord=0
+from inserted ins join gen g on ins.slug='product-'||g.i||'-'||regexp_replace(lower(g.name),'[^a-z0-9]+','-','g')
+cross join (values(0,''),(1,'&crop=entropy'),(2,'&crop=top')) crop(ord,suffix);
 
 select count(*) as product_count from public.products where status='active';
 commit;
