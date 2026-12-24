@@ -13,7 +13,14 @@ import {
   setCompareProducts,
   subscribeToCompareList,
 } from "@/services/compare.service";
-import { buildComparePath, buildCompareShareUrl, COMPARE_IDS_PARAM, parseCompareUrlParam } from "@/lib/compare-url";
+import {
+  buildComparePath,
+  buildCompareShareUrl,
+  COMPARE_DIFF_PARAM,
+  COMPARE_IDS_PARAM,
+  parseCompareDiffParam,
+  parseCompareUrlParam,
+} from "@/lib/compare-url";
 import { pickBestValueId } from "@/lib/compare-value";
 import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
@@ -41,7 +48,13 @@ export function ComparePageClient() {
   );
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [linkCopied, setLinkCopied] = useState(false);
-  const [differencesOnly, setDifferencesOnly] = useState(false);
+  // Initialise from the shared link (?diff=1); the toggle only renders
+  // after products load, so this cannot cause a hydration mismatch.
+  const [differencesOnly, setDifferencesOnly] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      parseCompareDiffParam(new URLSearchParams(window.location.search).get(COMPARE_DIFF_PARAM))
+  );
   const idsKey = compareIds.join(",");
 
   // Opening a shared /compare?ids=... link loads that selection.
@@ -56,11 +69,11 @@ export function ComparePageClient() {
 
   // Keep the URL shareable as the selection changes.
   useEffect(() => {
-    const next = buildComparePath(compareIds);
+    const next = buildComparePath(compareIds, differencesOnly);
     if (`${window.location.pathname}${window.location.search}` !== next) {
       window.history.replaceState(null, "", next);
     }
-  }, [idsKey, compareIds]);
+  }, [idsKey, compareIds, differencesOnly]);
 
   useEffect(() => {
     if (compareIds.length === 0) return;
@@ -232,7 +245,7 @@ export function ComparePageClient() {
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(
-                buildCompareShareUrl(window.location.origin, compareIds)
+                buildCompareShareUrl(window.location.origin, compareIds, differencesOnly)
               );
               setLinkCopied(true);
               window.setTimeout(() => setLinkCopied(false), 2000);
