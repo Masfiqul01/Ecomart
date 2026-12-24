@@ -8,6 +8,7 @@ import { parseWishlistShareParam, WISHLIST_IDS_PARAM } from "@/lib/wishlist-shar
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import type { Product } from "@/data/products";
 import { AddAllToCartButton } from "./AddAllToCartButton";
+import { AddToCartButton } from "./AddToCartButton";
 
 export const metadata: Metadata = {
   title: "Shared Wishlist",
@@ -24,12 +25,12 @@ type SharedWishlistPageProps = {
 function SharedProductCard({ product }: { product: Product }) {
   const outOfStock = getStockStatus(product) === "out-of-stock";
   return (
-    <Link
-      href={`/product/${product.slug}`}
-      aria-label={`View ${product.title}`}
-      className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <div className="relative aspect-square bg-surface">
+    <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
+      <Link
+        href={`/product/${product.slug}`}
+        aria-label={`View ${product.title}`}
+        className="relative block aspect-square bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
         <Image
           src={product.images[0]}
           alt={product.title}
@@ -42,18 +43,28 @@ function SharedProductCard({ product }: { product: Product }) {
             Out of stock
           </span>
         )}
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col gap-1 p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
           {product.category}
         </p>
-        <h2 className="truncate text-sm font-semibold text-foreground">{product.title}</h2>
+        <h2 className="truncate text-sm font-semibold text-foreground">
+          <Link
+            href={`/product/${product.slug}`}
+            className="transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {product.title}
+          </Link>
+        </h2>
         <p className="text-sm text-on-surface-variant">{product.vendor}</p>
         <p className="mt-auto pt-2 text-base font-bold text-primary">
           ৳{getEffectivePrice(product).toLocaleString("en-BD")}
         </p>
+        <div className="pt-2">
+          <AddToCartButton product={product} />
+        </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
