@@ -1,17 +1,12 @@
 import { Star, Truck } from "lucide-react";
 import { getEffectivePrice, getStockStatus } from "@/services/product.service";
 import { getDeliveryEstimate } from "@/lib/delivery-estimate";
+import { getStockUrgency } from "@/lib/stock-urgency";
 import { DeliveryEstimator } from "./DeliveryEstimator";
 import type { ProductDetail, StockStatus } from "@/app/types/product";
 
 type ProductInfoProps = {
   product: ProductDetail;
-};
-
-const STOCK_LABEL: Record<StockStatus, string> = {
-  "in-stock": "In Stock",
-  "low-stock": "Low Stock",
-  "out-of-stock": "Out of Stock",
 };
 
 const STOCK_CLASSES: Record<StockStatus, string> = {
@@ -29,8 +24,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STOCK_CLASSES[stockStatus]}`}>
-          {STOCK_LABEL[stockStatus]}
-          {stockStatus === "low-stock" ? ` — only ${product.stock} left` : ""}
+          {getStockUrgency(product.stock).label}
         </span>
         <span className="text-xs font-medium uppercase tracking-wide text-on-surface-variant">
           {product.category} / {product.subcategory}
