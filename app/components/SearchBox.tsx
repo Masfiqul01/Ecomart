@@ -11,7 +11,7 @@ import {
 } from "@/lib/recent-searches";
 import { rankSearchSuggestions, splitMatchSegments } from "@/lib/search-suggestions";
 import type { Product } from "@/data/products";
-import { getProducts } from "@/services/product.service";
+import { getEffectivePrice, getProducts } from "@/services/product.service";
 
 const STORAGE_KEY = "ecomarket:recent-searches:v1";
 
@@ -229,7 +229,13 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
                           )
                         )}
                       </span>
-                      <span className="shrink-0 text-xs text-on-surface-variant">{product.category}</span>
+                      <span className="hidden shrink-0 text-xs text-on-surface-variant sm:inline">
+                        {product.category}
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-primary">
+                        {"\u09F3"}
+                        {getEffectivePrice(product).toLocaleString("en-BD")}
+                      </span>
                     </button>
                   </li>
                 ))}
