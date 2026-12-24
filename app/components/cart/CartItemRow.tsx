@@ -1,11 +1,12 @@
 "use client";
 
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Heart, Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CartItem } from "@/app/context/CartContext";
 import { useCart } from "@/app/context/CartContext";
 import { getEffectivePrice } from "@/services/product.service";
+import { useWishlist } from "@/app/context/WishlistContext";
 
 type CartItemRowProps = {
   item: CartItem;
@@ -13,6 +14,7 @@ type CartItemRowProps = {
 
 export function CartItemRow({ item }: CartItemRowProps) {
   const { removeItem, updateQuantity } = useCart();
+  const { isWishlisted, toggle: toggleWishlist } = useWishlist();
   const { product, quantity } = item;
   const effectivePrice = getEffectivePrice(product);
   const lineTotal = effectivePrice * quantity;
@@ -84,6 +86,18 @@ export function CartItemRow({ item }: CartItemRowProps) {
           </div>
           <span className="text-lg font-bold text-primary">${lineTotal.toFixed(2)}</span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (!isWishlisted(product.id)) toggleWishlist(product);
+            removeItem(product.id);
+          }}
+          className="flex w-fit items-center gap-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Heart aria-hidden="true" className="h-3.5 w-3.5" />
+          Save for later
+        </button>
       </div>
     </div>
   );
