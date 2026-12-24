@@ -1,5 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import { DISTRICT_OPTIONS } from "@/lib/delivery-estimator";
 import type { ShippingInfo } from "@/services/order.service";
+import { getCheckoutEmailError, getCheckoutPhoneError } from "@/lib/checkout-validation";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-sm text-foreground outline-none transition-all placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-secondary-container/40";
@@ -8,14 +12,27 @@ function Field({
   label,
   className,
   id,
+  error,
   ...props
-}: { label: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+}: { label: string; className?: string; error?: string | null } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const errorId = error ? `${id}-error` : undefined;
   return (
     <div className={`space-y-1.5 ${className ?? ""}`}>
       <label htmlFor={id} className="text-sm font-medium text-on-surface-variant">
         {label}
       </label>
-      <input id={id} className={inputClass} {...props} />
+      <input
+        id={id}
+        className={inputClass}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
+        {...props}
+      />
+      {error ? (
+        <p id={errorId} role="alert" className="text-xs font-medium text-red-600">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -26,8 +43,14 @@ type ShippingFormProps = {
 };
 
 export function ShippingForm({ value, onChange }: ShippingFormProps) {
+  const [touched, setTouched] = useState<{ email: boolean; phone: boolean }>({
+    email: false,
+    phone: false,
+  });
   const setField = (field: keyof ShippingInfo) => (event: React.ChangeEvent<HTMLInputElement>) =>
     onChange({ ...value, [field]: event.target.value });
+  const markTouched = (field: "email" | "phone") => () =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
 
   return (
     <div className="grid grid-cols-1 gap-4 rounded-xl border border-outline-variant bg-white p-4 shadow-[0px_2px_12px_rgba(0,0,0,0.04)] sm:p-6 md:grid-cols-2">
@@ -49,6 +72,8 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         required
         value={value.email}
         onChange={setField("email")}
+        onBlur={markTouched("email")}
+        error={touched.email ? getCheckoutEmailError(value.email) : null}
       />
       <Field
         label="Phone Number"
@@ -58,6 +83,8 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         required
         value={value.phone}
         onChange={setField("phone")}
+        onBlur={markTouched("phone")}
+        error={touched.phone ? getCheckoutPhoneError(value.phone) : null}
       />
       <Field
         label="Street Address"
