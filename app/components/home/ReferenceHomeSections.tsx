@@ -84,9 +84,11 @@ export default function ReferenceHomeSections() {
 
   useEffect(() => {
     let active = true;
-    getProducts({ limit: 60, sort: "best-selling" })
-      .then((result) => { if (active) setProducts(result.products); })
-      .catch(() => setProducts([]));
+    Promise.all(
+      (["Fresh Produce", "Eco-Home", "Personal Care", "Electronics"] as const).map((category) =>
+        getProducts({ limit: 15, sort: "best-selling", category }).then((r) => r.products).catch(() => [] as Product[])
+      )
+    ).then((groups) => { if (active) setProducts(groups.flat()); });
     fetchTopVendors(5)
       .then((result) => { if (active) setVendors(result); })
       .catch(() => setVendors([]));
