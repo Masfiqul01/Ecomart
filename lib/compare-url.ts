@@ -8,17 +8,38 @@
 import { parseCompareIds } from "./compare";
 
 export const COMPARE_IDS_PARAM = "ids";
+export const COMPARE_DIFF_PARAM = "diff";
 
-/** Builds the relative compare URL for a selection; empty selection stays plain. */
-export function buildComparePath(ids: string[]): string {
+/**
+ * Builds the relative compare URL for a selection; empty selection stays
+ * plain. The differences-only view rides along as `diff=1` so a shared
+ * link opens exactly as the sender left it.
+ */
+export function buildComparePath(ids: string[], differencesOnly = false): string {
   const clean = parseCompareIds(ids);
-  if (clean.length === 0) return "/compare";
-  return `/compare?${COMPARE_IDS_PARAM}=${clean.map(encodeURIComponent).join(",")}`;
+  const params: string[] = [];
+  if (clean.length > 0) {
+    params.push(`${COMPARE_IDS_PARAM}=${clean.map(encodeURIComponent).join(",")}`);
+  }
+  if (differencesOnly) params.push(`${COMPARE_DIFF_PARAM}=1`);
+  return params.length === 0 ? "/compare" : `/compare?${params.join("&")}`;
+}
+
+/** Reads the differences-only flag from a shared compare link. */
+export function parseCompareDiffParam(
+  value: string | string[] | null | undefined
+): boolean {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  return candidate === "1" || candidate === "true";
 }
 
 /** Builds an absolute share URL from a site origin and a selection. */
-export function buildCompareShareUrl(origin: string, ids: string[]): string {
-  return `${origin.replace(/\/+$/, "")}${buildComparePath(ids)}`;
+export function buildCompareShareUrl(
+  origin: string,
+  ids: string[],
+  differencesOnly = false
+): string {
+  return `${origin.replace(/\/+$/, "")}${buildComparePath(ids, differencesOnly)}`;
 }
 
 /**
