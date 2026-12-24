@@ -84,7 +84,7 @@ export default function ReferenceHomeSections() {
 
   useEffect(() => {
     let active = true;
-    getProducts({ limit: 500, sort: "best-selling" })
+    getProducts({ limit: 60, sort: "best-selling" })
       .then((result) => { if (active) setProducts(result.products); })
       .catch(() => setProducts([]));
     fetchTopVendors(5)

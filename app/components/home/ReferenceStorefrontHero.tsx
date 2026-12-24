@@ -16,7 +16,6 @@ export default function ReferenceStorefrontHero() {
       {/* soft leaf-like shapes */}
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-16 h-64 w-40 rotate-[24deg] rounded-[100%] bg-[#cdeed2]/70 blur-[1px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-24 h-[560px] w-[62%] rounded-bl-[55%] bg-gradient-to-br from-[#35c759] via-[#0a9b3c] to-[#056b28] opacity-95 lg:w-[54%]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 h-[480px] w-[58%] rounded-bl-[55%] border-[28px] border-white/25 lg:w-[50%]" />
 
       <div className="relative mx-auto grid w-full max-w-[1400px] items-center gap-6 px-4 pb-10 pt-8 sm:px-6 lg:min-h-[430px] lg:grid-cols-[0.92fr_1.08fr] lg:px-10 lg:py-10">
         <div className="animate-fade-up relative z-10 order-2 lg:order-1">
