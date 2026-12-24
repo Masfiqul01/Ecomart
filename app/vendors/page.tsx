@@ -166,11 +166,11 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
           ) : null}
         </form>
 
-        {query ? (
-          <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
-            {vendors.length} vendor{vendors.length === 1 ? "" : "s"} matching &ldquo;{query}&rdquo;
-          </p>
-        ) : null}
+        <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
+          {query
+            ? `${vendors.length} vendor${vendors.length === 1 ? "" : "s"} matching \u201C${query}\u201D`
+            : `${vendors.length} vendor shop${vendors.length === 1 ? "" : "s"} on EcoMarket`}
+        </p>
 
         {vendors.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center">
@@ -185,12 +185,22 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
                 ? `No vendors match "${query}". Try a different name or browse the full directory.`
                 : "No vendor shops are available right now. Browse the marketplace instead."}
             </p>
-            <Link
-              href="/marketplace"
-              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              Browse products
-            </Link>
+            <span className="flex flex-wrap items-center justify-center gap-3">
+              {query ? (
+                <Link
+                  href="/vendors"
+                  className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Clear search
+                </Link>
+              ) : null}
+              <Link
+                href="/marketplace"
+                className="rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Browse products
+              </Link>
+            </span>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
