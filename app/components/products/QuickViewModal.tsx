@@ -6,8 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/data/products";
-import { useCart } from "@/app/context/CartContext";
-import { getEffectivePrice } from "@/services/product.service";
+import { cartLineId, useCart } from "@/app/context/CartContext";
+import { formatBDT } from "@/lib/currency";
+import { getCartLineId, getVariantUnitPrice, normalizeVariantSelection } from "@/lib/variant-selection";
 import { ProductVariants } from "./ProductVariants";
 
 type QuickViewModalProps = {
@@ -26,10 +27,12 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
   if ((product?.id ?? null) !== lastProductId) {
     setLastProductId(product?.id ?? null);
     setQuantity(1);
-    setSelectedVariants({});
+    setSelectedVariants(product ? normalizeVariantSelection(product) : {});
   }
 
-  const isInCart = product ? items.some((item) => item.product.id === product.id) : false;
+  const isInCart = product
+    ? items.some((item) => cartLineId(item) === getCartLineId(product.id, selectedVariants))
+    : false;
 
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -133,11 +136,11 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
 
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-2xl font-bold text-foreground">
-                  ৳{getEffectivePrice(product).toLocaleString("en-BD")}
+                  {formatBDT(getVariantUnitPrice(product, selectedVariants))}
                 </span>
                 {product.salePrice !== null && product.salePrice < product.price && (
                   <span className="text-base text-on-surface-variant line-through">
-                    ৳{product.price.toLocaleString("en-BD")}
+                    {formatBDT(product.price)}
                   </span>
                 )}
                 {product.unit && <span className="text-sm text-on-surface-variant">/ {product.unit}</span>}
@@ -190,7 +193,7 @@ export function QuickViewModal({ product, onClose }: QuickViewModalProps) {
                 <button
                   type="button"
                   disabled={outOfStock}
-                  onClick={() => addItem(product, quantity)}
+                  onClick={() => addItem(product, quantity, selectedVariants)}
                   className={`flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300 ease-out hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:bg-outline-variant disabled:text-on-surface-variant ${
                     isInCart
                       ? "bg-secondary-container text-primary hover:bg-secondary-container/80"

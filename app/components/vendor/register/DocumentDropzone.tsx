@@ -2,12 +2,13 @@
 
 import { CheckCircle2, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
+import { VENDOR_DOCUMENT_ACCEPT } from "@/lib/vendor-documents";
 
 type DocumentDropzoneProps = {
   label: string;
   hint: string;
   fileName: string | null;
-  onFileSelected: (fileName: string) => void;
+  onFileSelected: (file: File) => void;
 };
 
 export function DocumentDropzone({ label, hint, fileName, onFileSelected }: DocumentDropzoneProps) {
@@ -26,7 +27,7 @@ export function DocumentDropzone({ label, hint, fileName, onFileSelected }: Docu
         event.preventDefault();
         setIsDragging(false);
         const file = event.dataTransfer.files[0];
-        if (file) onFileSelected(file.name);
+        if (file) onFileSelected(file);
       }}
       className={`flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
         isDragging ? "border-primary bg-secondary-container/20" : "border-outline hover:bg-surface-container-low"
@@ -35,11 +36,11 @@ export function DocumentDropzone({ label, hint, fileName, onFileSelected }: Docu
       <input
         ref={inputRef}
         type="file"
-        accept="image/*,.pdf"
+        accept={VENDOR_DOCUMENT_ACCEPT}
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) onFileSelected(file.name);
+          if (file) onFileSelected(file);
         }}
       />
       {fileName ? (

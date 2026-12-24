@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, Lock, Send, UploadCloud } from "lucide-react";
 import { useRef, useState } from "react";
 import type { VendorBusinessInfo, VendorPayoutInfo, VendorPersonalInfo, VendorVerificationInfo } from "@/app/types/vendor";
 import { BUSINESS_CATEGORIES, BUSINESS_TYPES } from "@/services/vendor.service";
+import { VENDOR_DOCUMENT_ACCEPT } from "@/lib/vendor-documents";
 
 const inputClass =
   "h-12 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container/50";
@@ -32,9 +33,11 @@ export function Step4({ registrationData, initialData, onSubmit }: Step4Props) {
   const [branch, setBranch] = useState(initialData?.branch ?? "");
   const [accountHolderName, setAccountHolderName] = useState(initialData?.accountHolderName ?? "");
   const [accountNumber, setAccountNumber] = useState(initialData?.accountNumber ?? "");
-  const [verificationDocumentFileName, setVerificationDocumentFileName] = useState(
-    initialData?.verificationDocumentFileName ?? null
+  const [verificationDocumentFile, setVerificationDocumentFile] = useState<File | null>(
+    initialData?.verificationDocumentFile ?? null
   );
+  const verificationDocumentFileName =
+    verificationDocumentFile?.name ?? initialData?.verificationDocumentFileName ?? null;
   const [legalAgreementAccepted, setLegalAgreementAccepted] = useState(
     initialData?.legalAgreementAccepted ?? false
   );
@@ -75,6 +78,7 @@ export function Step4({ registrationData, initialData, onSubmit }: Step4Props) {
       accountHolderName,
       accountNumber,
       verificationDocumentFileName,
+      verificationDocumentFile,
       legalAgreementAccepted,
     });
 
@@ -205,7 +209,7 @@ export function Step4({ registrationData, initialData, onSubmit }: Step4Props) {
                   event.preventDefault();
                   setIsDragging(false);
                   const file = event.dataTransfer.files[0];
-                  if (file) setVerificationDocumentFileName(file.name);
+                  if (file) setVerificationDocumentFile(file);
                 }}
                 className={`group flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-12 text-center transition-all ${
                   isDragging
@@ -216,11 +220,11 @@ export function Step4({ registrationData, initialData, onSubmit }: Step4Props) {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*,.pdf"
+                  accept={VENDOR_DOCUMENT_ACCEPT}
                   className="hidden"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
-                    if (file) setVerificationDocumentFileName(file.name);
+                    if (file) setVerificationDocumentFile(file);
                   }}
                 />
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary-container text-primary transition-transform group-hover:scale-110">
@@ -235,7 +239,7 @@ export function Step4({ registrationData, initialData, onSubmit }: Step4Props) {
                   </p>
                 )}
               </div>
-              <p className="mt-1.5 text-xs text-on-surface-variant">Accepted formats: PDF, JPG, PNG (Max 5MB)</p>
+              <p className="mt-1.5 text-xs text-on-surface-variant">Accepted formats: PDF, JPG, PNG (Max 10MB)</p>
             </div>
 
             <div className="flex items-start gap-3 rounded-lg bg-surface-container-high p-4">

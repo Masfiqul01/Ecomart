@@ -20,7 +20,7 @@ import { useVendorAuth } from "@/app/context/VendorAuthContext";
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, href: "/vendor/dashboard" },
-  { label: "Products", icon: ShoppingBag, href: "/vendor/products/new" },
+  { label: "Products", icon: ShoppingBag, href: "/vendor/products" },
   { label: "Promotions", icon: Megaphone, href: "/vendor/promotions" },
   { label: "Inventory", icon: Package, href: "/vendor/inventory" },
   { label: "Orders", icon: Receipt, href: "/vendor/orders" },

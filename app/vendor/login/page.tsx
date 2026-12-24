@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, 
 import { useVendorAuth } from "@/app/context/VendorAuthContext";
 import { isValidEmail } from "@/services/validation.service";
 import { sendPasswordResetEmail } from "@/services/password-reset.service";
+import { getPostLoginPath } from "@/lib/auth-redirect";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-surface py-3 pl-10 pr-4 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-secondary-container/50";
@@ -42,7 +43,7 @@ export default function VendorLoginPage() {
       return;
     }
 
-    router.push("/vendor/dashboard");
+    router.push(getPostLoginPath("vendor", new URLSearchParams(window.location.search).get("next")));
   };
 
   const handleResetSubmit = async (event: React.FormEvent) => {

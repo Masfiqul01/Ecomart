@@ -15,7 +15,9 @@ import { ProductTabs } from "@/app/components/products/ProductTabs";
 import { ProductVariants } from "@/app/components/products/ProductVariants";
 import { RelatedProducts } from "@/app/components/products/RelatedProducts";
 import { VendorCard } from "@/app/components/products/VendorCard";
-import { useCart } from "@/app/context/CartContext";
+import { cartLineId, useCart } from "@/app/context/CartContext";
+import { formatBDT } from "@/lib/currency";
+import { getCartLineId, normalizeVariantSelection } from "@/lib/variant-selection";
 import { useProduct } from "@/app/hooks/useProduct";
 import { getEffectivePrice } from "@/services/product.service";
 import { getSiteUrl } from "@/lib/site-url";
@@ -54,6 +56,16 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
   useEffect(() => {
     if (product) trackRecentlyViewedProduct(product);
   }, [product]);
+
+  // Default each variant group to its first option so the highlighted
+  // option, the shown price and the cart line always agree. Adjusting
+  // state during render when the product changes, per
+  // https://react.dev/learn/you-might-not-need-an-effect
+  const [variantProductId, setVariantProductId] = useState<string | null>(null);
+  if (product && product.id !== variantProductId) {
+    setVariantProductId(product.id);
+    setSelectedVariants(normalizeVariantSelection(product));
+  }
 
   if (productNotFound) {
     notFound();
@@ -98,7 +110,9 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
   const totalPrice = (effectivePrice + variantDelta) * quantity;
   const outOfStock = product.stock <= 0;
   const productUrl = `${getSiteUrl()}/product/${product.slug}`;
-  const isInCart = items.some((item) => item.product.id === product.id);
+  const isInCart = items.some(
+    (item) => cartLineId(item) === getCartLineId(product.id, selectedVariants)
+  );
 
   return (
     <>
@@ -153,6 +167,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
               onQuantityChange={setQuantity}
               productTitle={product.title}
               productUrl={productUrl}
+              variantSelection={selectedVariants}
             />
 
             <VendorCard vendor={product.vendorProfile} />
@@ -182,12 +197,12 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-outline-variant bg-white p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:hidden">
         <div className="flex flex-col">
           <span className="text-xs text-on-surface-variant">Total</span>
-          <span className="text-lg font-bold text-foreground">${totalPrice.toFixed(2)}</span>
+          <span className="text-lg font-bold text-foreground">{formatBDT(totalPrice)}</span>
         </div>
         <button
           type="button"
           disabled={outOfStock}
-          onClick={() => addItem(product, quantity)}
+          onClick={() => addItem(product, quantity, selectedVariants)}
           className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-transform duration-300 ease-out active:scale-95 disabled:bg-outline-variant disabled:text-on-surface-variant"
         >
           <ShoppingCart aria-hidden="true" className="h-4 w-4" />

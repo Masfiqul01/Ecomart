@@ -14,7 +14,9 @@ export type SignupInput = {
   password: string;
 };
 
-export type AuthResult = { success: true } | { success: false; error: string };
+export type AuthResult =
+  | { success: true; role?: "customer" | "vendor" | "admin" }
+  | { success: false; error: string };
 
 /** `otpRequired` reflects whether Supabase actually gated this signup behind
  * email confirmation (project's "Confirm email" setting) — the caller uses
@@ -243,16 +245,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       return { success: false, error: "Something went wrong loading your account. Please try again." };
     }
-    if (profile.role !== "customer") {
+    if (profile.role === "vendor") {
       await supabase.auth.signOut();
       return { success: false, error: "This email is registered as a vendor account. Please use the vendor login page." };
+    }
+
+    // Admins sign in with the same email/password form (there are no
+    // hardcoded admin credentials — the role lives in `profiles`). Keep the
+    // session and let the caller redirect to /admin; an admin is not a
+    // customer, so no customer user is set here.
+    if (profile.role === "admin") {
+      await recordLoginActivity(data.user.id, true);
+      await recordSession(data.user.id);
+      return { success: true, role: "admin" };
     }
 
     setUser(toCustomer(data.user, profile));
     await recordLoginActivity(data.user.id, true);
     await recordSession(data.user.id);
 
-    return { success: true };
+    return { success: true, role: "customer" };
   }, []);
 
   const logout = useCallback(async (): Promise<AuthResult> => {

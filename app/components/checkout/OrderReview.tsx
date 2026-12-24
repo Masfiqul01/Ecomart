@@ -6,8 +6,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { CartItem } from "@/app/context/CartContext";
-import { useCart } from "@/app/context/CartContext";
-import { getEffectivePrice } from "@/services/product.service";
+import { cartItemUnitPrice, cartLineId, useCart } from "@/app/context/CartContext";
+import { formatBDT } from "@/lib/currency";
+import { formatVariantSelection } from "@/lib/variant-selection";
 import { getDeliveryEstimate } from "@/lib/delivery-estimate";
 import { estimateDeliveryFee } from "@/lib/delivery-estimator";
 import {
@@ -38,7 +39,7 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const subtotal = items.reduce((sum, item) => sum + getEffectivePrice(item.product) * item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + cartItemUnitPrice(item) * item.quantity, 0);
   const tax = subtotal * TAX_RATE;
   // Mirrors the server RPC: a valid code takes its flat amount off the
   // charged total once. Recomputed from the live subtotal so removing
@@ -76,7 +77,7 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
           : promoResult.status === "below-minimum"
             ? {
                 tone: "error" as const,
-                text: `${promoResult.promo.code} needs a subtotal of $${promoResult.promo.minSubtotal.toFixed(2)} or more — add $${promoResult.amountShort.toFixed(2)} more to use it.`,
+                text: `${promoResult.promo.code} needs a subtotal of ${formatBDT(promoResult.promo.minSubtotal)} or more — add ${formatBDT(promoResult.amountShort)} more to use it.`,
               }
             : {
                 tone: "success" as const,
@@ -125,15 +126,20 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
 
       <div className="mb-6 max-h-64 space-y-4 overflow-y-auto pr-1">
         {items.map((item) => (
-          <div key={item.product.id} className="flex gap-4">
+          <div key={cartLineId(item)} className="flex gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-surface">
               <Image src={item.product.images[0]} alt={item.product.title} fill sizes="64px" className="object-cover" />
             </div>
             <div className="flex-grow">
               <h4 className="text-sm font-medium text-foreground">{item.product.title}</h4>
+              {formatVariantSelection(item.variantSelection) && (
+                <p className="text-sm text-on-surface-variant">
+                  {formatVariantSelection(item.variantSelection)}
+                </p>
+              )}
               <p className="text-sm text-on-surface-variant">Qty: {item.quantity}</p>
               <p className="mt-1 text-sm font-semibold text-primary">
-                ${getEffectivePrice(item.product).toFixed(2)}
+                {formatBDT(cartItemUnitPrice(item))}
               </p>
             </div>
           </div>
@@ -143,33 +149,33 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
       <div className="mb-6 space-y-3 border-t border-outline-variant pt-4">
         <div className="flex justify-between text-on-surface-variant">
           <span>Subtotal</span>
-          <span>${subtotal.toFixed(2)}</span>
+          <span>{formatBDT(subtotal)}</span>
         </div>
         <div className="flex justify-between text-on-surface-variant">
           <span>Shipping</span>
-          <span>{shippingCost === 0 ? "FREE" : `$${shippingCost.toFixed(2)}`}</span>
+          <span>{shippingCost === 0 ? "FREE" : `${formatBDT(shippingCost)}`}</span>
         </div>
         {deliveryEstimate && deliveryDates && (
           <p className="text-sm text-on-surface-variant">
             Estimated delivery to {district} ({deliveryEstimate.zone.label}): {deliveryDates.label}
             {deliveryEstimate.isFree
               ? " — free delivery zone rate applies at this order value."
-              : ` — zone rate ৳${deliveryEstimate.fee.toLocaleString("en-BD")} for guidance; final shipping is shown above.`}
+              : ` — zone rate ${formatBDT(deliveryEstimate.fee)} for guidance; final shipping is shown above.`}
           </p>
         )}
         <div className="flex justify-between text-on-surface-variant">
           <span>Tax</span>
-          <span>${tax.toFixed(2)}</span>
+          <span>{formatBDT(tax)}</span>
         </div>
         {promoDiscount > 0 && promoResult?.status === "valid" && (
           <div className="flex justify-between font-medium text-primary">
             <span>Promo ({promoResult.promo.code})</span>
-            <span>-${promoDiscount.toFixed(2)}</span>
+            <span>-{formatBDT(promoDiscount)}</span>
           </div>
         )}
         <div className="flex justify-between border-t border-outline-variant pt-3 text-xl font-bold text-foreground">
           <span>Total</span>
-          <span className="text-primary">${total.toFixed(2)}</span>
+          <span className="text-primary">{formatBDT(total)}</span>
         </div>
       </div>
 
@@ -177,7 +183,7 @@ export function OrderReview({ items, shippingCost, shipping, delivery }: OrderRe
         <div className="mb-6 flex items-center justify-between gap-2 rounded-lg bg-secondary-container px-4 py-2.5">
           <span className="flex items-center gap-2 text-sm font-semibold text-primary">
             <Check aria-hidden="true" className="h-4 w-4" />
-            {promoResult.promo.code} — ${promoResult.promo.amountOff.toFixed(2)} off
+            {promoResult.promo.code} — {formatBDT(promoResult.promo.amountOff)} off
           </span>
           <button
             type="button"

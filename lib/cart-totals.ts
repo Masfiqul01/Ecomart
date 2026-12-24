@@ -3,8 +3,8 @@
  *
  * These constants and formulas are the single source of truth for the
  * storefront's order-summary numbers. They mirror what the cart UI has
- * always shown: an 8% estimated tax, free shipping at or above $50,
- * and a $6.99 standard shipping fee below that (empty carts ship free
+ * always shown: an 8% estimated tax, free shipping at or above ৳50,
+ * and a ৳6.99 standard shipping fee below that (empty carts ship free
  * because there is nothing to ship).
  */
 

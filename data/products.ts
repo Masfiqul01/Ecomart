@@ -77,9 +77,9 @@ export type Product = {
 };
 
 const STANDARD_SHIPPING =
-  "Ships within 1-2 business days in temperature-appropriate packaging. Free delivery on orders over $50.";
+  "Ships within 1-2 business days in temperature-appropriate packaging. Free delivery on orders over ৳50.";
 const PERISHABLE_SHIPPING =
-  "Cold-packed and shipped within 24 hours of harvest or production to preserve freshness. Free delivery on orders over $50.";
+  "Cold-packed and shipped within 24 hours of harvest or production to preserve freshness. Free delivery on orders over ৳50.";
 const STANDARD_RETURNS =
   "Not satisfied? Return unopened items within 14 days for a full refund. Perishable goods are covered by our freshness guarantee instead.";
 const DURABLE_RETURNS = "30-day hassle-free returns. Item must be unused and in its original packaging.";
@@ -448,7 +448,7 @@ export const products: Product[] = [
       "100% grass-fed, pasture-raised herd",
       "Cream-top, non-homogenized milk",
       "Cheddar aged 6 months on-site",
-      "Glass bottle, $2 deposit refunded on return",
+      "Glass bottle, ৳2 deposit refunded on return",
     ],
     brand: "GreenLeaf Co.",
     sku: "GLC-MC-BUNDLE",

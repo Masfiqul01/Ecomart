@@ -299,7 +299,13 @@ export function VendorAuthProvider({ children }: { children: ReactNode }) {
     }
     if (row.role !== "vendor") {
       await supabase.auth.signOut();
-      return { success: false, error: "This email is registered as a customer account. Please use the customer login page." };
+      return {
+        success: false,
+        error:
+          row.role === "admin"
+            ? "This email is an admin account. Please sign in from the main login page to open the admin area."
+            : "This email is registered as a customer account. Please use the customer login page.",
+      };
     }
 
     setVendor(toVendorAccount(data.user, row));

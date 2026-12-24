@@ -20,8 +20,10 @@ type Step3Props = {
 };
 
 export function Step3({ initialData, onNext, onBack }: Step3Props) {
-  const [idFrontFileName, setIdFrontFileName] = useState(initialData?.idFrontFileName ?? null);
-  const [idBackFileName, setIdBackFileName] = useState(initialData?.idBackFileName ?? null);
+  const [idFrontFile, setIdFrontFile] = useState<File | null>(initialData?.idFrontFile ?? null);
+  const [idBackFile, setIdBackFile] = useState<File | null>(initialData?.idBackFile ?? null);
+  const idFrontFileName = idFrontFile?.name ?? initialData?.idFrontFileName ?? null;
+  const idBackFileName = idBackFile?.name ?? initialData?.idBackFileName ?? null;
   const [selfieCaptured, setSelfieCaptured] = useState(initialData?.selfieCaptured ?? false);
   const [selfieStatus, setSelfieStatus] = useState("Place your face within the frame and click to capture");
   const [selfiePending, setSelfiePending] = useState(false);
@@ -50,6 +52,8 @@ export function Step3({ initialData, onNext, onBack }: Step3Props) {
     onNext({
       idFrontFileName,
       idBackFileName,
+      idFrontFile,
+      idBackFile,
       selfieCaptured,
     });
   };
@@ -73,15 +77,15 @@ export function Step3({ initialData, onNext, onBack }: Step3Props) {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <DocumentDropzone
                 label="Front of ID / Passport"
-                hint="PNG, JPG, or PDF"
+                hint="PNG, JPG, or PDF (max 10MB)"
                 fileName={idFrontFileName}
-                onFileSelected={setIdFrontFileName}
+                onFileSelected={setIdFrontFile}
               />
               <DocumentDropzone
                 label="Back of ID / Passport"
                 hint="Not required for passports"
                 fileName={idBackFileName}
-                onFileSelected={setIdBackFileName}
+                onFileSelected={setIdBackFile}
               />
             </div>
           </div>

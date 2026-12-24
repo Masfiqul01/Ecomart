@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { PriceRange } from "./types";
+import { formatBDT } from "@/lib/currency";
 
 const ABSOLUTE_MIN = 0;
 const ABSOLUTE_MAX = 1000;
@@ -60,9 +61,9 @@ function PriceRangeFilterComponent({ value, onChange }: PriceRangeFilterProps) {
       </div>
 
       <div className="flex items-center justify-between text-sm font-medium text-foreground">
-        <span>${value.min}</span>
+        <span>{formatBDT(value.min)}</span>
         <span>
-          ${value.max}
+          {formatBDT(value.max)}
           {value.max < ABSOLUTE_MAX ? "+" : ""}
         </span>
       </div>

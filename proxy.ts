@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const CUSTOMER_PATHS = /^\/(?:account(?:\/|$)|checkout(?:\/|$))/;
 const VENDOR_PATHS = /^\/vendor\/(?:dashboard|orders|products|inventory|customers|payouts|promotions|settings)(?:\/|$)/;
+const ADMIN_PATHS = /^\/admin(?:\/|$)/;
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
 function copyAuthResponse(source: NextResponse, destination: NextResponse) {
@@ -54,12 +55,13 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isCustomerPath = CUSTOMER_PATHS.test(pathname);
   const isVendorPath = VENDOR_PATHS.test(pathname);
+  const isAdminPath = ADMIN_PATHS.test(pathname);
 
-  if (isCustomerPath || isVendorPath) {
+  if (isCustomerPath || isVendorPath || isAdminPath) {
     supabaseResponse.headers.set("Cache-Control", "private, no-store");
   }
 
-  if (!isCustomerPath && !isVendorPath) {
+  if (!isCustomerPath && !isVendorPath && !isAdminPath) {
     return supabaseResponse;
   }
 
@@ -92,12 +94,17 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isVendorPath && profile.role !== "vendor") {
-    const destination = profile.role === "customer" ? "/account" : "/";
+    const destination = profile.role === "customer" ? "/account" : "/admin";
     return redirectWithAuthCookies(supabaseResponse, new URL(destination, request.url));
   }
 
   if (isCustomerPath && profile.role !== "customer") {
-    const destination = profile.role === "vendor" ? "/vendor/dashboard" : "/";
+    const destination = profile.role === "vendor" ? "/vendor/dashboard" : "/admin";
+    return redirectWithAuthCookies(supabaseResponse, new URL(destination, request.url));
+  }
+
+  if (isAdminPath && profile.role !== "admin") {
+    const destination = profile.role === "vendor" ? "/vendor/dashboard" : "/account";
     return redirectWithAuthCookies(supabaseResponse, new URL(destination, request.url));
   }
 

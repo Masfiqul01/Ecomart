@@ -4,7 +4,7 @@ import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/context/AuthContext";
-import { getSafeInternalPath } from "@/lib/auth-redirect";
+import { getPostLoginPath } from "@/lib/auth-redirect";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 import { FacebookIcon } from "./SocialIcons";
 
@@ -22,10 +22,16 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAdminNext, setIsAdminNext] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    const adminTimer =
+      next === "/admin" || next?.startsWith("/admin?") || next?.startsWith("/admin/")
+        ? window.setTimeout(() => setIsAdminNext(true), 0)
+        : null;
     const authError = new URLSearchParams(window.location.search).get("authError");
     const message =
       authError === "provider"
@@ -33,13 +39,20 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
         : authError === "callback"
           ? "Google sign-in could not be completed. Please try again."
           : null;
-    if (!message) return;
+    if (!message) {
+      return () => {
+        if (adminTimer !== null) window.clearTimeout(adminTimer);
+      };
+    }
 
     const timer = window.setTimeout(() => setError(message), 0);
     const url = new URL(window.location.href);
     url.searchParams.delete("authError");
     window.history.replaceState(null, "", url);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      if (adminTimer !== null) window.clearTimeout(adminTimer);
+    };
   }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -60,7 +73,9 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
         return;
       }
 
-      router.push(getSafeInternalPath(new URLSearchParams(window.location.search).get("next")));
+      router.push(
+        getPostLoginPath(result.role ?? "customer", new URLSearchParams(window.location.search).get("next"))
+      );
     } catch {
       setError("Sign-in could not be completed. Please check your connection and try again.");
     } finally {
@@ -72,7 +87,11 @@ export function LoginForm({ onSwitchToSignup, onSwitchToForgotPassword }: LoginF
     <div>
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-foreground">Welcome Back!</h1>
-        <p className="mt-1 text-on-surface-variant">Log in to manage your orders, wishlist, and profile.</p>
+        <p className="mt-1 text-on-surface-variant">
+          {isAdminNext
+            ? "Admin sign-in: use your admin email and password to open the admin area."
+            : "Log in to manage your orders, wishlist, and profile."}
+        </p>
       </div>
 
       <form className="space-y-3" onSubmit={handleSubmit}>

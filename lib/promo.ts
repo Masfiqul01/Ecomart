@@ -19,7 +19,7 @@ export const PROMO_CODES: PromoCode[] = [
     code: "DEAL2026",
     amountOff: 5,
     minSubtotal: 50,
-    description: "$5 OFF on orders above $50",
+    description: "৳5 OFF on orders above ৳50",
   },
 ];
 

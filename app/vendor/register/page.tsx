@@ -12,11 +12,16 @@ import { Step3 } from "@/app/components/vendor/register/Step3";
 import { Step4 } from "@/app/components/vendor/register/Step4";
 import type { Vendor } from "@/data/vendors";
 import type { VendorRegistrationData } from "@/app/types/vendor";
+import {
+  uploadVendorDocument,
+  type VendorDocumentType,
+} from "@/services/vendor-settings.service";
 
 export default function VendorRegisterPage() {
   const [step, setStep] = useState(1);
   const [data, setData] = useState<Partial<VendorRegistrationData>>({});
   const [submittedVendor, setSubmittedVendor] = useState<Vendor | null>(null);
+  const [documentWarnings, setDocumentWarnings] = useState<string[]>([]);
   const { addVendor } = useVendors();
   const year = new Date().getFullYear();
 
@@ -25,8 +30,6 @@ export default function VendorRegisterPage() {
   ): Promise<{ success: true } | { success: false; error: string }> => {
     setData((prev) => ({ ...prev, payout }));
 
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
     if (!data.personal || !data.business) {
       return { success: false, error: "Something went wrong — please restart your application." };
     }
@@ -34,7 +37,59 @@ export default function VendorRegisterPage() {
     // The account itself was already created and email-verified back in
     // Step 1 (see Step1.tsx's OTP flow) — this just finalizes the business
     // profile on top of that already-authenticated session.
-    const vendor = await addVendor({ personal: data.personal, business: data.business });
+    let vendor: Vendor;
+    try {
+      vendor = await addVendor({ personal: data.personal, business: data.business });
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : "Could not submit your application. Please try again.",
+      };
+    }
+
+    // Save the registration documents (ID front/back from Step 3, payout
+    // verification from Step 4) to the private vendor-documents bucket,
+    // recorded against the vendor profile for admin review. A document
+    // problem (e.g. storage not set up yet) must not fail the whole
+    // registration — surface it as a warning on the success screen instead;
+    // the vendor can re-upload later from Vendor Settings.
+    const documents: { label: string; docType: VendorDocumentType; file: File | null; fileName: string | null }[] = [
+      {
+        label: "ID front",
+        docType: "id_front",
+        file: data.verification?.idFrontFile ?? null,
+        fileName: data.verification?.idFrontFileName ?? null,
+      },
+      {
+        label: "ID back",
+        docType: "id_back",
+        file: data.verification?.idBackFile ?? null,
+        fileName: data.verification?.idBackFileName ?? null,
+      },
+      {
+        label: "Payout verification document",
+        docType: "payout_verification",
+        file: payout.verificationDocumentFile,
+        fileName: payout.verificationDocumentFileName,
+      },
+    ];
+    const warnings: string[] = [];
+    for (const doc of documents) {
+      if (!doc.file) {
+        if (doc.fileName) {
+          warnings.push(`${doc.label} (${doc.fileName}) was not saved — please upload it again from Vendor Settings.`);
+        }
+        continue;
+      }
+      try {
+        await uploadVendorDocument(vendor.id, doc.file, doc.docType);
+      } catch (err) {
+        warnings.push(
+          `${doc.label}: ${err instanceof Error ? err.message : "could not be saved. Please upload it again from Vendor Settings."}`
+        );
+      }
+    }
+    setDocumentWarnings(warnings);
     setSubmittedVendor(vendor);
     return { success: true };
   };
@@ -51,7 +106,7 @@ export default function VendorRegisterPage() {
         {!submittedVendor && <StepIndicator currentStep={step} />}
 
         {submittedVendor ? (
-          <RegistrationSuccess shopName={submittedVendor.name} />
+          <RegistrationSuccess shopName={submittedVendor.name} warnings={documentWarnings} />
         ) : (
           <>
             {step === 1 && (

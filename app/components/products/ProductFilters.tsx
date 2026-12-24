@@ -9,6 +9,7 @@ import { PriceRangeFilter } from "./filters/PriceRangeFilter";
 import { RatingFilter } from "./filters/RatingFilter";
 import type { FilterOption, ProductFiltersState, VendorOption } from "./filters/types";
 import { VendorFilter } from "./filters/VendorFilter";
+import { formatBDT } from "@/lib/currency";
 
 type ProductFiltersProps = {
   categoryOptions?: FilterOption[];
@@ -76,7 +77,7 @@ export default function ProductFilters({
       ? [
           {
             key: "price",
-            label: `$${filters.price.min}–$${filters.price.max}`,
+            label: `${formatBDT(filters.price.min)}–${formatBDT(filters.price.max)}`,
             clear: () => setPrice(initialPrice),
           },
         ]

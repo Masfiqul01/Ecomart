@@ -1,5 +1,6 @@
 import { memo } from "react";
 import type { ProductVariantGroup } from "@/data/products";
+import { formatBDT } from "@/lib/currency";
 
 type ProductVariantsProps = {
   variants: ProductVariantGroup[];
@@ -29,7 +30,7 @@ function ProductVariantsComponent({ variants, selected, onSelect }: ProductVaria
                   }`}
                 >
                   {option.value}
-                  {option.priceDelta ? ` (+$${option.priceDelta.toFixed(2)})` : ""}
+                  {option.priceDelta ? ` (+${formatBDT(option.priceDelta)})` : ""}
                 </button>
               );
             })}

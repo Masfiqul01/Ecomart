@@ -1,4 +1,5 @@
 import { Leaf } from "lucide-react";
+import { formatBDT } from "@/lib/currency";
 
 export type DeliveryOption = "standard" | "eco";
 
@@ -14,7 +15,7 @@ const OPTIONS: {
   price: string;
   eco?: boolean;
 }[] = [
-  { value: "standard", title: "Standard Delivery", eta: "3-5 Business Days", price: "$5.00" },
+  { value: "standard", title: "Standard Delivery", eta: "3-5 Business Days", price: formatBDT(5) },
   {
     value: "eco",
     title: "Eco Carbon Neutral",

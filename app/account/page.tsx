@@ -11,6 +11,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useAuthGuard } from "@/app/hooks/useAuthGuard";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { fetchCustomerOrders, formatOrderDate, STATUS_BADGE, type RealOrder } from "@/services/order.service";
+import { formatBDT } from "@/lib/currency";
 
 const QUICK_LINKS = [
   { icon: Package, title: "My Orders", description: "Track, return, or buy items again", href: "/account/orders" },
@@ -57,7 +58,7 @@ export default function AccountDashboardPage() {
   const totalSpent = orders.reduce((sum, order) => sum + order.totalAmount, 0);
 
   const metrics = [
-    { icon: Wallet, label: "Total Spent", value: `$${totalSpent.toFixed(2)}` },
+    { icon: Wallet, label: "Total Spent", value: formatBDT(totalSpent) },
     { icon: ShoppingBag, label: "Total Orders", value: `${orders.length} Orders` },
     { icon: Heart, label: "Wishlist Items", value: `${productIds.size} Saved` },
   ];

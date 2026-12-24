@@ -4,7 +4,7 @@ import { Check, Heart, Link2, Minus, Plus, Scale, Share2, ShoppingCart } from "l
 import { useRouter } from "next/navigation";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Product } from "@/data/products";
-import { useCart } from "@/app/context/CartContext";
+import { cartLineId, useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { MAX_COMPARE_PRODUCTS, isInCompareList } from "@/lib/compare";
 import {
@@ -13,7 +13,8 @@ import {
   subscribeToCompareList,
   toggleCompareProduct,
 } from "@/services/compare.service";
-import { getEffectivePrice } from "@/services/product.service";
+import { formatBDT } from "@/lib/currency";
+import { getCartLineId, getVariantUnitPrice, type VariantSelection } from "@/lib/variant-selection";
 import { NotifyMeButton } from "./NotifyMeButton";
 
 type ProductActionsProps = {
@@ -23,6 +24,8 @@ type ProductActionsProps = {
   onQuantityChange: (quantity: number) => void;
   productTitle: string;
   productUrl: string;
+  /** Variant options chosen on the product page; defaults apply when omitted. */
+  variantSelection?: VariantSelection;
 };
 
 function ProductActionsComponent({
@@ -32,6 +35,7 @@ function ProductActionsComponent({
   onQuantityChange,
   productTitle,
   productUrl,
+  variantSelection,
 }: ProductActionsProps) {
   const { items, addItem } = useCart();
   const { isWishlisted, toggle } = useWishlist();
@@ -72,17 +76,19 @@ function ProductActionsComponent({
     return () => observer.disconnect();
   }, []);
   const outOfStock = stock <= 0;
-  const isInCart = items.some((item) => item.product.id === product.id);
+  const isInCart = items.some(
+    (item) => cartLineId(item) === getCartLineId(product.id, variantSelection)
+  );
 
   const decrease = () => onQuantityChange(Math.max(1, quantity - 1));
   const increase = () => onQuantityChange(Math.min(stock, quantity + 1));
 
   const handleAddToCart = () => {
-    addItem(product, quantity);
+    addItem(product, quantity, variantSelection);
   };
 
   const handleBuyNow = () => {
-    addItem(product, quantity);
+    addItem(product, quantity, variantSelection);
     router.push("/checkout");
   };
 
@@ -250,7 +256,7 @@ function ProductActionsComponent({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-foreground">{productTitle}</p>
               <p className="text-sm font-bold text-primary">
-                ৳{getEffectivePrice(product).toLocaleString("en-BD")}
+                {formatBDT(getVariantUnitPrice(product, variantSelection))}
               </p>
             </div>
             <button

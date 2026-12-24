@@ -1,6 +1,7 @@
 import { CheckCircle2, PackageSearch, RefreshCw, RotateCcw, Truck, XCircle } from "lucide-react";
 import type { CartItem } from "@/app/context/CartContext";
 import { supabase } from "@/lib/supabase";
+import type { VariantSelection } from "@/lib/variant-selection";
 
 export type OrderStatus =
   | "pending"
@@ -56,6 +57,8 @@ export type RealOrderItem = {
   image: string | null;
   quantity: number;
   unitPrice: number;
+  /** Variant options chosen for this line, as saved in order_items.variant_selection. */
+  variantSelection: VariantSelection | null;
 };
 
 export type RealOrder = {
@@ -115,7 +118,11 @@ async function getOrderIdempotencyKey(
   promoCode: string | null
 ): Promise<{ key: string; storageKey: string }> {
   const request = {
-    items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
+    items: items.map((item) => ({
+      productId: item.product.id,
+      quantity: item.quantity,
+      ...(item.variantSelection ? { variantSelection: item.variantSelection } : {}),
+    })),
     shipping,
     delivery,
     promoCode,
@@ -160,7 +167,11 @@ export async function placeOrder(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         idempotencyKey: idempotency.key,
-        items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
+        items: items.map((item) => ({
+          productId: item.product.id,
+          quantity: item.quantity,
+          ...(item.variantSelection ? { variantSelection: item.variantSelection } : {}),
+        })),
         shipping,
         delivery,
         promoCode: normalizedPromoCode,
@@ -214,6 +225,7 @@ type OrderRow = {
     product_image_snapshot: string | null;
     quantity: number;
     unit_price: number;
+    variant_selection: VariantSelection | null;
   }[];
 };
 
@@ -221,7 +233,7 @@ export async function fetchCustomerOrders(customerId: string): Promise<RealOrder
   const { data, error } = await supabase
     .from("orders")
     .select(
-      "id, order_number, status, total_amount, placed_at, order_items(id, product_id, product_title_snapshot, product_image_snapshot, quantity, unit_price)"
+      "id, order_number, status, total_amount, placed_at, order_items(id, product_id, product_title_snapshot, product_image_snapshot, quantity, unit_price, variant_selection)"
     )
     .eq("customer_id", customerId)
     .order("placed_at", { ascending: false });
@@ -241,6 +253,7 @@ export async function fetchCustomerOrders(customerId: string): Promise<RealOrder
       image: item.product_image_snapshot,
       quantity: item.quantity,
       unitPrice: item.unit_price,
+      variantSelection: item.variant_selection ?? null,
     })),
   }));
 }

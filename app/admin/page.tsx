@@ -58,10 +58,11 @@ export default function AdminPage() {
     let active = true;
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) { router.replace("/login?next=%2Fadmin"); return; }
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
       if (!active) return;
       if (profile?.role !== "admin") {
-        router.replace("/");
+        setReady(true);
+        router.replace(profile?.role === "vendor" ? "/vendor/dashboard" : "/account");
         return;
       }
       setAllowed(true); setReady(true); void load();
@@ -84,7 +85,7 @@ export default function AdminPage() {
   const setTab = (next: Tab) => router.push(next === "overview" ? "/admin" : `/admin?tab=${next}`);
 
   if (!ready || loading && !stats) return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
-  if (!allowed) return <div className="flex min-h-screen items-center justify-center bg-background p-6"><div className="max-w-md rounded-2xl border border-outline-variant bg-surface p-8 text-center"><ShieldAlert className="mx-auto h-10 w-10 text-primary" /><h1 className="mt-4 text-xl font-bold text-foreground">Opening admin login…</h1><p className="mt-2 text-sm text-on-surface-variant">Your current session is being switched to the approved administrator account.</p></div></div>;
+  if (!allowed) return <div className="flex min-h-screen items-center justify-center bg-background p-6"><div className="max-w-md rounded-2xl border border-outline-variant bg-surface p-8 text-center"><ShieldAlert className="mx-auto h-10 w-10 text-primary" /><h1 className="mt-4 text-xl font-bold text-foreground">Admin access required</h1><p className="mt-2 text-sm text-on-surface-variant">This account does not have the admin role, so you are being redirected. Sign in with an admin email and password to open this area.</p></div></div>;
 
   const cardData = stats ? [["Users", String(stats.users)], ["Vendors", String(stats.vendors)], ["Products", String(stats.products)], ["Orders", String(stats.orders)], ["Open orders", String(stats.openOrders)], ["Revenue", money(stats.revenue)]] : [];
   return <div className="min-h-screen bg-background"><AdminSidebar /><main className="min-h-screen lg:ml-64"><header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant bg-surface/90 px-4 py-4 backdrop-blur sm:px-8"><div><h1 className="text-xl font-bold text-foreground">Admin Control Center</h1><p className="text-sm text-on-surface-variant">Moderate marketplace operations from one place.</p></div><div className="flex items-center gap-2"><button type="button" onClick={() => void load()} className="rounded-lg border border-outline-variant p-2 text-on-surface-variant hover:text-primary" aria-label="Refresh"><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /></button><a href="/" className="rounded-lg border border-outline-variant px-3 py-2 text-sm font-semibold text-on-surface-variant">Storefront</a></div></header>

@@ -65,7 +65,7 @@ export default function Navbar() {
         {/* Top promo bar — OrmiMart reference */}
         <div className="bg-[#063d1e] text-white">
           <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-4 py-1.5 text-[11px] font-medium sm:px-6 lg:px-10">
-            <Link href="/deals" className="truncate hover:text-[#b9f3c8]">🎁 Get $5 OFF on orders over $50 — Use Code: DEAL2026</Link>
+            <Link href="/deals" className="truncate hover:text-[#b9f3c8]">🎁 Get ৳5 OFF on orders over ৳50 — Use Code: DEAL2026</Link>
             <nav aria-label="Utility" className="hidden shrink-0 items-center gap-2 text-white/90 sm:flex">
               <Link href="/support" className="hover:text-white">Help</Link><span aria-hidden="true">|</span>
               <Link href="/account/orders" className="hover:text-white">Track Order</Link><span aria-hidden="true">|</span>

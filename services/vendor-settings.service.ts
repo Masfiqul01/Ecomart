@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { describeVendorDocumentError, validateVendorDocumentFile } from "@/lib/vendor-documents";
 
 export type VendorKyc = {
   tradeLicenseNumber: string;
@@ -53,18 +54,69 @@ export async function fetchVendorDocuments(vendorId: string): Promise<VendorDocu
   }));
 }
 
-export async function uploadVendorDocument(vendorId: string, file: File, docType: VendorDocumentType): Promise<void> {
-  const extension = file.name.split(".").pop() ?? "pdf";
+/**
+ * Uploads a KYC document to the private `vendor-documents` bucket and records
+ * it in `vendor_documents` (linked to the vendor profile) for admin review.
+ * The bucket is private, so the stored value is the object path — never a
+ * public URL. Returns that path. Replaces any previous document of the same
+ * type. Throws a user-facing message when the file is invalid or storage is
+ * not set up yet, so callers can warn without failing registration.
+ */
+export async function uploadVendorDocument(
+  vendorId: string,
+  file: File,
+  docType: VendorDocumentType
+): Promise<string> {
+  const validationError = validateVendorDocumentFile(file);
+  if (validationError) throw new Error(validationError);
+
+  const extension = (file.name.split(".").pop() ?? "pdf").toLowerCase();
   const path = `${vendorId}/${docType}-${Date.now()}.${extension}`;
 
-  const { error: uploadError } = await supabase.storage.from("vendor-documents").upload(path, file);
-  if (uploadError) throw new Error(uploadError.message);
+  const { error: uploadError } = await supabase.storage
+    .from("vendor-documents")
+    .upload(path, file, { contentType: file.type || undefined });
+  if (uploadError) throw new Error(describeVendorDocumentError(uploadError.message));
 
-  await supabase.from("vendor_documents").delete().eq("vendor_id", vendorId).eq("doc_type", docType);
+  const { data: previous } = await supabase
+    .from("vendor_documents")
+    .select("id, file_path")
+    .eq("vendor_id", vendorId)
+    .eq("doc_type", docType);
+
   const { error } = await supabase
     .from("vendor_documents")
     .insert({ vendor_id: vendorId, doc_type: docType, file_path: path, status: "pending" });
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Do not leave an unrecorded KYC file behind in storage.
+    await supabase.storage.from("vendor-documents").remove([path]);
+    throw new Error(describeVendorDocumentError(error.message));
+  }
+
+  if (previous && previous.length > 0) {
+    await supabase
+      .from("vendor_documents")
+      .delete()
+      .in(
+        "id",
+        previous.map((row) => row.id)
+      );
+    await supabase.storage
+      .from("vendor-documents")
+      .remove(previous.map((row) => row.file_path).filter((oldPath) => oldPath !== path));
+  }
+
+  return path;
+}
+
+/** Short-lived signed URL for viewing a private vendor document (owning
+ * vendor or admin, per storage RLS). */
+export async function getVendorDocumentSignedUrl(filePath: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from("vendor-documents")
+    .createSignedUrl(filePath, 60 * 10);
+  if (error || !data) throw new Error(describeVendorDocumentError(error?.message ?? "Could not open this document."));
+  return data.signedUrl;
 }
 
 export type VendorPolicies = { returnPolicy: string; refundPolicy: string };

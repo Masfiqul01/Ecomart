@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { memo } from "react";
 import type { Product } from "@/data/products";
-import { useCart } from "@/app/context/CartContext";
+import { cartLineId, useCart } from "@/app/context/CartContext";
+import { formatBDT } from "@/lib/currency";
+import { getCartLineId, normalizeVariantSelection } from "@/lib/variant-selection";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice } from "@/services/product.service";
 import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
@@ -23,7 +25,10 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
   const onSale = product.salePrice !== null && product.salePrice < product.price;
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 10;
-  const isInCart = items.some((item) => item.product.id === product.id);
+  // Cards add the default variant, so "Added" tracks that exact line.
+  const isInCart = items.some(
+    (item) => cartLineId(item) === getCartLineId(product.id, normalizeVariantSelection(product))
+  );
 
   const handleAddToCart = () => {
     addItem(product, 1);
@@ -118,10 +123,10 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
         </div>
 
         <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg font-bold text-foreground">৳{effectivePrice.toLocaleString("en-BD")}</span>
+          <span className="text-lg font-bold text-foreground">{formatBDT(effectivePrice)}</span>
           {onSale && (
             <span className="text-sm text-on-surface-variant line-through">
-              ৳{product.price.toLocaleString("en-BD")}
+              {formatBDT(product.price)}
             </span>
           )}
         </div>

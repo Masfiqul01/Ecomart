@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import type { DeliveryMethodOption, ShippingInfo } from "@/services/order.service";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { parseVariantSelection, type VariantSelection } from "@/lib/variant-selection";
 
 const MAX_REQUEST_BYTES = 32 * 1024;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type OrderRequestItem = { productId: string; quantity: number };
+type OrderRequestItem = { productId: string; quantity: number; variantSelection?: VariantSelection };
 type OrderRequest = {
   idempotencyKey: string;
   items: OrderRequestItem[];
@@ -42,8 +43,27 @@ function parseOrderRequest(value: unknown): OrderRequest | null {
     ) {
       return null;
     }
-    items.push({ productId: item.productId, quantity: item.quantity });
+    // Shape only here; group/option existence is checked against the
+    // database below and again inside the place_customer_order RPC.
+    const variantSelection = parseVariantSelection(item.variantSelection);
+    if (variantSelection === null) return null;
+    items.push({
+      productId: item.productId,
+      quantity: item.quantity,
+      ...(variantSelection ? { variantSelection } : {}),
+    });
   }
+
+  // The same product may appear once per variant, but never twice with
+  // the identical selection (that is one cart line, not two).
+  const lineKeys = items.map(
+    (item) =>
+      `${item.productId}::${Object.entries(item.variantSelection ?? {})
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([group, value]) => `${group}=${value}`)
+        .join("|")}`
+  );
+  if (new Set(lineKeys).size !== lineKeys.length) return null;
 
   if (!isRecord(value.shipping)) return null;
   const shipping = value.shipping;
@@ -167,9 +187,86 @@ export async function POST(request: Request) {
     return responseWithAuthCookies(authResponse, { error: "An active customer account is required." }, 403);
   }
 
+  const hasVariantSelection = orderRequest.items.some((item) => item.variantSelection);
+
+  if (hasVariantSelection) {
+    // Validate every picked group/option against the product's real
+    // variant groups before charging anything. The RPC repeats this and
+    // is the authority on the price delta; this just fails fast with a
+    // clear 400 instead of a generic order failure.
+    const productIds = [...new Set(orderRequest.items.map((item) => item.productId))];
+    const { data: variantRows, error: variantError } = await supabase
+      .from("products")
+      .select("id, product_variant_groups(name, product_variant_options(value))")
+      .in("id", productIds);
+
+    if (variantError) {
+      console.error("Could not validate variant selections for order placement.", variantError);
+      return responseWithAuthCookies(
+        authResponse,
+        { error: "Unable to validate your order. Please try again." },
+        503
+      );
+    }
+
+    type VariantRow = {
+      id: string;
+      product_variant_groups: { name: string; product_variant_options: { value: string }[] }[] | null;
+    };
+    const groupsByProduct = new Map(
+      ((variantRows ?? []) as unknown as VariantRow[]).map((row) => [
+        row.id,
+        row.product_variant_groups ?? [],
+      ])
+    );
+
+    for (const item of orderRequest.items) {
+      if (!item.variantSelection) continue;
+      const groups = groupsByProduct.get(item.productId) ?? [];
+      for (const [groupName, value] of Object.entries(item.variantSelection)) {
+        const group = groups.find((candidate) => candidate.name === groupName);
+        if (!group || !group.product_variant_options.some((option) => option.value === value)) {
+          return responseWithAuthCookies(
+            authResponse,
+            { error: "One or more selected product options are no longer available." },
+            400
+          );
+        }
+      }
+    }
+
+    // Until the variant migration is applied, the live RPC would ignore
+    // variant_selection inside p_items — silently dropping the chosen
+    // option and its price delta. Like promo codes, variant orders wait
+    // for the migration instead; orders without variants are unaffected
+    // and keep working on the old RPC.
+    const { error: supportError } = await supabase.rpc(
+      "place_customer_order_supports_variants"
+    );
+    if (supportError) {
+      if (supportError.code === "PGRST202" || supportError.code === "42883") {
+        return responseWithAuthCookies(
+          authResponse,
+          {
+            error:
+              "Ordering a specific product option is not active yet. Please try again shortly.",
+          },
+          503
+        );
+      }
+      console.error("Variant order support check failed.", supportError);
+      return responseWithAuthCookies(
+        authResponse,
+        { error: "The order could not be placed. Please try again." },
+        503
+      );
+    }
+  }
+
   const rpcItems = orderRequest.items.map((item) => ({
     product_id: item.productId,
     quantity: item.quantity,
+    ...(item.variantSelection ? { variant_selection: item.variantSelection } : {}),
   }));
 
   let { data, error } = await supabase.rpc("place_customer_order", {

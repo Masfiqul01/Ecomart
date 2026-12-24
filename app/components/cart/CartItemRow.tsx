@@ -4,8 +4,9 @@ import { Heart, Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CartItem } from "@/app/context/CartContext";
-import { useCart } from "@/app/context/CartContext";
-import { getEffectivePrice } from "@/services/product.service";
+import { cartItemUnitPrice, cartLineId, useCart } from "@/app/context/CartContext";
+import { formatBDT } from "@/lib/currency";
+import { formatVariantSelection } from "@/lib/variant-selection";
 import { useWishlist } from "@/app/context/WishlistContext";
 
 type CartItemRowProps = {
@@ -16,8 +17,10 @@ export function CartItemRow({ item }: CartItemRowProps) {
   const { removeItem, updateQuantity } = useCart();
   const { isWishlisted, toggle: toggleWishlist } = useWishlist();
   const { product, quantity } = item;
-  const effectivePrice = getEffectivePrice(product);
-  const lineTotal = effectivePrice * quantity;
+  const lineId = cartLineId(item);
+  const unitPrice = cartItemUnitPrice(item);
+  const lineTotal = unitPrice * quantity;
+  const variantLabel = formatVariantSelection(item.variantSelection);
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-md transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-xl sm:flex-row">
@@ -42,11 +45,15 @@ export function CartItemRow({ item }: CartItemRowProps) {
               <p className="mt-1 text-sm text-on-surface-variant">
                 {product.category} • {product.vendor}
               </p>
+              {variantLabel && (
+                <p className="mt-1 text-sm font-medium text-foreground">{variantLabel}</p>
+              )}
+              <p className="mt-1 text-sm text-on-surface-variant">{formatBDT(unitPrice)} each</p>
             </div>
             <button
               type="button"
               aria-label={`Remove ${product.title} from cart`}
-              onClick={() => removeItem(product.id)}
+              onClick={() => removeItem(lineId)}
               className="shrink-0 text-on-surface-variant transition-colors hover:text-red-600"
             >
               <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -66,7 +73,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
               type="button"
               aria-label={`Decrease quantity of ${product.title}`}
               disabled={quantity <= 1}
-              onClick={() => updateQuantity(product.id, quantity - 1)}
+              onClick={() => updateQuantity(lineId, quantity - 1)}
               className="flex h-9 w-9 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
             >
               <Minus aria-hidden="true" className="h-3.5 w-3.5" />
@@ -78,20 +85,20 @@ export function CartItemRow({ item }: CartItemRowProps) {
               type="button"
               aria-label={`Increase quantity of ${product.title}`}
               disabled={quantity >= product.stock}
-              onClick={() => updateQuantity(product.id, quantity + 1)}
+              onClick={() => updateQuantity(lineId, quantity + 1)}
               className="flex h-9 w-9 items-center justify-center text-foreground transition-colors duration-200 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
             >
               <Plus aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </div>
-          <span className="text-lg font-bold text-primary">${lineTotal.toFixed(2)}</span>
+          <span className="text-lg font-bold text-primary">{formatBDT(lineTotal)}</span>
         </div>
 
         <button
           type="button"
           onClick={() => {
             if (!isWishlisted(product.id)) toggleWishlist(product);
-            removeItem(product.id);
+            removeItem(lineId);
           }}
           className="flex w-fit items-center gap-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >

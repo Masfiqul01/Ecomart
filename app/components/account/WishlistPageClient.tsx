@@ -9,6 +9,7 @@ import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { buildWishlistShareUrl } from "@/lib/wishlist-share";
+import { formatBDT } from "@/lib/currency";
 
 type WishlistPageClientProps = {
   recommended: Product[];
@@ -190,7 +191,7 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
                   <Link href={`/product/${product.slug}`} className="mb-1 text-lg font-semibold text-foreground">
                     {product.title}
                   </Link>
-                  <p className="mb-4 text-lg font-bold text-primary">${effectivePrice.toFixed(2)}</p>
+                  <p className="mb-4 text-lg font-bold text-primary">{formatBDT(effectivePrice)}</p>
                   <button
                     type="button"
                     disabled={outOfStock}
@@ -227,7 +228,7 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-foreground">{product.title}</p>
-                  <p className="text-sm font-bold text-primary">${getEffectivePrice(product).toFixed(2)}</p>
+                  <p className="text-sm font-bold text-primary">{formatBDT(getEffectivePrice(product))}</p>
                 </div>
               </Link>
             ))}

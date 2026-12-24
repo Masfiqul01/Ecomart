@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 import { validatePromoCode, type PromoValidation } from "@/lib/promo";
+import { formatBDT } from "@/lib/currency";
 
 const TRUST_BADGES = [
   { icon: Lock, label: "Secure Payment" },
@@ -39,7 +40,7 @@ export function OrderSummary() {
           : promoResult.status === "below-minimum"
             ? {
                 tone: "error" as const,
-                text: `${promoResult.promo.code} needs a subtotal of $${promoResult.promo.minSubtotal.toFixed(2)} or more — add $${promoResult.amountShort.toFixed(2)} more to use it.`,
+                text: `${promoResult.promo.code} needs a subtotal of ${formatBDT(promoResult.promo.minSubtotal)} or more — add ${formatBDT(promoResult.amountShort)} more to use it.`,
               }
             : {
                 tone: "success" as const,
@@ -57,7 +58,7 @@ export function OrderSummary() {
           <p className="text-xs font-medium text-on-surface-variant" aria-live="polite">
             {amountToFreeShipping > 0 ? (
               <>
-                Add <span className="font-bold text-primary">${amountToFreeShipping.toFixed(2)}</span> more for free
+                Add <span className="font-bold text-primary">{formatBDT(amountToFreeShipping)}</span> more for free
                 shipping
               </>
             ) : (
@@ -78,34 +79,34 @@ export function OrderSummary() {
             />
           </div>
           <p className="mt-1 text-right text-[11px] text-on-surface-variant">
-            ${Math.min(subtotal, FREE_SHIPPING_THRESHOLD).toFixed(2)} / ${FREE_SHIPPING_THRESHOLD.toFixed(2)}
+            {formatBDT(Math.min(subtotal, FREE_SHIPPING_THRESHOLD))} / {formatBDT(FREE_SHIPPING_THRESHOLD)}
           </p>
         </div>
 
         <div className="mt-4 space-y-3 border-b border-outline-variant pb-4">
           <div className="flex justify-between text-sm text-on-surface-variant">
             <span>Subtotal</span>
-            <span>${subtotal.toFixed(2)}</span>
+            <span>{formatBDT(subtotal)}</span>
           </div>
           <div className="flex justify-between text-sm text-on-surface-variant">
             <span>Shipping</span>
             <span className={shipping === 0 ? "font-semibold text-primary" : undefined}>
-              {shipping === 0 ? "Free" : `$${shipping.toFixed(2)}`}
+              {shipping === 0 ? "Free" : `${formatBDT(shipping)}`}
             </span>
           </div>
           <div className="flex justify-between text-sm text-on-surface-variant">
             <span>Estimated Tax</span>
-            <span>${tax.toFixed(2)}</span>
+            <span>{formatBDT(tax)}</span>
           </div>
         </div>
 
         <div className="py-4">
           <div className="flex items-center justify-between text-2xl font-bold text-foreground">
             <span>Total</span>
-            <span>${total.toFixed(2)}</span>
+            <span>{formatBDT(total)}</span>
           </div>
           <p className="mt-1 text-xs italic text-on-surface-variant">
-            Or 4 interest-free payments of ${(total / 4).toFixed(2)}
+            Or 4 interest-free payments of {formatBDT((total / 4))}
           </p>
         </div>
 
@@ -156,7 +157,7 @@ export function OrderSummary() {
               <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary-container px-3 py-2">
                 <span className="flex items-center gap-2 text-sm font-semibold text-primary">
                   <Check aria-hidden="true" className="h-4 w-4" />
-                  {promoResult.promo.code} — ${promoResult.promo.amountOff.toFixed(2)} off
+                  {promoResult.promo.code} — {formatBDT(promoResult.promo.amountOff)} off
                 </span>
                 <button
                   type="button"

@@ -19,6 +19,10 @@ export type VendorBusinessInfo = {
 export type VendorVerificationInfo = {
   idFrontFileName: string | null;
   idBackFileName: string | null;
+  /** The actual files, uploaded to the private vendor-documents bucket on
+   * final submit; the file names above are only for display. */
+  idFrontFile: File | null;
+  idBackFile: File | null;
   selfieCaptured: boolean;
 };
 
@@ -28,6 +32,7 @@ export type VendorPayoutInfo = {
   accountHolderName: string;
   accountNumber: string;
   verificationDocumentFileName: string | null;
+  verificationDocumentFile: File | null;
   legalAgreementAccepted: boolean;
 };
 

@@ -6,7 +6,8 @@ import Navbar from "@/app/components/Navbar";
 import { CartItemRow } from "@/app/components/cart/CartItemRow";
 import { OrderSummary } from "@/app/components/cart/OrderSummary";
 import { RecommendedProducts } from "@/app/components/cart/RecommendedProducts";
-import { useCart } from "@/app/context/CartContext";
+import { cartLineId, useCart } from "@/app/context/CartContext";
+import { formatBDT } from "@/lib/currency";
 import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 import Footer from "@/app/components/layout/Footer";
 
@@ -55,7 +56,7 @@ export default function CartPage() {
                 <span className="font-semibold text-primary">Free shipping unlocked for this order.</span>
               ) : (
                 <>
-                  Add <span className="font-bold text-primary">${amountToFreeShipping.toFixed(2)}</span> more to unlock free shipping (orders over ${FREE_SHIPPING_THRESHOLD.toFixed(2)}).
+                  Add <span className="font-bold text-primary">{formatBDT(amountToFreeShipping)}</span> more to unlock free shipping (orders over {formatBDT(FREE_SHIPPING_THRESHOLD)}).
                 </>
               )}
             </p>
@@ -66,7 +67,7 @@ export default function CartPage() {
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1 space-y-4">
               {items.map((item) => (
-                <CartItemRow key={item.product.id} item={item} />
+                <CartItemRow key={cartLineId(item)} item={item} />
               ))}
 
               <RecommendedProducts excludeIds={items.map((item) => item.product.id)} />

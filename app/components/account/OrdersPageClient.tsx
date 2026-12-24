@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
 import { OrderTimeline } from "./OrderTimeline";
 import { getProductsByIds } from "@/services/product.service";
+import { formatBDT } from "@/lib/currency";
+import { formatVariantSelection } from "@/lib/variant-selection";
 import {
   cancelCustomerOrder,
   fetchOrderStatusHistory,
@@ -36,7 +38,7 @@ function buildInvoiceHtml(order: RealOrder): string {
   const rows = order.items
     .map(
       (item) =>
-        `<tr><td>${item.title}</td><td style="text-align:center">${item.quantity}</td><td style="text-align:right">$${item.unitPrice.toFixed(2)}</td><td style="text-align:right">$${(item.unitPrice * item.quantity).toFixed(2)}</td></tr>`
+        `<tr><td>${item.title}${formatVariantSelection(item.variantSelection) ? `<br/><small>${formatVariantSelection(item.variantSelection)}</small>` : ""}</td><td style="text-align:center">${item.quantity}</td><td style="text-align:right">${formatBDT(item.unitPrice)}</td><td style="text-align:right">${formatBDT(item.unitPrice * item.quantity)}</td></tr>`
     )
     .join("");
 
@@ -51,7 +53,7 @@ function buildInvoiceHtml(order: RealOrder): string {
 <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
-<p style="text-align:right;font-size:1.1rem;margin-top:1rem"><strong>Grand Total: $${order.totalAmount.toFixed(2)}</strong></p>
+<p style="text-align:right;font-size:1.1rem;margin-top:1rem"><strong>Grand Total: ${formatBDT(order.totalAmount)}</strong></p>
 </body></html>`;
 }
 
@@ -98,7 +100,7 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
     const products = await getProductsByIds(productIds);
     for (const item of order.items) {
       const product = products.find((candidate) => candidate.id === item.productId);
-      if (product) addItem(product, item.quantity);
+      if (product) addItem(product, item.quantity, item.variantSelection ?? undefined);
     }
     setIsBuyingAgainId(null);
     router.push("/cart");
@@ -203,7 +205,7 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
                     </div>
                     <div>
                       <p className="text-xs text-on-surface-variant">Total Price</p>
-                      <p className="text-sm font-bold text-foreground">${order.totalAmount.toFixed(2)}</p>
+                      <p className="text-sm font-bold text-foreground">{formatBDT(order.totalAmount)}</p>
                     </div>
                   </div>
                 </div>
@@ -217,9 +219,14 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
                       <div key={item.id} className="flex justify-between text-sm text-on-surface-variant">
                         <span>
                           {item.title} × {item.quantity}
+                          {formatVariantSelection(item.variantSelection) && (
+                            <span className="block text-xs">
+                              {formatVariantSelection(item.variantSelection)}
+                            </span>
+                          )}
                         </span>
                         <span className="font-medium text-foreground">
-                          ${(item.unitPrice * item.quantity).toFixed(2)}
+                          {formatBDT(item.unitPrice * item.quantity)}
                         </span>
                       </div>
                     ))}
