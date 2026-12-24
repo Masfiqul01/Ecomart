@@ -81,14 +81,15 @@ export default function ReferenceHomeSections() {
   const [products, setProducts] = useState<Product[]>([]);
   const [vendors, setVendors] = useState<TopVendor[]>([]);
   const [activeTab, setActiveTab] = useState("All");
+  const [visibleCount, setVisibleCount] = useState(10);
 
   useEffect(() => {
     let active = true;
-    Promise.all(
-      (["Fresh Produce", "Eco-Home", "Personal Care", "Electronics"] as const).map((category) =>
-        getProducts({ limit: 15, sort: "best-selling", category }).then((r) => r.products).catch(() => [] as Product[])
-      )
-    ).then((groups) => { if (active) setProducts(groups.flat()); });
+    // No category filter: catalog category names change with reseeds, and a
+    // stale name here left Featured Products empty despite a full catalog.
+    getProducts({ limit: 60, sort: "highest-rated" })
+      .then((r) => { if (active) setProducts(r.products); })
+      .catch(() => { if (active) setProducts([]); });
     fetchTopVendors(5)
       .then((result) => { if (active) setVendors(result); })
       .catch(() => setVendors([]));
@@ -100,7 +101,8 @@ export default function ReferenceHomeSections() {
     const pool = products.filter((p) => p.featured || p.bestSeller);
     const base = pool.length >= 5 ? pool : products;
     const filtered = activeTab === "All" ? base : base.filter((p) => p.category === activeTab);
-    return (filtered.length ? filtered : products.filter((p) => p.category === activeTab)).slice(0, 5);
+    const pool2 = filtered.length ? filtered : products.filter((p) => p.category === activeTab);
+    return [...pool2].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews).slice(0, 20);
   }, [products, activeTab]);
 
   const vendorTiles: VendorTile[] = useMemo(() => {
@@ -165,7 +167,7 @@ export default function ReferenceHomeSections() {
           <div id="featured-products-heading"><SectionHeading title="Featured Products" subtitle="Handpicked for you" /></div>
           <div className="mb-5 flex flex-wrap gap-1.5" role="tablist" aria-label="Featured product categories">
             {tabs.map((tab) => (
-              <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => setActiveTab(tab)} className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${activeTab === tab ? "bg-[#0a9b3c] text-white" : "bg-[#f0f4f0] text-[#43544a] hover:bg-[#e2f2e5] hover:text-[#078233]"}`}>
+              <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} onClick={() => { setActiveTab(tab); setVisibleCount(10); }} className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${activeTab === tab ? "bg-[#0a9b3c] text-white" : "bg-[#f0f4f0] text-[#43544a] hover:bg-[#e2f2e5] hover:text-[#078233]"}`}>
                 {tab}
               </button>
             ))}
@@ -174,10 +176,18 @@ export default function ReferenceHomeSections() {
         </div>
         {featured.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {featured.map((product) => <ProductTile key={product.id} product={product} />)}
+            {featured.slice(0, visibleCount).map((product) => <ProductTile key={product.id} product={product} />)}
           </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-[#cfe0d2] bg-[#f7fbf7] p-12 text-center text-sm text-[#66756a]">Featured products are arriving soon.</div>
+        ) : null}
+        {featured.length > visibleCount && (
+          <div className="mt-6 text-center">
+            <button type="button" onClick={() => setVisibleCount((c) => Math.min(c + 10, featured.length))} className="rounded-full bg-[#0a9b3c] px-8 py-3 text-sm font-black text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-[#078233]">
+              Load More Products ({featured.length - visibleCount} more)
+            </button>
+          </div>
+        )}
+        {!featured.length && (
+          <div className="rounded-xl border border-dashed border-[#cfe0d2] bg-[#f7fbf7] p-12 text-center text-sm text-[#66756a]">Loading featured products…</div>
         )}
       </section>
 
