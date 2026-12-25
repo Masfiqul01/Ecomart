@@ -26,3 +26,27 @@ export function getCheckoutPhoneError(phone: string): string | null {
   }
   return null;
 }
+
+export function getCheckoutNameError(name: string): string | null {
+  const value = name.trim();
+  if (!value) return null;
+  if (value.length < 2) return "Enter your full name.";
+  if (!/[\p{L}]/u.test(value)) return "Name should contain letters.";
+  return null;
+}
+
+export function getCheckoutStreetError(street: string): string | null {
+  const value = street.trim();
+  if (!value) return null;
+  if (value.length < 5) return "Enter your street address (house/road and area).";
+  return null;
+}
+
+export function getCheckoutZipError(zipCode: string): string | null {
+  const value = zipCode.trim();
+  if (!value) return null;
+  if (!/^[A-Za-z0-9][A-Za-z0-9\- ]{2,9}$/.test(value)) {
+    return "Enter a valid postal code (3 to 10 letters, digits, spaces or hyphens).";
+  }
+  return null;
+}
