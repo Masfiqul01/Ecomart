@@ -11,7 +11,14 @@ import {
 import { ProductCard } from "@/app/components/products/ProductCard";
 import { QuickViewModal } from "@/app/components/products/QuickViewModal";
 
-export default function RecentlyViewedProducts() {
+type RecentlyViewedProductsProps = {
+  /** Hide this product from the rail (e.g. the one being viewed). */
+  excludeProductId?: string;
+};
+
+export default function RecentlyViewedProducts({
+  excludeProductId,
+}: RecentlyViewedProductsProps = {}) {
   const products = useSyncExternalStore(
     subscribeToRecentlyViewed,
     getRecentlyViewedProducts,
@@ -19,7 +26,11 @@ export default function RecentlyViewedProducts() {
   );
   const quickView = useQuickView();
 
-  if (products.length === 0) return null;
+  const visibleProducts = excludeProductId
+    ? products.filter((product) => product.id !== excludeProductId)
+    : products;
+
+  if (visibleProducts.length === 0) return null;
 
   return (
     <section aria-labelledby="recently-viewed-heading" className="w-full py-16">
@@ -37,7 +48,7 @@ export default function RecentlyViewedProducts() {
           </button>
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
+          {visibleProducts.map((product) => (
             <ProductCard key={product.id} product={product} onQuickView={quickView.open} />
           ))}
         </div>
