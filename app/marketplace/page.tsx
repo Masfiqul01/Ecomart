@@ -5,7 +5,14 @@ import Footer from "@/app/components/layout/Footer";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { CATEGORIES, type ProductCategory } from "@/data/products";
 import { DEFAULT_SORT, parseSortOption } from "@/services/product.service";
-import { buildPriceRangeQuery, formatPriceRange, hasPriceRange, parsePriceRangeParams } from "@/lib/price-range-url";
+import {
+  buildPriceRangeQuery,
+  formatPriceRange,
+  hasPriceRange,
+  isPriceRangeChipActive,
+  parsePriceRangeParams,
+  PRICE_RANGE_CHIPS,
+} from "@/lib/price-range-url";
 
 type MarketplacePageProps = {
   searchParams: Promise<{
@@ -103,6 +110,29 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               {item}
             </Link>
           ))}
+        </nav>
+
+        <nav aria-label="Shop by price" className="mb-6 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-on-surface-variant">Price:</span>
+          {PRICE_RANGE_CHIPS.map((chip) => {
+            const active = isPriceRangeChipActive(chip.range, priceRange);
+            const chipQuery = buildPriceRangeQuery(chip.range);
+            const href = `/marketplace?${[
+              ...(category ? [`category=${encodeURIComponent(category)}`] : []),
+              ...(sort === DEFAULT_SORT ? [] : [`sort=${sort}`]),
+              chipQuery,
+            ].join("&")}`;
+            return (
+              <Link
+                key={chip.label}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? "bg-primary text-white" : "bg-white text-foreground hover:bg-surface"}`}
+              >
+                {chip.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {priceFilters ? (
