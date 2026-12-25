@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { DISTRICT_OPTIONS } from "@/lib/delivery-estimator";
 import type { ShippingInfo } from "@/services/order.service";
-import { getCheckoutEmailError, getCheckoutPhoneError } from "@/lib/checkout-validation";
+import {
+  getCheckoutEmailError,
+  getCheckoutNameError,
+  getCheckoutPhoneError,
+  getCheckoutStreetError,
+  getCheckoutZipError,
+} from "@/lib/checkout-validation";
 
 const inputClass =
   "w-full rounded-lg border border-outline-variant bg-white px-4 py-2.5 text-sm text-foreground outline-none transition-all placeholder:text-on-surface-variant/60 focus:border-primary focus:ring-2 focus:ring-secondary-container/40";
@@ -43,13 +49,16 @@ type ShippingFormProps = {
 };
 
 export function ShippingForm({ value, onChange }: ShippingFormProps) {
-  const [touched, setTouched] = useState<{ email: boolean; phone: boolean }>({
-    email: false,
-    phone: false,
-  });
+  const [touched, setTouched] = useState<{
+    email: boolean;
+    phone: boolean;
+    fullName: boolean;
+    street: boolean;
+    zipCode: boolean;
+  }>({ email: false, phone: false, fullName: false, street: false, zipCode: false });
   const setField = (field: keyof ShippingInfo) => (event: React.ChangeEvent<HTMLInputElement>) =>
     onChange({ ...value, [field]: event.target.value });
-  const markTouched = (field: "email" | "phone") => () =>
+  const markTouched = (field: keyof typeof touched) => () =>
     setTouched((prev) => ({ ...prev, [field]: true }));
 
   return (
@@ -63,6 +72,8 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         required
         value={value.fullName}
         onChange={setField("fullName")}
+        onBlur={markTouched("fullName")}
+        error={touched.fullName ? getCheckoutNameError(value.fullName) : null}
       />
       <Field
         label="Email Address"
@@ -95,6 +106,8 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
         required
         value={value.street}
         onChange={setField("street")}
+        onBlur={markTouched("street")}
+        error={touched.street ? getCheckoutStreetError(value.street) : null}
       />
       <div className="space-y-1.5">
         <label htmlFor="shipping-district" className="text-sm font-medium text-on-surface-variant">
@@ -142,6 +155,8 @@ export function ShippingForm({ value, onChange }: ShippingFormProps) {
           required
           value={value.zipCode}
           onChange={setField("zipCode")}
+          onBlur={markTouched("zipCode")}
+          error={touched.zipCode ? getCheckoutZipError(value.zipCode) : null}
         />
       </div>
     </div>
