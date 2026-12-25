@@ -53,3 +53,25 @@ describe("getCartTotals", () => {
     expect(getCartTotals(Number.POSITIVE_INFINITY).total).toBe(0);
   });
 });
+
+import { applyPromoDiscount, getPromoDiscount } from "./promo";
+
+describe("cart totals with a promo discount", () => {
+  it("applies DEAL2026 once on top of free-shipping totals", () => {
+    const totals = getCartTotals(100);
+    const discount = getPromoDiscount("DEAL2026", totals.subtotal);
+    expect(discount).toBe(5);
+    expect(applyPromoDiscount(totals.total, discount)).toBeCloseTo(totals.total - 5);
+  });
+
+  it("gives no discount below the promo minimum, shipping still charged", () => {
+    const totals = getCartTotals(40);
+    expect(totals.shipping).toBe(STANDARD_SHIPPING_COST);
+    expect(getPromoDiscount("DEAL2026", totals.subtotal)).toBe(0);
+    expect(applyPromoDiscount(totals.total, 0)).toBe(totals.total);
+  });
+
+  it("never lets a discount push the payable total below zero", () => {
+    expect(applyPromoDiscount(3, 5)).toBe(0);
+  });
+});
