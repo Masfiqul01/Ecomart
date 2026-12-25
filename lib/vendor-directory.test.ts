@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  filterVerifiedVendors,
   filterVendorsByQuery,
   parseVendorSortOption,
+  parseVerifiedOnlyParam,
   sortVendors,
   type DirectoryVendor,
 } from "./vendor-directory";
@@ -61,5 +63,25 @@ describe("sortVendors", () => {
       "PurePantry",
     ]);
     expect(vendors[0].shopName).toBe("GreenLeaf Co.");
+  });
+});
+
+describe("verified-only vendor filter", () => {
+  const mixed = [
+    { shopName: "A", verificationStatus: "approved" },
+    { shopName: "B", verificationStatus: "pending" },
+    { shopName: "C", verificationStatus: "approved" },
+  ];
+
+  it("parses only explicit on values", () => {
+    expect(parseVerifiedOnlyParam("1")).toBe(true);
+    expect(parseVerifiedOnlyParam(["true"])).toBe(true);
+    expect(parseVerifiedOnlyParam("0")).toBe(false);
+    expect(parseVerifiedOnlyParam(undefined)).toBe(false);
+  });
+
+  it("keeps approved vendors only when enabled", () => {
+    expect(filterVerifiedVendors(mixed, true).map((v) => v.shopName)).toEqual(["A", "C"]);
+    expect(filterVerifiedVendors(mixed, false)).toHaveLength(3);
   });
 });
