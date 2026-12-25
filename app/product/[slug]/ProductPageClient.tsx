@@ -14,6 +14,7 @@ import { ProductInfo } from "@/app/components/products/ProductInfo";
 import { ProductTabs } from "@/app/components/products/ProductTabs";
 import { ProductVariants } from "@/app/components/products/ProductVariants";
 import { RelatedProducts } from "@/app/components/products/RelatedProducts";
+import RecentlyViewedProducts from "@/app/components/home/RecentlyViewedProducts";
 import { VendorCard } from "@/app/components/products/VendorCard";
 import { cartLineId, useCart } from "@/app/context/CartContext";
 import { formatBDT } from "@/lib/currency";
@@ -191,6 +192,8 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
         >
           <RelatedProducts products={relatedProducts} />
         </motion.div>
+
+        <RecentlyViewedProducts excludeProductId={product.id} />
       </main>
 
       {/* Sticky mobile Add to Cart bar */}
