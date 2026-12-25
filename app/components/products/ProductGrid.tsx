@@ -3,6 +3,7 @@
 import { PackageSearch } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
+import dynamic from "next/dynamic";
 import type { ProductCategory } from "@/data/products";
 import Pagination from "@/app/components/common/Pagination";
 import { useProducts, type ProductQueryFilters } from "@/app/hooks/useProducts";
@@ -11,7 +12,12 @@ import { useQuickView } from "@/app/hooks/useQuickView";
 import { suggestSearchCorrection } from "@/lib/search-correction";
 import { ProductCard } from "./ProductCard";
 import { ProductToolbar } from "./ProductToolbar";
-import { QuickViewModal } from "./QuickViewModal";
+// The modal is only needed after a Quick View tap, so keep it out of the
+// initial grid bundle.
+const QuickViewModal = dynamic(
+  () => import("./QuickViewModal").then((mod) => mod.QuickViewModal),
+  { ssr: false }
+);
 import type { ProductFiltersState } from "./filters/types";
 
 const CATEGORY_FILTER_TO_SUBCATEGORY: Record<string, string> = {
