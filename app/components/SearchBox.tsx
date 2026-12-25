@@ -235,7 +235,16 @@ export function SearchBox({ className, inputClassName, onNavigate }: SearchBoxPr
                       <span className="hidden shrink-0 text-xs text-on-surface-variant sm:inline">
                         {product.category}
                       </span>
-                      <span className="shrink-0 text-xs font-semibold text-primary">
+                      {product.stock <= 0 ? (
+                        <span className="shrink-0 text-xs font-semibold text-on-surface-variant">
+                          Out of stock
+                        </span>
+                      ) : product.stock <= 3 ? (
+                        <span className="shrink-0 text-xs font-semibold text-error">
+                          Only {product.stock} left
+                        </span>
+                      ) : null}
+                      <span className={`shrink-0 text-xs font-semibold text-primary ${product.stock <= 0 ? "opacity-50" : ""}`}>
                         {"\u09F3"}
                         {getEffectivePrice(product).toLocaleString("en-BD")}
                       </span>
