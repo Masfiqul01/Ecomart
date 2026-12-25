@@ -24,6 +24,7 @@ import {
 import { pickBestValueId } from "@/lib/compare-value";
 import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
+import { getStockUrgency } from "@/lib/stock-urgency";
 import { useCart } from "@/app/context/CartContext";
 
 type LoadState =
@@ -32,10 +33,7 @@ type LoadState =
   | { status: "error" };
 
 function stockLabel(product: Product): string {
-  const status = getStockStatus(product);
-  if (status === "out-of-stock") return "Out of stock";
-  if (status === "low-stock") return `Only ${product.stock} left`;
-  return "In stock";
+  return getStockUrgency(product.stock).label;
 }
 
 export function ComparePageClient() {
