@@ -68,3 +68,22 @@ export function sortVendors<T extends DirectoryVendor>(
     (a, b) => SORTERS[sort](a, b) || a.shopName.localeCompare(b.shopName)
   );
 }
+
+/** Parses the ?verified=1 directory filter; anything else means off. */
+export function parseVerifiedOnlyParam(
+  value: string | string[] | undefined
+): boolean {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  return candidate === "1" || candidate === "true";
+}
+
+export type VerifiableVendor = { verificationStatus: string };
+
+/** Keeps only approved vendors when the verified-only filter is on. */
+export function filterVerifiedVendors<T extends VerifiableVendor>(
+  vendors: T[],
+  verifiedOnly: boolean
+): T[] {
+  if (!verifiedOnly) return vendors;
+  return vendors.filter((vendor) => vendor.verificationStatus === "approved");
+}
