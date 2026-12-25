@@ -10,6 +10,7 @@ import { formatBDT } from "@/lib/currency";
 import { getCartLineId, normalizeVariantSelection } from "@/lib/variant-selection";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice } from "@/services/product.service";
+import { getStockUrgency } from "@/lib/stock-urgency";
 import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
 
 type ProductCardProps = {
@@ -25,6 +26,7 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
   const onSale = product.salePrice !== null && product.salePrice < product.price;
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 10;
+  const stockUrgency = getStockUrgency(product.stock);
   // Cards add the default variant, so "Added" tracks that exact line.
   const isInCart = items.some(
     (item) => cartLineId(item) === getCartLineId(product.id, normalizeVariantSelection(product))
@@ -62,6 +64,11 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
             {product.discount > 0 && (
               <span className="rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
                 -{product.discount}%
+              </span>
+            )}
+            {stockUrgency.urgent && (
+              <span className="rounded-full bg-error px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                {stockUrgency.label}
               </span>
             )}
             {product.priceIsEstimated && (
