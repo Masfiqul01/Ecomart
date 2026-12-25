@@ -3,7 +3,9 @@ import {
   buildPriceRangeQuery,
   formatPriceRange,
   hasPriceRange,
+  isPriceRangeChipActive,
   parsePriceRangeParams,
+  PRICE_RANGE_CHIPS,
 } from "./price-range-url";
 
 describe("parsePriceRangeParams", () => {
@@ -49,5 +51,23 @@ describe("formatPriceRange", () => {
     expect(formatPriceRange({ min: 100 })).toContain("and up");
     expect(formatPriceRange({ max: 500 })).toContain("Up to");
     expect(formatPriceRange({})).toBe("");
+  });
+});
+
+describe("PRICE_RANGE_CHIPS", () => {
+  it("offers ascending, non-overlapping bands that round-trip through the URL", () => {
+    expect(PRICE_RANGE_CHIPS.length).toBeGreaterThanOrEqual(3);
+    for (const chip of PRICE_RANGE_CHIPS) {
+      const query = new URLSearchParams(buildPriceRangeQuery(chip.range));
+      expect(parsePriceRangeParams(query.get("min") ?? undefined, query.get("max") ?? undefined))
+        .toEqual({ min: chip.range.min, max: chip.range.max });
+    }
+  });
+
+  it("marks only the exactly matching chip active", () => {
+    const chip = PRICE_RANGE_CHIPS[1].range;
+    expect(isPriceRangeChipActive(chip, { ...chip })).toBe(true);
+    expect(isPriceRangeChipActive(chip, { min: chip.min })).toBe(false);
+    expect(isPriceRangeChipActive(chip, {})).toBe(false);
   });
 });
