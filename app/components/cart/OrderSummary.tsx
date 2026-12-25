@@ -7,6 +7,7 @@ import { useCart } from "@/app/context/CartContext";
 import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 import { validatePromoCode, type PromoValidation } from "@/lib/promo";
 import { formatBDT } from "@/lib/currency";
+import { getDeliveryEstimate } from "@/lib/delivery-estimate";
 
 const TRUST_BADGES = [
   { icon: Lock, label: "Secure Payment" },
@@ -93,6 +94,10 @@ export function OrderSummary() {
             <span className={shipping === 0 ? "font-semibold text-primary" : undefined}>
               {shipping === 0 ? "Free" : `${formatBDT(shipping)}`}
             </span>
+          </div>
+          <div className="flex justify-between text-sm text-on-surface-variant">
+            <span>Estimated delivery</span>
+            <span className="font-medium text-foreground">{getDeliveryEstimate().label}</span>
           </div>
           <div className="flex justify-between text-sm text-on-surface-variant">
             <span>Estimated Tax</span>
