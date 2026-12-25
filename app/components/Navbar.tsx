@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Heart, LayoutGrid, Menu, ShoppingBag, ShoppingCart, UserCircle, X } from "lucide-react";
+import { ChevronDown, Heart, LayoutGrid, Menu, Scale, ShoppingBag, ShoppingCart, UserCircle, X } from "lucide-react";
 import { AccountTypeModal } from "@/app/components/account/AccountTypeModal";
 import { NotificationBell } from "@/app/components/NotificationBell";
 import { SearchBox } from "@/app/components/SearchBox";
@@ -12,6 +12,11 @@ import { useAuth } from "@/app/context/AuthContext";
 import { useVendorAuth } from "@/app/context/VendorAuthContext";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
+import {
+  getCompareIds,
+  getServerCompareIds,
+  subscribeToCompareList,
+} from "@/services/compare.service";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -42,6 +47,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const { itemCount } = useCart();
   const { productIds } = useWishlist();
+  const compareIds = useSyncExternalStore(
+    subscribeToCompareList,
+    getCompareIds,
+    getServerCompareIds
+  );
   const { user } = useAuth();
   const { vendor } = useVendorAuth();
 
@@ -111,6 +121,11 @@ export default function Navbar() {
             <Link href="/account/wishlist" aria-label={productIds.size > 0 ? `Wishlist, ${productIds.size} items` : "Wishlist"} className="relative p-1.5 text-[#123524] transition-all hover:text-[#0a9b3c] active:scale-90 sm:p-2">
               <Heart aria-hidden="true" className="h-6 w-6" />
               {productIds.size > 0 && <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0a9b3c] px-1 text-[10px] font-bold leading-none text-white">{productIds.size > 99 ? "99+" : productIds.size}</span>}
+            </Link>
+
+            <Link href="/compare" aria-label={compareIds.length > 0 ? `Compare products, ${compareIds.length} selected` : "Compare products"} className="relative p-1.5 text-[#123524] transition-all hover:text-[#0a9b3c] active:scale-90 sm:p-2">
+              <Scale aria-hidden="true" className="h-6 w-6" />
+              {compareIds.length > 0 && <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0a9b3c] px-1 text-[10px] font-bold leading-none text-white">{compareIds.length}</span>}
             </Link>
 
             <NotificationBell />
