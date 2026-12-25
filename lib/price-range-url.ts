@@ -53,3 +53,16 @@ export function formatPriceRange(range: PriceRangeParam): string {
   if (range.max !== undefined) return `Up to ${taka(range.max)}`;
   return "";
 }
+
+/** Quick-pick price bands shown as chips above the marketplace grid. */
+export const PRICE_RANGE_CHIPS: ReadonlyArray<{ label: string; range: PriceRangeParam }> = [
+  { label: "Under \u09F3500", range: { max: 500 } },
+  { label: "\u09F3500 \u2013 \u09F31,000", range: { min: 500, max: 1000 } },
+  { label: "\u09F31,000 \u2013 \u09F35,000", range: { min: 1000, max: 5000 } },
+  { label: "\u09F35,000 and up", range: { min: 5000 } },
+];
+
+/** True when the active range is exactly this chip's band. */
+export function isPriceRangeChipActive(chip: PriceRangeParam, active: PriceRangeParam): boolean {
+  return chip.min === active.min && chip.max === active.max;
+}
