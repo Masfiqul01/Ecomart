@@ -59,7 +59,11 @@ export type GetProductsResult = {
 };
 
 export function getEffectivePrice(product: Product): number {
-  return product.salePrice ?? product.price;
+  // A sale price only counts when it is a real discount; stale catalogue
+  // rows with salePrice >= price must never raise the charged price.
+  return product.salePrice !== null && product.salePrice < product.price
+    ? product.salePrice
+    : product.price;
 }
 
 export function getStockStatus(product: Product): StockStatus {
