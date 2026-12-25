@@ -4,6 +4,31 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-25
+
+### Added
+
+- Marketplace price quick-pick chips (Under \u09F3500, \u09F3500\u20131,000,
+  \u09F31,000\u20135,000, \u09F35,000+) linking to the shareable
+  `?min=&max=` filter, with the active band highlighted.
+- Checkout shipping now validates name, street and postal code inline
+  after the field is left, alongside the existing email/phone checks.
+- Stock urgency everywhere it helps: critically-low badge on product
+  cards, urgency copy in the comparison table, and stock state beside
+  search suggestion prices.
+- Vendors directory "Verified vendors only" toggle (`?verified=1`),
+  preserving the active search and sort.
+- Cart summary shows the estimated delivery window; the navbar gained
+  a compare icon with a live selection count badge.
+- Product pages show a recently-viewed rail below related products,
+  excluding the product being viewed.
+
+### Fixed & performance
+
+- A stale catalogue `salePrice` at or above the regular price no
+  longer raises the effective price.
+- The quick-view modal is lazy-loaded out of the product grid bundle.
+
 ## 2026-12-24
 
 ### Added
