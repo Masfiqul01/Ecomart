@@ -6,8 +6,10 @@ import Footer from "@/app/components/layout/Footer";
 import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
 import {
   DEFAULT_VENDOR_SORT,
+  filterVerifiedVendors,
   filterVendorsByQuery,
   parseVendorSortOption,
+  parseVerifiedOnlyParam,
   sortVendors,
   VENDOR_SORT_OPTIONS,
 } from "@/lib/vendor-directory";
@@ -93,7 +95,11 @@ function VendorDirectoryCard({ vendor }: { vendor: TopVendor }) {
 }
 
 type VendorsPageProps = {
-  searchParams: Promise<{ q?: string | string[]; sort?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    sort?: string | string[];
+    verified?: string | string[];
+  }>;
 };
 
 export default async function VendorsPage({ searchParams }: VendorsPageProps) {
@@ -108,7 +114,18 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
     allVendors = [];
   }
   const sort = parseVendorSortOption(params.sort);
-  const vendors = sortVendors(filterVendorsByQuery(allVendors, query), sort);
+  const verifiedOnly = parseVerifiedOnlyParam(params.verified);
+  const vendors = sortVendors(
+    filterVerifiedVendors(filterVendorsByQuery(allVendors, query), verifiedOnly),
+    sort
+  );
+  const verifiedToggleParams = new URLSearchParams();
+  if (query) verifiedToggleParams.set("q", query);
+  if (sort !== DEFAULT_VENDOR_SORT) verifiedToggleParams.set("sort", sort);
+  if (!verifiedOnly) verifiedToggleParams.set("verified", "1");
+  const verifiedToggleHref = verifiedToggleParams.toString()
+    ? `/vendors?${verifiedToggleParams.toString()}`
+    : "/vendors";
 
   return (
     <>
@@ -165,6 +182,17 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
             </Link>
           ) : null}
         </form>
+
+        <div className="mb-4">
+          <Link
+            href={verifiedToggleHref}
+            aria-pressed={verifiedOnly}
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${verifiedOnly ? "bg-primary text-white" : "bg-white text-foreground hover:bg-surface"}`}
+          >
+            <BadgeCheck aria-hidden="true" className="h-4 w-4" />
+            Verified vendors only
+          </Link>
+        </div>
 
         <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
           {query
