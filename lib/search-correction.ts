@@ -30,6 +30,17 @@ export const SEARCH_CORRECTION_TERMS: readonly string[] = [
   "Phone Accessories",
   "Power & Charging",
   "Smart Home",
+  // Catalogue brands (data/products.ts) so brand typos correct too.
+  "GreenLeaf",
+  "PurePantry",
+  "EcoTextiles",
+  "Local Roots",
+  "SunCharge",
+  "GreenClick",
+  "EcoSound",
+  "PowerLess",
+  "TerraCase",
+  "SecondLife",
 ];
 
 /** Classic Levenshtein edit distance between two strings. */

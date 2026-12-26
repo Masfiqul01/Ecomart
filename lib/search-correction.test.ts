@@ -35,6 +35,12 @@ describe("suggestSearchCorrection", () => {
     expect(suggestSearchCorrection("")).toBeNull();
   });
 
+  it("corrects catalogue brand typos", () => {
+    expect(suggestSearchCorrection("purepanry")).toBe("PurePantry");
+    expect(suggestSearchCorrection("suncharg")).toBe("SunCharge");
+    expect(suggestSearchCorrection("PurePantry")).toBeNull();
+  });
+
   it("accepts custom candidate terms", () => {
     expect(suggestSearchCorrection("hony", ["Honey", "Almonds"])).toBe("Honey");
     expect(suggestSearchCorrection("honey", ["Honey"])).toBeNull();
