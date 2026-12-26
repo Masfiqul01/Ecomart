@@ -66,3 +66,39 @@ export const PRICE_RANGE_CHIPS: ReadonlyArray<{ label: string; range: PriceRange
 export function isPriceRangeChipActive(chip: PriceRangeParam, active: PriceRangeParam): boolean {
   return chip.min === active.min && chip.max === active.max;
 }
+
+/**
+ * Converts a URL price band into the concrete {min, max} the product
+ * filters use. An open upper bound becomes a very large number so
+ * "৳5,000 and up" never hides expensive products; with no band at all
+ * the page's own default range is kept untouched.
+ */
+export function toFilterPriceRange(
+  range: PriceRangeParam,
+  fallback: { min: number; max: number }
+): { min: number; max: number } {
+  if (!hasPriceRange(range)) return fallback;
+  return { min: range.min ?? 0, max: range.max ?? 999999999 };
+}
+
+/**
+ * Builds a category-page link carrying a price band (and the current
+ * sort, when it is not the default), e.g.
+ * `/groceries?sort=price-asc&min=500&max=1000`. An empty range links
+ * back to the plain page, which is how the active band is cleared.
+ */
+export function buildCategoryPriceHref(
+  pathname: string,
+  range: PriceRangeParam,
+  sort?: string | null,
+  defaultSort?: string
+): string {
+  const params = new URLSearchParams();
+  if (sort && sort !== defaultSort) params.set("sort", sort);
+  const priceQuery = buildPriceRangeQuery(range);
+  if (priceQuery) {
+    for (const [key, value] of new URLSearchParams(priceQuery)) params.set(key, value);
+  }
+  const query = params.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
