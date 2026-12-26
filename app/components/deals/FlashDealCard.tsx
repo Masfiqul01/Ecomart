@@ -8,21 +8,11 @@ import type { Product } from "@/data/products";
 import { useCart } from "@/app/context/CartContext";
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice } from "@/services/product.service";
+import { getFlashDealStock } from "@/lib/flash-deal-stock";
 
 type FlashDealCardProps = {
   product: Product;
 };
-
-/**
- * There's no real "units sold" data in the catalog, so scarcity is derived
- * from remaining stock: the fewer items left, the more "sold out" the bar
- * reads. Not a real sales figure — just an honest, stock-driven urgency cue.
- */
-function getScarcity(stock: number) {
-  const percent = Math.max(10, Math.min(95, 100 - Math.min(stock, 100)));
-  const urgent = stock <= 10;
-  return { percent, urgent };
-}
 
 export function FlashDealCard({ product }: FlashDealCardProps) {
   const { addItem } = useCart();
@@ -31,7 +21,7 @@ export function FlashDealCard({ product }: FlashDealCardProps) {
   const [quantity, setQuantity] = useState(1);
 
   const effectivePrice = getEffectivePrice(product);
-  const { percent, urgent } = getScarcity(product.stock);
+  const { percentLeft, urgent, soldOut, label: stockLabel } = getFlashDealStock(product.stock);
 
   const decrease = () => setQuantity((value) => Math.max(1, value - 1));
   const increase = () => setQuantity((value) => Math.min(product.stock, value + 1));
@@ -80,15 +70,22 @@ export function FlashDealCard({ product }: FlashDealCardProps) {
 
         <div className="space-y-1">
           <div className="flex justify-between text-xs">
-            <span className="text-on-surface-variant">{percent}% Sold</span>
-            <span className={urgent ? "font-bold text-error" : "text-on-surface-variant"}>
-              {urgent ? `Only ${product.stock} Left!` : `${product.stock} Items Left`}
+            <span className="text-on-surface-variant">{percentLeft}% of stock left</span>
+            <span className={urgent || soldOut ? "font-bold text-error" : "text-on-surface-variant"}>
+              {stockLabel}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-surface-container">
+          <div
+            role="progressbar"
+            aria-label={`Stock left for ${product.title}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percentLeft}
+            className="h-2 overflow-hidden rounded-full bg-surface-container"
+          >
             <div
-              className={`h-full rounded-full ${urgent ? "bg-error" : "bg-primary"}`}
-              style={{ width: `${percent}%` }}
+              className={`h-full rounded-full ${urgent || soldOut ? "bg-error" : "bg-primary"}`}
+              style={{ width: `${percentLeft}%` }}
             />
           </div>
         </div>
@@ -117,10 +114,11 @@ export function FlashDealCard({ product }: FlashDealCardProps) {
           </div>
           <button
             type="button"
+            disabled={soldOut}
             onClick={() => addItem(product, quantity)}
-            className="flex-1 rounded-xl bg-primary py-3 text-sm font-medium text-white transition-all hover:bg-primary-container active:scale-95"
+            className="flex-1 rounded-xl bg-primary py-3 text-sm font-medium text-white transition-all hover:bg-primary-container active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Add
+            {soldOut ? "Sold Out" : "Add"}
           </button>
         </div>
       </div>
