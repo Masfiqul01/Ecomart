@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, Package, RefreshCw } from "lucide-react";
+import { ChevronDown, Download, Package, Printer, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "@/app/context/CartContext";
@@ -8,6 +8,7 @@ import { OrderTimeline } from "./OrderTimeline";
 import { getProductsByIds } from "@/services/product.service";
 import { formatBDT } from "@/lib/currency";
 import { formatVariantSelection } from "@/lib/variant-selection";
+import { buildInvoiceHtml } from "@/lib/order-invoice";
 import {
   cancelCustomerOrder,
   fetchOrderStatusHistory,
@@ -34,27 +35,17 @@ type OrdersPageClientProps = {
   onOrderCancelled: (orderId: string) => void;
 };
 
-function buildInvoiceHtml(order: RealOrder): string {
-  const rows = order.items
-    .map(
-      (item) =>
-        `<tr><td>${item.title}${formatVariantSelection(item.variantSelection) ? `<br/><small>${formatVariantSelection(item.variantSelection)}</small>` : ""}</td><td style="text-align:center">${item.quantity}</td><td style="text-align:right">${formatBDT(item.unitPrice)}</td><td style="text-align:right">${formatBDT(item.unitPrice * item.quantity)}</td></tr>`
-    )
-    .join("");
-
-  return `<!doctype html>
-<html><head><meta charset="utf-8"><title>Invoice ${order.orderNumber}</title>
-<style>body{font-family:sans-serif;padding:2rem;color:#222}table{width:100%;border-collapse:collapse;margin-top:1.5rem}th,td{padding:8px;border-bottom:1px solid #ddd}th{text-align:left}h1{color:#0f7a4f}</style>
-</head><body>
-<h1>EcoMarket</h1>
-<h2>Invoice</h2>
-<p><strong>Order #${order.orderNumber}</strong><br/>Placed on ${formatOrderDate(order.placedAt)}</p>
-<table>
-<thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
-<tbody>${rows}</tbody>
-</table>
-<p style="text-align:right;font-size:1.1rem;margin-top:1rem"><strong>Grand Total: ${formatBDT(order.totalAmount)}</strong></p>
-</body></html>`;
+function printInvoice(order: RealOrder) {
+  const printWindow = window.open("", "_blank", "noopener,noreferrer,width=800,height=900");
+  if (!printWindow) {
+    // Pop-up blocked: fall back to the downloadable invoice.
+    downloadInvoice(order);
+    return;
+  }
+  printWindow.document.write(buildInvoiceHtml(order));
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
 }
 
 function downloadInvoice(order: RealOrder) {
@@ -257,6 +248,14 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
                   >
                     <Download aria-hidden="true" className="h-4 w-4" />
                     Download Invoice
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => printInvoice(order)}
+                    className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  >
+                    <Printer aria-hidden="true" className="h-4 w-4" />
+                    Print Invoice
                   </button>
                   {order.status === "delivered" && (
                     <button
