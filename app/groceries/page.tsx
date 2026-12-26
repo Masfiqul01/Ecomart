@@ -99,6 +99,7 @@ function GroceriesPageContent() {
               <button
                 key={pill.id}
                 type="button"
+                aria-pressed={activePill === pill.id}
                 onClick={() => handlePillClick(pill.id)}
                 className={`shrink-0 whitespace-nowrap rounded-full px-6 py-2 text-sm font-medium transition-colors ${
                   activePill === pill.id

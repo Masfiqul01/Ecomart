@@ -127,6 +127,7 @@ export function OrdersPageClient({ orders, onOrderCancelled }: OrdersPageClientP
             <button
               key={tab.value}
               type="button"
+              aria-pressed={activeTab === tab.value}
               onClick={() => {
                 setActiveTab(tab.value);
                 setVisibleCount(PAGE_SIZE);
