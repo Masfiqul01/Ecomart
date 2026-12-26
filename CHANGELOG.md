@@ -4,6 +4,34 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-26
+
+### Added
+
+- Groceries, organic and electronics pages gained the marketplace
+  price quick-pick chips, linking to shareable `?min=&max=` bands that
+  preserve the active sort and can be cleared in one tap.
+- Checkout can fill the shipping form from a saved address in the
+  address book (default first, typed email kept).
+- Orders gained a Print Invoice action; invoice HTML now escapes
+  catalogue text and shows status and subtotal.
+- Saving a cart item for later offers an Undo that restores the exact
+  line (quantity and variant) and wishlist state.
+- The vendors directory shows how many verified vendors match, and
+  its result line names the verified filter when it is on.
+- Search "did you mean" corrections now cover catalogue brands.
+- The comparison table shows brand and pack size rows.
+
+### Fixed & performance
+
+- Flash deal cards no longer claim an invented "% Sold": the bar now
+  shows the honest share of stock left, with a progressbar role and a
+  disabled Add button when sold out.
+- The quick-view modal is lazy-loaded in the recently-viewed and
+  related-products rails, matching the product grid.
+- Filter pills and order tabs expose their pressed state to
+  assistive technology.
+
 ## 2026-12-25
 
 ### Added
