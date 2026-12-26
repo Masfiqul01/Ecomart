@@ -4,7 +4,9 @@ import {
   formatPriceRange,
   hasPriceRange,
   isPriceRangeChipActive,
+  buildCategoryPriceHref,
   parsePriceRangeParams,
+  toFilterPriceRange,
   PRICE_RANGE_CHIPS,
 } from "./price-range-url";
 
@@ -69,5 +71,29 @@ describe("PRICE_RANGE_CHIPS", () => {
     expect(isPriceRangeChipActive(chip, { ...chip })).toBe(true);
     expect(isPriceRangeChipActive(chip, { min: chip.min })).toBe(false);
     expect(isPriceRangeChipActive(chip, {})).toBe(false);
+  });
+});
+
+describe("toFilterPriceRange", () => {
+  it("keeps the page default when no band is in the URL", () => {
+    expect(toFilterPriceRange({}, { min: 0, max: 100 })).toEqual({ min: 0, max: 100 });
+  });
+
+  it("opens the missing bound instead of capping the band", () => {
+    expect(toFilterPriceRange({ max: 500 }, { min: 0, max: 100 })).toEqual({ min: 0, max: 500 });
+    expect(toFilterPriceRange({ min: 5000 }, { min: 0, max: 100 }).max).toBeGreaterThan(5000);
+  });
+});
+
+describe("buildCategoryPriceHref", () => {
+  it("carries the band and a non-default sort", () => {
+    expect(buildCategoryPriceHref("/groceries", { min: 500, max: 1000 }, "price-asc", "newest"))
+      .toBe("/groceries?sort=price-asc&min=500&max=1000");
+  });
+
+  it("omits the default sort and links plainly when clearing", () => {
+    expect(buildCategoryPriceHref("/organic", { max: 500 }, "newest", "newest"))
+      .toBe("/organic?max=500");
+    expect(buildCategoryPriceHref("/electronics", {}, null, "newest")).toBe("/electronics");
   });
 });
