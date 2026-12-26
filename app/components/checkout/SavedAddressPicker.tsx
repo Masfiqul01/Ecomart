@@ -1,0 +1,82 @@
+"use client";
+
+import { Check, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { CustomerAddress } from "@/data/customers";
+import {
+  applySavedAddress,
+  isSavedAddressApplied,
+  savedAddressSummary,
+  sortSavedAddresses,
+} from "@/lib/checkout-address";
+import { fetchAddresses } from "@/services/address.service";
+import type { ShippingInfo } from "@/services/order.service";
+
+type SavedAddressPickerProps = {
+  customerId: string;
+  value: ShippingInfo;
+  onChange: (value: ShippingInfo) => void;
+};
+
+/**
+ * One-tap fill from the customer's address book. Renders nothing when
+ * the book is empty or cannot be loaded, so checkout is never blocked
+ * by it; the manual form below always stays available.
+ */
+export function SavedAddressPicker({ customerId, value, onChange }: SavedAddressPickerProps) {
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAddresses(customerId)
+      .then((saved) => {
+        if (!cancelled) setAddresses(sortSavedAddresses(saved));
+      })
+      .catch(() => {
+        if (!cancelled) setAddresses([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customerId]);
+
+  if (addresses.length === 0) return null;
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium text-on-surface-variant">Use a saved address</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Saved addresses">
+        {addresses.map((address) => {
+          const applied = isSavedAddressApplied(address, value);
+          return (
+            <button
+              key={address.id}
+              type="button"
+              aria-pressed={applied}
+              onClick={() => onChange(applySavedAddress(address, value))}
+              className={`rounded-xl border bg-white p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                applied
+                  ? "border-primary ring-1 ring-primary"
+                  : "border-outline-variant hover:border-primary"
+              }`}
+            >
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                <MapPin aria-hidden="true" className="h-4 w-4 text-primary" />
+                {address.label}
+                {address.isDefault ? (
+                  <span className="rounded-full bg-secondary-container px-2 py-0.5 text-xs font-bold text-primary">
+                    Default
+                  </span>
+                ) : null}
+                {applied ? <Check aria-hidden="true" className="ml-auto h-4 w-4 text-primary" /> : null}
+              </span>
+              <span className="mt-1 block text-sm text-on-surface-variant">
+                {address.fullName} · {savedAddressSummary(address)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

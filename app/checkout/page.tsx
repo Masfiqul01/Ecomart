@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore } from "react";
 import { CheckoutHeader } from "@/app/components/checkout/CheckoutHeader";
 import { CheckoutFooter } from "@/app/components/checkout/CheckoutFooter";
 import { ShippingForm } from "@/app/components/checkout/ShippingForm";
+import { SavedAddressPicker } from "@/app/components/checkout/SavedAddressPicker";
 import { DeliveryMethod, type DeliveryOption } from "@/app/components/checkout/DeliveryMethod";
 import { PaymentMethod } from "@/app/components/checkout/PaymentMethod";
 import { TrustBadges } from "@/app/components/checkout/TrustBadges";
@@ -96,6 +97,7 @@ export default function CheckoutPage() {
                   <StepNumber step={1} />
                   <h2 className="text-xl font-bold text-foreground">Shipping Information</h2>
                 </div>
+                <SavedAddressPicker customerId={customer.id} value={effectiveShipping} onChange={handleShippingChange} />
                 <ShippingForm value={effectiveShipping} onChange={handleShippingChange} />
               </section>
 
