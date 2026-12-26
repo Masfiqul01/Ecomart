@@ -1,12 +1,14 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Undo2, X } from "lucide-react";
+import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import { CartItemRow } from "@/app/components/cart/CartItemRow";
 import { OrderSummary } from "@/app/components/cart/OrderSummary";
 import { RecommendedProducts } from "@/app/components/cart/RecommendedProducts";
-import { cartLineId, useCart } from "@/app/context/CartContext";
+import { cartLineId, useCart, type CartItem } from "@/app/context/CartContext";
+import { useWishlist } from "@/app/context/WishlistContext";
 import { formatBDT } from "@/lib/currency";
 import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 import Footer from "@/app/components/layout/Footer";
@@ -32,7 +34,16 @@ function EmptyCart() {
 }
 
 export default function CartPage() {
-  const { items, subtotal } = useCart();
+  const { items, subtotal, addItem } = useCart();
+  const { toggle: toggleWishlist } = useWishlist();
+  const [lastSaved, setLastSaved] = useState<{ item: CartItem; wasWishlisted: boolean } | null>(null);
+
+  const undoSaveForLater = () => {
+    if (!lastSaved) return;
+    addItem(lastSaved.item.product, lastSaved.item.quantity, lastSaved.item.variantSelection ?? undefined);
+    if (!lastSaved.wasWishlisted) toggleWishlist(lastSaved.item.product);
+    setLastSaved(null);
+  };
   const { amountToFreeShipping, freeShippingProgress, hasFreeShipping } = getCartTotals(subtotal);
 
   return (
@@ -45,6 +56,20 @@ export default function CartPage() {
             Review your selection of conscious choices for a better planet.
           </p>
         </header>
+
+        {lastSaved ? (
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-container px-4 py-3 text-sm text-on-secondary-container" role="status">
+            <span>
+              Saved <span className="font-semibold">{lastSaved.item.product.title}</span> for later.
+            </span>
+            <button type="button" onClick={undoSaveForLater} className="flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Undo2 aria-hidden="true" className="h-4 w-4" /> Undo
+            </button>
+            <button type="button" aria-label="Dismiss" onClick={() => setLastSaved(null)} className="ml-auto text-on-surface-variant hover:text-primary">
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
 
         {items.length === 0 ? (
           <EmptyCart />
@@ -67,7 +92,7 @@ export default function CartPage() {
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1 space-y-4">
               {items.map((item) => (
-                <CartItemRow key={cartLineId(item)} item={item} />
+                <CartItemRow key={cartLineId(item)} item={item} onSavedForLater={(saved, wasWishlisted) => setLastSaved({ item: saved, wasWishlisted })} />
               ))}
 
               <RecommendedProducts excludeIds={items.map((item) => item.product.id)} />

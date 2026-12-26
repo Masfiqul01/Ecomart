@@ -11,9 +11,11 @@ import { useWishlist } from "@/app/context/WishlistContext";
 
 type CartItemRowProps = {
   item: CartItem;
+  /** Called after saving for later so the page can offer an undo. */
+  onSavedForLater?: (item: CartItem, wasWishlisted: boolean) => void;
 };
 
-export function CartItemRow({ item }: CartItemRowProps) {
+export function CartItemRow({ item, onSavedForLater }: CartItemRowProps) {
   const { removeItem, updateQuantity } = useCart();
   const { isWishlisted, toggle: toggleWishlist } = useWishlist();
   const { product, quantity } = item;
@@ -97,8 +99,10 @@ export function CartItemRow({ item }: CartItemRowProps) {
         <button
           type="button"
           onClick={() => {
-            if (!isWishlisted(product.id)) toggleWishlist(product);
+            const wasWishlisted = isWishlisted(product.id);
+            if (!wasWishlisted) toggleWishlist(product);
             removeItem(lineId);
+            onSavedForLater?.(item, wasWishlisted);
           }}
           className="flex w-fit items-center gap-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
