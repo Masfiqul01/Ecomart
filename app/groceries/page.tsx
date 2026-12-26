@@ -7,6 +7,8 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
+import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
+import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
@@ -25,7 +27,12 @@ const PILLS = [{ id: "all", label: "All Essentials" }, ...CATEGORY_OPTIONS];
 function GroceriesPageContent() {
   const searchParams = useSearchParams();
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
-  const [filters, setFilters] = useState<ProductFiltersState>(DEFAULT_PRODUCT_FILTERS);
+  const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
+  const initialFilters: ProductFiltersState = {
+    ...DEFAULT_PRODUCT_FILTERS,
+    price: toFilterPriceRange(priceRange, DEFAULT_PRODUCT_FILTERS.price),
+  };
+  const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [activePill, setActivePill] = useState("all");
   const [search, setSearch] = useState("");
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
@@ -106,10 +113,11 @@ function GroceriesPageContent() {
         </section>
 
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-          <ProductFilters categoryOptions={CATEGORY_OPTIONS} vendorOptions={vendorOptions} onChange={handleFiltersChange} />
+          <ProductFilters categoryOptions={CATEGORY_OPTIONS} vendorOptions={vendorOptions} initialFilters={initialFilters} onChange={handleFiltersChange} />
 
           <div className="min-w-0 flex-1">
             <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl">Grocery Essentials</h1>
+            <PriceRangeChips pathname="/groceries" activeRange={priceRange} sort={searchParams.get("sort")} />
             <ProductGrid
               category="Fresh Produce"
               filters={filters}
@@ -130,7 +138,13 @@ function GroceriesPageContent() {
 export default function GroceriesPage() {
   return (
     <Suspense>
-      <GroceriesPageContent />
+      <GroceriesPageKeyed />
     </Suspense>
   );
+}
+
+function GroceriesPageKeyed() {
+  const searchParams = useSearchParams();
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}`;
+  return <GroceriesPageContent key={bandKey} />;
 }
