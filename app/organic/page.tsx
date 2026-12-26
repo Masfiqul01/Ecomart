@@ -6,6 +6,8 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
+import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
+import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
 import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
@@ -13,7 +15,12 @@ import type { ProductFiltersState, VendorOption } from "@/app/components/product
 function OrganicPageContent() {
   const searchParams = useSearchParams();
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
-  const [filters, setFilters] = useState<ProductFiltersState>(DEFAULT_PRODUCT_FILTERS);
+  const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
+  const initialFilters: ProductFiltersState = {
+    ...DEFAULT_PRODUCT_FILTERS,
+    price: toFilterPriceRange(priceRange, DEFAULT_PRODUCT_FILTERS.price),
+  };
+  const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
 
   useEffect(() => {
@@ -33,13 +40,15 @@ function OrganicPageContent() {
       <Navbar />
 
       <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:items-start">
-        <ProductFilters vendorOptions={vendorOptions} onChange={setFilters} />
+        <ProductFilters vendorOptions={vendorOptions} initialFilters={initialFilters} onChange={setFilters} />
 
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold text-primary sm:text-4xl">Organic Groceries</h1>
           <p className="mt-2 mb-6 text-base text-on-surface-variant">
             Certified organic produce and pantry staples from vendors we trust.
           </p>
+
+          <PriceRangeChips pathname="/organic" activeRange={priceRange} sort={searchParams.get("sort")} />
 
           <ProductGrid
             category="Fresh Produce"
@@ -59,7 +68,13 @@ function OrganicPageContent() {
 export default function OrganicPage() {
   return (
     <Suspense>
-      <OrganicPageContent />
+      <OrganicPageKeyed />
     </Suspense>
   );
+}
+
+function OrganicPageKeyed() {
+  const searchParams = useSearchParams();
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}`;
+  return <OrganicPageContent key={bandKey} />;
 }
