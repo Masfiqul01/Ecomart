@@ -206,6 +206,19 @@ export function ComparePageClient() {
     { label: "Category", value: (product) => product.category, render: (product) => product.category },
     { label: "Subcategory", value: (product) => product.subcategory, render: (product) => product.subcategory },
     {
+      label: "Brand",
+      value: (product) => product.brand ?? "—",
+      render: (product) => product.brand ?? "—",
+    },
+    {
+      // Pack size is free text in the catalogue ("500ml bottle",
+      // "3-pack"), so it is shown as-is rather than turned into a
+      // price-per-unit figure that would not be comparable.
+      label: "Pack size",
+      value: (product) => product.unit ?? "—",
+      render: (product) => product.unit ?? "—",
+    },
+    {
       label: "Discount",
       value: (product) => String(product.discount),
       render: (product) => (product.discount > 0 ? `${product.discount}% off` : "—"),
