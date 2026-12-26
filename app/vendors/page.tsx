@@ -5,12 +5,14 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
 import {
+  countVerifiedVendors,
   DEFAULT_VENDOR_SORT,
   filterVerifiedVendors,
   filterVendorsByQuery,
   parseVendorSortOption,
   parseVerifiedOnlyParam,
   sortVendors,
+  vendorResultSummary,
   VENDOR_SORT_OPTIONS,
 } from "@/lib/vendor-directory";
 
@@ -123,6 +125,9 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
   if (query) verifiedToggleParams.set("q", query);
   if (sort !== DEFAULT_VENDOR_SORT) verifiedToggleParams.set("sort", sort);
   if (!verifiedOnly) verifiedToggleParams.set("verified", "1");
+  const verifiedCount = countVerifiedVendors(
+    filterVendorsByQuery(allVendors, query)
+  );
   const verifiedToggleHref = verifiedToggleParams.toString()
     ? `/vendors?${verifiedToggleParams.toString()}`
     : "/vendors";
@@ -191,13 +196,14 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
           >
             <BadgeCheck aria-hidden="true" className="h-4 w-4" />
             Verified vendors only
+            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${verifiedOnly ? "bg-white text-primary" : "bg-secondary-container text-primary"}`}>
+              {verifiedCount}
+            </span>
           </Link>
         </div>
 
         <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
-          {query
-            ? `${vendors.length} vendor${vendors.length === 1 ? "" : "s"} matching \u201C${query}\u201D`
-            : `${vendors.length} vendor shop${vendors.length === 1 ? "" : "s"} on EcoMarket`}
+          {vendorResultSummary({ shown: vendors.length, query, verifiedOnly })}
         </p>
 
         {vendors.length === 0 ? (
