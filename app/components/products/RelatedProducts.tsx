@@ -1,9 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import type { Product } from "@/data/products";
 import { useQuickView } from "@/app/hooks/useQuickView";
 import { ProductCard } from "./ProductCard";
-import { QuickViewModal } from "./QuickViewModal";
+// Only needed after a Quick View tap; keep it out of the product bundle.
+const QuickViewModal = dynamic(
+  () => import("./QuickViewModal").then((mod) => mod.QuickViewModal),
+  { ssr: false }
+);
 
 type RelatedProductsProps = {
   products: Product[];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { useQuickView } from "@/app/hooks/useQuickView";
 import {
   clearRecentlyViewedProducts,
@@ -9,7 +10,11 @@ import {
   subscribeToRecentlyViewed,
 } from "@/services/recently-viewed.service";
 import { ProductCard } from "@/app/components/products/ProductCard";
-import { QuickViewModal } from "@/app/components/products/QuickViewModal";
+// Only needed after a Quick View tap; keep it out of the home bundle.
+const QuickViewModal = dynamic(
+  () => import("@/app/components/products/QuickViewModal").then((mod) => mod.QuickViewModal),
+  { ssr: false }
+);
 
 type RecentlyViewedProductsProps = {
   /** Hide this product from the rail (e.g. the one being viewed). */
