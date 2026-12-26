@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  countVerifiedVendors,
   filterVerifiedVendors,
   filterVendorsByQuery,
   parseVendorSortOption,
   parseVerifiedOnlyParam,
   sortVendors,
+  vendorResultSummary,
   type DirectoryVendor,
 } from "./vendor-directory";
 
@@ -83,5 +85,25 @@ describe("verified-only vendor filter", () => {
   it("keeps approved vendors only when enabled", () => {
     expect(filterVerifiedVendors(mixed, true).map((v) => v.shopName)).toEqual(["A", "C"]);
     expect(filterVerifiedVendors(mixed, false)).toHaveLength(3);
+  });
+});
+
+describe("verified count and result summary", () => {
+  it("counts only approved vendors", () => {
+    expect(countVerifiedVendors([
+      { verificationStatus: "approved" },
+      { verificationStatus: "pending" },
+      { verificationStatus: "approved" },
+    ])).toBe(2);
+    expect(countVerifiedVendors([])).toBe(0);
+  });
+
+  it("names the verified filter in the result line", () => {
+    expect(vendorResultSummary({ shown: 3, query: "", verifiedOnly: true }))
+      .toBe("3 verified vendor shops on EcoMarket");
+    expect(vendorResultSummary({ shown: 1, query: "green", verifiedOnly: true }))
+      .toContain("1 verified vendor matching");
+    expect(vendorResultSummary({ shown: 5, query: "", verifiedOnly: false }))
+      .toBe("5 vendor shops on EcoMarket");
   });
 });
