@@ -87,3 +87,26 @@ export function filterVerifiedVendors<T extends VerifiableVendor>(
   if (!verifiedOnly) return vendors;
   return vendors.filter((vendor) => vendor.verificationStatus === "approved");
 }
+
+/** How many of these vendors carry the approved (verified) badge. */
+export function countVerifiedVendors<T extends VerifiableVendor>(vendors: T[]): number {
+  return vendors.filter((vendor) => vendor.verificationStatus === "approved").length;
+}
+
+/**
+ * Result line above the directory grid. When the verified-only toggle
+ * is on it says so in words, so a short list never looks like vendors
+ * silently went missing.
+ */
+export function vendorResultSummary(options: {
+  shown: number;
+  query: string;
+  verifiedOnly: boolean;
+}): string {
+  const noun = options.shown === 1 ? "vendor" : "vendors";
+  const verified = options.verifiedOnly ? "verified " : "";
+  if (options.query) {
+    return `${options.shown} ${verified}${noun} matching \u201C${options.query}\u201D`;
+  }
+  return `${options.shown} ${verified}vendor shop${options.shown === 1 ? "" : "s"} on EcoMarket`;
+}
