@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { parsePackSize, pricePerStandardUnit } from "./pack-size";
+
+describe("parsePackSize", () => {
+  it("parses volume and weight with unit conversion", () => {
+    expect(parsePackSize("500ml bottle")).toEqual({ measure: "volume", quantity: 500 });
+    expect(parsePackSize("1.5L")).toEqual({ measure: "volume", quantity: 1500 });
+    expect(parsePackSize("2 kg bag")).toEqual({ measure: "weight", quantity: 2000 });
+    expect(parsePackSize("1 lb basket")?.quantity).toBeCloseTo(453.592);
+  });
+
+  it("parses pack counts", () => {
+    expect(parsePackSize("3-pack (S/M/L)")).toEqual({ measure: "count", quantity: 3 });
+    expect(parsePackSize("pack of 6")).toEqual({ measure: "count", quantity: 6 });
+  });
+
+  it("refuses ambiguous or unnamed units", () => {
+    expect(parsePackSize("1 quart + 8oz wedge")).toBeNull();
+    expect(parsePackSize("6-pack 330ml")).toBeNull();
+    expect(parsePackSize("1 mug")).toBeNull();
+    expect(parsePackSize("1 bunch")).toBeNull();
+    expect(parsePackSize("")).toBeNull();
+    expect(parsePackSize(undefined)).toBeNull();
+  });
+});
+
+describe("pricePerStandardUnit", () => {
+  it("normalises to 100ml, 100g or one item", () => {
+    expect(pricePerStandardUnit(200, "500ml bottle")).toEqual({
+      measure: "volume",
+      amount: 40,
+      perLabel: "per 100ml",
+    });
+    expect(pricePerStandardUnit(300, "3-pack")?.amount).toBe(100);
+    expect(pricePerStandardUnit(100, "1 mug")).toBeNull();
+  });
+});
