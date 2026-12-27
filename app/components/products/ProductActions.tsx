@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Heart, Link2, Minus, Plus, Scale, Share2, ShoppingCart } from "lucide-react";
+import { Check, Heart, Link2, Minus, Plus, Printer, Scale, Share2, ShoppingCart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Product } from "@/data/products";
@@ -248,6 +248,14 @@ function ProductActionsComponent({
         >
           Facebook
         </a>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Printer aria-hidden="true" className="h-3.5 w-3.5" />
+          Print spec
+        </button>
       </div>
 
       {showStickyBar && (

@@ -115,3 +115,21 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Print-friendly pages (e.g. the product spec sheet): drop site
+   chrome and anything marked print-hidden, keep the content. */
+@media print {
+  header,
+  footer,
+  [data-print-hidden] {
+    display: none !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+}
