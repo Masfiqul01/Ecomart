@@ -1,11 +1,13 @@
 "use client";
 
 import { Check, MapPin } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CustomerAddress } from "@/data/customers";
 import {
   applySavedAddress,
   isSavedAddressApplied,
+  isShippingFormUntouched,
+  pickDefaultSavedAddress,
   savedAddressSummary,
   sortSavedAddresses,
 } from "@/lib/checkout-address";
@@ -25,6 +27,13 @@ type SavedAddressPickerProps = {
  */
 export function SavedAddressPicker({ customerId, value, onChange }: SavedAddressPickerProps) {
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  // Auto-apply runs at most once, and only into an untouched form, so
+  // anything the shopper typed (or cleared after applying) is kept.
+  const autoApplyAttempted = useRef(false);
+  const latest = useRef({ value, onChange });
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -39,6 +48,15 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
       cancelled = true;
     };
   }, [customerId]);
+
+  useEffect(() => {
+    if (autoApplyAttempted.current || addresses.length === 0) return;
+    autoApplyAttempted.current = true;
+    const fallback = pickDefaultSavedAddress(addresses);
+    if (fallback && isShippingFormUntouched(latest.current.value)) {
+      latest.current.onChange(applySavedAddress(fallback, latest.current.value));
+    }
+  }, [addresses]);
 
   if (addresses.length === 0) return null;
 
