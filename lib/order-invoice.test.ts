@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildInvoiceHtml, escapeHtml, invoiceSubtotal } from "./order-invoice";
+import {
+  buildInvoiceHtml,
+  escapeHtml,
+  invoiceAdjustment,
+  invoiceSubtotal,
+} from "./order-invoice";
 
 const order = {
   orderNumber: "EM-1001",
@@ -37,5 +42,26 @@ describe("buildInvoiceHtml", () => {
     });
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img");
+  });
+});
+
+describe("invoiceAdjustment", () => {
+  it("is null when the total equals the subtotal", () => {
+    expect(invoiceAdjustment(order)).toBeNull();
+    expect(buildInvoiceHtml(order)).not.toContain("other charges");
+  });
+
+  it("labels a higher total as charges and a lower one as discounts", () => {
+    expect(invoiceAdjustment({ ...order, totalAmount: 1350 })).toEqual({
+      label: "Shipping, tax & other charges",
+      amount: 100,
+    });
+    expect(invoiceAdjustment({ ...order, totalAmount: 1150 })).toEqual({
+      label: "Discounts & adjustments",
+      amount: -100,
+    });
+    expect(buildInvoiceHtml({ ...order, totalAmount: 1150 })).toContain(
+      "Discounts &amp; adjustments"
+    );
   });
 });
