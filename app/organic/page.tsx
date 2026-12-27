@@ -7,6 +7,8 @@ import Footer from "@/app/components/layout/Footer";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
+import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
+import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
 import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
@@ -16,9 +18,11 @@ function OrganicPageContent() {
   const searchParams = useSearchParams();
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
+  const minRating = parseRatingFilterParam(searchParams.get("rating"));
   const initialFilters: ProductFiltersState = {
     ...DEFAULT_PRODUCT_FILTERS,
     price: toFilterPriceRange(priceRange, DEFAULT_PRODUCT_FILTERS.price),
+    ratings: toFilterRatings(minRating),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
@@ -48,7 +52,8 @@ function OrganicPageContent() {
             Certified organic produce and pantry staples from vendors we trust.
           </p>
 
-          <PriceRangeChips pathname="/organic" activeRange={priceRange} sort={searchParams.get("sort")} />
+          <PriceRangeChips pathname="/organic" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} />
+            <RatingFilterChips pathname="/organic" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} />
 
           <ProductGrid
             category="Fresh Produce"
@@ -75,6 +80,6 @@ export default function OrganicPage() {
 
 function OrganicPageKeyed() {
   const searchParams = useSearchParams();
-  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}`;
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}`;
   return <OrganicPageContent key={bandKey} />;
 }
