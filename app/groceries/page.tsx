@@ -8,6 +8,8 @@ import Footer from "@/app/components/layout/Footer";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
+import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
+import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
@@ -28,9 +30,11 @@ function GroceriesPageContent() {
   const searchParams = useSearchParams();
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
+  const minRating = parseRatingFilterParam(searchParams.get("rating"));
   const initialFilters: ProductFiltersState = {
     ...DEFAULT_PRODUCT_FILTERS,
     price: toFilterPriceRange(priceRange, DEFAULT_PRODUCT_FILTERS.price),
+    ratings: toFilterRatings(minRating),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [activePill, setActivePill] = useState("all");
@@ -118,7 +122,8 @@ function GroceriesPageContent() {
 
           <div className="min-w-0 flex-1">
             <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl">Grocery Essentials</h1>
-            <PriceRangeChips pathname="/groceries" activeRange={priceRange} sort={searchParams.get("sort")} />
+            <PriceRangeChips pathname="/groceries" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} />
+            <RatingFilterChips pathname="/groceries" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} />
             <ProductGrid
               category="Fresh Produce"
               filters={filters}
@@ -146,6 +151,6 @@ export default function GroceriesPage() {
 
 function GroceriesPageKeyed() {
   const searchParams = useSearchParams();
-  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}`;
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}`;
   return <GroceriesPageContent key={bandKey} />;
 }
