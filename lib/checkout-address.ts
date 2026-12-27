@@ -74,3 +74,28 @@ export function savedAddressSummary(address: SavedAddressLike): string {
     .filter(Boolean)
     .join(", ");
 }
+
+/**
+ * True when the shopper has not typed anything into the address fields
+ * yet. Email and city are ignored: the email is kept across applies,
+ * and the city may be prefilled from the remembered delivery district
+ * without the shopper having touched the form. Only then may checkout
+ * auto-apply the default saved address — typed input is never
+ * overwritten.
+ */
+export function isShippingFormUntouched(current: ShippingLike): boolean {
+  return (
+    !current.fullName.trim() &&
+    !current.phone.trim() &&
+    !current.street.trim() &&
+    !current.state.trim() &&
+    !current.zipCode.trim()
+  );
+}
+
+/** The address checkout may auto-apply: the default one, if any. */
+export function pickDefaultSavedAddress<T extends SavedAddressLike>(
+  addresses: T[]
+): T | null {
+  return addresses.find((address) => address.isDefault) ?? null;
+}
