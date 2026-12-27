@@ -37,12 +37,19 @@ export default function CartPage() {
   const { items, subtotal, addItem } = useCart();
   const { toggle: toggleWishlist } = useWishlist();
   const [lastSaved, setLastSaved] = useState<{ item: CartItem; wasWishlisted: boolean } | null>(null);
+  const [lastRemoved, setLastRemoved] = useState<CartItem | null>(null);
 
   const undoSaveForLater = () => {
     if (!lastSaved) return;
     addItem(lastSaved.item.product, lastSaved.item.quantity, lastSaved.item.variantSelection ?? undefined);
     if (!lastSaved.wasWishlisted) toggleWishlist(lastSaved.item.product);
     setLastSaved(null);
+  };
+
+  const undoRemove = () => {
+    if (!lastRemoved) return;
+    addItem(lastRemoved.product, lastRemoved.quantity, lastRemoved.variantSelection ?? undefined);
+    setLastRemoved(null);
   };
   const { amountToFreeShipping, freeShippingProgress, hasFreeShipping } = getCartTotals(subtotal);
 
@@ -71,6 +78,20 @@ export default function CartPage() {
           </div>
         ) : null}
 
+        {lastRemoved ? (
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-container px-4 py-3 text-sm text-on-secondary-container" role="status">
+            <span>
+              Removed <span className="font-semibold">{lastRemoved.product.title}</span> from your cart.
+            </span>
+            <button type="button" onClick={undoRemove} className="flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Undo2 aria-hidden="true" className="h-4 w-4" /> Undo
+            </button>
+            <button type="button" aria-label="Dismiss" onClick={() => setLastRemoved(null)} className="ml-auto text-on-surface-variant hover:text-primary">
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
+
         {items.length === 0 ? (
           <EmptyCart />
         ) : (
@@ -92,7 +113,7 @@ export default function CartPage() {
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
             <div className="min-w-0 flex-1 space-y-4">
               {items.map((item) => (
-                <CartItemRow key={cartLineId(item)} item={item} onSavedForLater={(saved, wasWishlisted) => setLastSaved({ item: saved, wasWishlisted })} />
+                <CartItemRow key={cartLineId(item)} item={item} onSavedForLater={(saved, wasWishlisted) => { setLastRemoved(null); setLastSaved({ item: saved, wasWishlisted }); }} onRemoved={(removed) => { setLastSaved(null); setLastRemoved(removed); }} />
               ))}
 
               <RecommendedProducts excludeIds={items.map((item) => item.product.id)} />

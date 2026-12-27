@@ -13,9 +13,11 @@ type CartItemRowProps = {
   item: CartItem;
   /** Called after saving for later so the page can offer an undo. */
   onSavedForLater?: (item: CartItem, wasWishlisted: boolean) => void;
+  /** Called after a plain remove so the page can offer an undo. */
+  onRemoved?: (item: CartItem) => void;
 };
 
-export function CartItemRow({ item, onSavedForLater }: CartItemRowProps) {
+export function CartItemRow({ item, onSavedForLater, onRemoved }: CartItemRowProps) {
   const { removeItem, updateQuantity } = useCart();
   const { isWishlisted, toggle: toggleWishlist } = useWishlist();
   const { product, quantity } = item;
@@ -55,7 +57,10 @@ export function CartItemRow({ item, onSavedForLater }: CartItemRowProps) {
             <button
               type="button"
               aria-label={`Remove ${product.title} from cart`}
-              onClick={() => removeItem(lineId)}
+              onClick={() => {
+                removeItem(lineId);
+                onRemoved?.(item);
+              }}
               className="shrink-0 text-on-surface-variant transition-colors hover:text-red-600"
             >
               <Trash2 aria-hidden="true" className="h-4 w-4" />
