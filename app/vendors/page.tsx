@@ -8,11 +8,14 @@ import {
   countVerifiedVendors,
   DEFAULT_VENDOR_SORT,
   filterVerifiedVendors,
+  filterVendorsByMinRating,
   filterVendorsByQuery,
+  parseMinRatingParam,
   parseVendorSortOption,
   parseVerifiedOnlyParam,
   sortVendors,
   vendorResultSummary,
+  VENDOR_RATING_OPTIONS,
   VENDOR_SORT_OPTIONS,
 } from "@/lib/vendor-directory";
 
@@ -101,6 +104,7 @@ type VendorsPageProps = {
     q?: string | string[];
     sort?: string | string[];
     verified?: string | string[];
+    minRating?: string | string[];
   }>;
 };
 
@@ -117,13 +121,26 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
   }
   const sort = parseVendorSortOption(params.sort);
   const verifiedOnly = parseVerifiedOnlyParam(params.verified);
+  const minRating = parseMinRatingParam(params.minRating);
   const vendors = sortVendors(
-    filterVerifiedVendors(filterVendorsByQuery(allVendors, query), verifiedOnly),
+    filterVendorsByMinRating(
+      filterVerifiedVendors(filterVendorsByQuery(allVendors, query), verifiedOnly),
+      minRating
+    ),
     sort
   );
+  const ratingHref = (value: number) => {
+    const ratingParams = new URLSearchParams();
+    if (query) ratingParams.set("q", query);
+    if (sort !== DEFAULT_VENDOR_SORT) ratingParams.set("sort", sort);
+    if (verifiedOnly) ratingParams.set("verified", "1");
+    if (value) ratingParams.set("minRating", String(value));
+    return ratingParams.toString() ? `/vendors?${ratingParams.toString()}` : "/vendors";
+  };
   const verifiedToggleParams = new URLSearchParams();
   if (query) verifiedToggleParams.set("q", query);
   if (sort !== DEFAULT_VENDOR_SORT) verifiedToggleParams.set("sort", sort);
+  if (minRating) verifiedToggleParams.set("minRating", String(minRating));
   if (!verifiedOnly) verifiedToggleParams.set("verified", "1");
   const verifiedCount = countVerifiedVendors(
     filterVendorsByQuery(allVendors, query)
@@ -178,7 +195,7 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
           >
             Search
           </button>
-          {query || sort !== DEFAULT_VENDOR_SORT ? (
+          {query || sort !== DEFAULT_VENDOR_SORT || verifiedOnly || minRating ? (
             <Link
               href="/vendors"
               className="flex shrink-0 items-center rounded-full border border-outline-variant bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -188,7 +205,7 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
           ) : null}
         </form>
 
-        <div className="mb-4">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
           <Link
             href={verifiedToggleHref}
             aria-pressed={verifiedOnly}
@@ -200,10 +217,23 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
               {verifiedCount}
             </span>
           </Link>
+          <span className="ml-2 flex flex-wrap items-center gap-2" role="group" aria-label="Minimum vendor rating">
+            {VENDOR_RATING_OPTIONS.map((option) => (
+              <Link
+                key={option.value}
+                href={ratingHref(option.value)}
+                aria-pressed={minRating === option.value}
+                className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${minRating === option.value ? "bg-primary text-white" : "bg-white text-foreground hover:bg-surface"}`}
+              >
+                <Star aria-hidden="true" className="h-4 w-4" />
+                {option.label}
+              </Link>
+            ))}
+          </span>
         </div>
 
         <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
-          {vendorResultSummary({ shown: vendors.length, query, verifiedOnly })}
+          {vendorResultSummary({ shown: vendors.length, query, verifiedOnly, minRating })}
         </p>
 
         {vendors.length === 0 ? (
@@ -217,7 +247,9 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
             <p className="max-w-md text-base font-medium text-on-surface-variant">
               {query
                 ? `No vendors match "${query}". Try a different name or browse the full directory.`
-                : "No vendor shops are available right now. Browse the marketplace instead."}
+                : verifiedOnly || minRating
+                  ? "No vendors match these filters yet. Try a lower rating or browse the full directory."
+                  : "No vendor shops are available right now. Browse the marketplace instead."}
             </p>
             <span className="flex flex-wrap items-center justify-center gap-3">
               {query ? (
