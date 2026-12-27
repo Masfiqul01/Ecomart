@@ -25,6 +25,7 @@ import { pickBestValueId } from "@/lib/compare-value";
 import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { getStockUrgency } from "@/lib/stock-urgency";
+import { pricePerStandardUnit } from "@/lib/pack-size";
 import { useCart } from "@/app/context/CartContext";
 
 type LoadState =
@@ -157,6 +158,28 @@ export function ComparePageClient() {
   );
   const lowestPrice = Math.min(...products.map(getEffectivePrice));
   const highestRating = Math.max(...products.map((product) => product.rating));
+  // A per-unit hint is only comparable when at least two compared
+  // products parse to the same measure (both volume, both weight...).
+  const unitHints = new Map(
+    products.map((product) => [
+      product.id,
+      pricePerStandardUnit(getEffectivePrice(product), product.unit),
+    ])
+  );
+  const comparableMeasures = new Set(
+    [...unitHints.values()]
+      .filter((hint) => hint !== null)
+      .map((hint) => hint.measure)
+      .filter(
+        (measure, _index, all) =>
+          all.filter((candidate) => candidate === measure).length > 1
+      )
+  );
+  const unitHintLabel = (product: Product): string => {
+    const hint = unitHints.get(product.id);
+    if (!hint || !comparableMeasures.has(hint.measure)) return "—";
+    return `৳${hint.amount.toLocaleString("en-BD", { maximumFractionDigits: 2 })} ${hint.perLabel}`;
+  };
 
   const rows: {
     label: string;
@@ -217,6 +240,11 @@ export function ComparePageClient() {
       label: "Pack size",
       value: (product) => product.unit ?? "—",
       render: (product) => product.unit ?? "—",
+    },
+    {
+      label: "Price per unit",
+      value: unitHintLabel,
+      render: unitHintLabel,
     },
     {
       label: "Discount",
