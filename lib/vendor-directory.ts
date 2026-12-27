@@ -102,11 +102,43 @@ export function vendorResultSummary(options: {
   shown: number;
   query: string;
   verifiedOnly: boolean;
+  minRating?: number;
 }): string {
   const noun = options.shown === 1 ? "vendor" : "vendors";
   const verified = options.verifiedOnly ? "verified " : "";
+  const rated = options.minRating ? ` rated ${options.minRating.toFixed(1)}+` : "";
   if (options.query) {
-    return `${options.shown} ${verified}${noun} matching \u201C${options.query}\u201D`;
+    return `${options.shown} ${verified}${noun}${rated} matching \u201C${options.query}\u201D`;
   }
-  return `${options.shown} ${verified}vendor shop${options.shown === 1 ? "" : "s"} on EcoMarket`;
+  return `${options.shown} ${verified}vendor shop${options.shown === 1 ? "" : "s"}${rated} on EcoMarket`;
+}
+
+/** Rating floors offered as directory filter pills; 0 means any rating. */
+export const VENDOR_RATING_OPTIONS = [
+  { value: 0, label: "Any rating" },
+  { value: 4, label: "4.0 & up" },
+  { value: 4.5, label: "4.5 & up" },
+] as const;
+
+/**
+ * Parses the ?minRating= directory filter. Only the offered floors are
+ * honoured, so a hand-edited link can never produce a mystery filter
+ * state the pills cannot show or clear.
+ */
+export function parseMinRatingParam(
+  value: string | string[] | undefined
+): number {
+  const candidate = Number(Array.isArray(value) ? value[0] : value);
+  return VENDOR_RATING_OPTIONS.some((option) => option.value === candidate)
+    ? candidate
+    : 0;
+}
+
+/** Keeps vendors whose average rating meets the floor (0 keeps all). */
+export function filterVendorsByMinRating<T extends { avgRating: number }>(
+  vendors: T[],
+  minRating: number
+): T[] {
+  if (!minRating) return vendors;
+  return vendors.filter((vendor) => vendor.avgRating >= minRating);
 }
