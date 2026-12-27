@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   countVerifiedVendors,
   filterVerifiedVendors,
+  filterVendorsByMinRating,
   filterVendorsByQuery,
+  parseMinRatingParam,
   parseVendorSortOption,
   parseVerifiedOnlyParam,
   sortVendors,
@@ -105,5 +107,26 @@ describe("verified count and result summary", () => {
       .toContain("1 verified vendor matching");
     expect(vendorResultSummary({ shown: 5, query: "", verifiedOnly: false }))
       .toBe("5 vendor shops on EcoMarket");
+  });
+});
+
+describe("vendor minimum-rating filter", () => {
+  it("honours only the offered rating floors", () => {
+    expect(parseMinRatingParam("4")).toBe(4);
+    expect(parseMinRatingParam(["4.5"])).toBe(4.5);
+    expect(parseMinRatingParam("3.7")).toBe(0);
+    expect(parseMinRatingParam("bogus")).toBe(0);
+    expect(parseMinRatingParam(undefined)).toBe(0);
+  });
+
+  it("keeps vendors at or above the floor, everyone at zero", () => {
+    expect(filterVendorsByMinRating(vendors, 4.7).map((v) => v.shopName))
+      .toEqual(["PurePantry", "EcoTextiles"]);
+    expect(filterVendorsByMinRating(vendors, 0)).toHaveLength(3);
+  });
+
+  it("names the rating floor in the result line", () => {
+    expect(vendorResultSummary({ shown: 2, query: "", verifiedOnly: false, minRating: 4.5 }))
+      .toBe("2 vendor shops rated 4.5+ on EcoMarket");
   });
 });
