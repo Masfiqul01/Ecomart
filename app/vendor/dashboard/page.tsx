@@ -269,9 +269,10 @@ export default function VendorDashboardPage() {
                 <h2 className="text-lg font-semibold text-foreground">Revenue vs Sales</h2>
                 <p className="text-sm text-on-surface-variant">Performance analysis over time</p>
               </div>
-              <div className="flex rounded-full bg-surface-container p-1">
+              <div className="flex rounded-full bg-surface-container p-1" role="group" aria-label="Chart granularity">
                 <button
                   type="button"
+                  aria-pressed={granularity === "daily"}
                   onClick={() => setGranularity("daily")}
                   className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
                     granularity === "daily"
@@ -283,6 +284,7 @@ export default function VendorDashboardPage() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={granularity === "monthly"}
                   onClick={() => setGranularity("monthly")}
                   className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-all ${
                     granularity === "monthly"

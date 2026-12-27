@@ -554,6 +554,7 @@ export default function VendorOrdersPage() {
                     <button
                       key={tab.id}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => setActiveTab(tab.id)}
                       className={`relative min-w-fit px-6 py-4 text-sm font-medium transition-colors hover:bg-surface-container-low ${
                         isActive ? "font-bold text-primary" : "text-on-surface-variant"

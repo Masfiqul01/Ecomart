@@ -419,6 +419,7 @@ export default function VendorInventoryPage() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={lowStockOnly}
                     onClick={() => setLowStockOnly((prev) => !prev)}
                     className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                       lowStockOnly

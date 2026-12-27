@@ -307,6 +307,7 @@ export default function VendorCustomersPage() {
               <div className="relative flex gap-8 border-b border-outline-variant">
                 <button
                   type="button"
+                  aria-pressed={activeTab === "reviews"}
                   onClick={() => setActiveTab("reviews")}
                   className={`relative px-2 pb-3 text-sm transition-all ${
                     activeTab === "reviews" ? "font-bold text-primary" : "text-on-surface-variant hover:text-primary"
@@ -317,6 +318,7 @@ export default function VendorCustomersPage() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={activeTab === "messages"}
                   onClick={() => setActiveTab("messages")}
                   className={`relative px-2 pb-3 text-sm transition-all ${
                     activeTab === "messages" ? "font-bold text-primary" : "text-on-surface-variant hover:text-primary"
