@@ -8,6 +8,8 @@ import { ProductBreadcrumb } from "@/app/components/products/ProductBreadcrumb";
 import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
+import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
+import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
@@ -27,9 +29,11 @@ function ElectronicsPageContent() {
   const searchParams = useSearchParams();
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
+  const minRating = parseRatingFilterParam(searchParams.get("rating"));
   const initialFilters: ProductFiltersState = {
     ...INITIAL_FILTERS,
     price: toFilterPriceRange(priceRange, INITIAL_FILTERS.price),
+    ratings: toFilterRatings(minRating),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
@@ -72,7 +76,8 @@ function ElectronicsPageContent() {
           />
 
           <div className="min-w-0 flex-1">
-            <PriceRangeChips pathname="/electronics" activeRange={priceRange} sort={searchParams.get("sort")} />
+            <PriceRangeChips pathname="/electronics" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} />
+            <RatingFilterChips pathname="/electronics" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} />
             <ProductGrid category="Electronics" filters={filters} itemsPerPage={4}
               initialSort={initialSort}
               syncSortToUrl
@@ -96,6 +101,6 @@ export default function ElectronicsPage() {
 
 function ElectronicsPageKeyed() {
   const searchParams = useSearchParams();
-  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}`;
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}`;
   return <ElectronicsPageContent key={bandKey} />;
 }
