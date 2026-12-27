@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   applySavedAddress,
   isSavedAddressApplied,
+  isShippingFormUntouched,
+  pickDefaultSavedAddress,
   savedAddressSummary,
   sortSavedAddresses,
   type SavedAddressLike,
@@ -58,5 +60,26 @@ describe("savedAddressSummary", () => {
   it("joins street, city and postal code, skipping blanks", () => {
     expect(savedAddressSummary(home)).toBe("Road 5, Sonadanga, Khulna, 9100");
     expect(savedAddressSummary({ ...home, zipCode: " " })).toBe("Road 5, Sonadanga, Khulna");
+  });
+});
+
+describe("address auto-apply rules", () => {
+  it("treats a blank form as untouched, ignoring email and district city", () => {
+    expect(isShippingFormUntouched(blank)).toBe(true);
+    expect(isShippingFormUntouched({ ...blank, city: "Khulna" })).toBe(true);
+  });
+
+  it("treats any typed address field as touched", () => {
+    expect(isShippingFormUntouched({ ...blank, fullName: "M" })).toBe(false);
+    expect(isShippingFormUntouched({ ...blank, phone: "018" })).toBe(false);
+    expect(isShippingFormUntouched({ ...blank, street: "Road 5" })).toBe(false);
+    expect(isShippingFormUntouched({ ...blank, zipCode: "9100" })).toBe(false);
+    expect(isShippingFormUntouched({ ...blank, fullName: "   " })).toBe(true);
+  });
+
+  it("picks only the default address for auto-apply", () => {
+    expect(pickDefaultSavedAddress([home, office])?.id).toBe("2");
+    expect(pickDefaultSavedAddress([home])).toBeNull();
+    expect(pickDefaultSavedAddress([])).toBeNull();
   });
 });
