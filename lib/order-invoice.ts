@@ -42,6 +42,27 @@ export function invoiceSubtotal(order: InvoiceOrderLike): number {
   return order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 }
 
+/**
+ * Difference between the charged total and the item subtotal
+ * (shipping, tax and discounts combined). The order record does not
+ * carry those components separately, so the invoice shows one honest
+ * combined row instead of inventing a breakdown. Null when the total
+ * already equals the subtotal.
+ */
+export function invoiceAdjustment(
+  order: InvoiceOrderLike
+): { label: string; amount: number } | null {
+  const amount = Math.round((order.totalAmount - invoiceSubtotal(order)) * 100) / 100;
+  if (amount === 0) return null;
+  return {
+    label:
+      amount > 0
+        ? "Shipping, tax & other charges"
+        : "Discounts & adjustments",
+    amount,
+  };
+}
+
 export function buildInvoiceHtml(order: InvoiceOrderLike): string {
   const rows = order.items
     .map((item) => {
@@ -62,6 +83,7 @@ export function buildInvoiceHtml(order: InvoiceOrderLike): string {
 <tbody>${rows}</tbody>
 </table>
 <p style="text-align:right;margin-top:1rem">Subtotal: ${formatBDT(invoiceSubtotal(order))}</p>
+${(() => { const adjustment = invoiceAdjustment(order); return adjustment ? `<p style="text-align:right">${escapeHtml(adjustment.label)}: ${adjustment.amount < 0 ? "-" : ""}${formatBDT(Math.abs(adjustment.amount))}</p>` : ""; })()}
 <p style="text-align:right;font-size:1.1rem"><strong>Grand Total: ${formatBDT(order.totalAmount)}</strong></p>
 </body></html>`;
 }
