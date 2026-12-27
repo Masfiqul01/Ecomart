@@ -4,6 +4,36 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-27
+
+### Added
+
+- The vendors directory can filter by minimum rating
+  (`?minRating=4` / `4.5`) with shareable pills that compose with
+  search, sort and the verified-only toggle.
+- Removing a cart item now offers an Undo, matching save-for-later.
+- Flash deals keep sold-out deals visible but sorted last, with a
+  "Hide sold-out deals" toggle on the deals page.
+- Checkout auto-applies the default saved address when the shipping
+  form is untouched; anything typed is never overwritten.
+- The comparison table shows a price-per-unit hint (per 100ml /
+  100g / item) only when at least two pack sizes parse to the same
+  measure.
+- Groceries, organic and electronics pages gained rating quick-pick
+  chips linking to shareable `?rating=` URLs that preserve the sort
+  and price band.
+- Product pages gained a Print spec action with print CSS that
+  drops the site header and footer.
+
+### Fixed & accessibility
+
+- Order invoices now explain the difference between the item
+  subtotal and the charged total with one honest combined row
+  (shipping/tax/charges or discounts/adjustments).
+- Vendor dashboard chart toggle, inventory low-stock filter and
+  vendor order/customer tabs expose their pressed state to
+  assistive technology.
+
 ## 2026-12-26
 
 ### Added
