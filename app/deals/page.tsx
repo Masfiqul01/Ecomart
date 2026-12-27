@@ -12,6 +12,11 @@ import { FlashDealCard } from "@/app/components/deals/FlashDealCard";
 import { PromoCodeBanner } from "@/app/components/deals/PromoCodeBanner";
 import { CATEGORIES, type Product } from "@/data/products";
 import { getProducts } from "@/services/product.service";
+import {
+  countSoldOutDeals,
+  filterFlashDeals,
+  sortFlashDeals,
+} from "@/lib/flash-deal-sort";
 
 const ALL_DEALS = "All Deals";
 const CATEGORY_TABS = [ALL_DEALS, ...CATEGORIES];
@@ -21,16 +26,17 @@ export default function DealsPage() {
   const [dealProducts, setDealProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [hideSoldOut, setHideSoldOut] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     getProducts({ limit: 500 }).then((result) => {
       if (cancelled) return;
+      // Sold-out deals stay visible (sorted last) so shoppers can see
+      // what just sold through; the toggle below hides them on request.
       setDealProducts(
-        result.products
-          .filter((product) => product.discount > 0 && product.stock > 0)
-          .sort((a, b) => b.discount - a.discount || b.rating - a.rating)
+        sortFlashDeals(result.products.filter((product) => product.discount > 0))
       );
     }).catch((error: unknown) => {
       if (!cancelled) {
@@ -46,12 +52,17 @@ export default function DealsPage() {
     };
   }, []);
 
-  const visibleDeals = useMemo(
+  const categoryDeals = useMemo(
     () =>
       activeCategory === ALL_DEALS
         ? dealProducts
         : dealProducts.filter((product) => product.category === activeCategory),
     [dealProducts, activeCategory]
+  );
+  const soldOutCount = countSoldOutDeals(categoryDeals);
+  const visibleDeals = useMemo(
+    () => filterFlashDeals(categoryDeals, hideSoldOut),
+    [categoryDeals, hideSoldOut]
   );
 
   return (
@@ -119,6 +130,19 @@ export default function DealsPage() {
             </Link>
           </div>
 
+          {soldOutCount > 0 && !isLoading && !loadError ? (
+            <div className="mb-6">
+              <button
+                type="button"
+                aria-pressed={hideSoldOut}
+                onClick={() => setHideSoldOut((value) => !value)}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${hideSoldOut ? "bg-primary text-white" : "bg-white text-foreground shadow-sm hover:bg-surface"}`}
+              >
+                Hide sold-out deals ({soldOutCount})
+              </button>
+            </div>
+          ) : null}
+
           <div id="flash-sales" className="scroll-mt-24">
           {isLoading ? (
             <p role="status" className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
@@ -130,7 +154,9 @@ export default function DealsPage() {
             </p>
           ) : visibleDeals.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
-              No active deals in this category right now — check back soon.
+              {hideSoldOut && categoryDeals.length > 0
+                ? "Every deal in this category has sold out. Turn off \u201CHide sold-out deals\u201D to see them."
+                : "No active deals in this category right now — check back soon."}
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
