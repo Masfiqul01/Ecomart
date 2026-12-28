@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countVendorsAtRating,
   countVerifiedVendors,
   filterVerifiedVendors,
   filterVendorsByMinRating,
@@ -128,5 +129,14 @@ describe("vendor minimum-rating filter", () => {
   it("names the rating floor in the result line", () => {
     expect(vendorResultSummary({ shown: 2, query: "", verifiedOnly: false, minRating: 4.5 }))
       .toBe("2 vendor shops rated 4.5+ on EcoMarket");
+  });
+});
+
+describe("countVendorsAtRating", () => {
+  it("counts vendors at or above each floor", () => {
+    expect(countVendorsAtRating(vendors, 0)).toBe(3);
+    expect(countVendorsAtRating(vendors, 4.7)).toBe(2);
+    expect(countVendorsAtRating(vendors, 5)).toBe(0);
+    expect(countVendorsAtRating([], 4)).toBe(0);
   });
 });
