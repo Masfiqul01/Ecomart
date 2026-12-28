@@ -11,6 +11,7 @@ import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
 import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
 import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
+import { parseVendorFilterParam, toFilterVendors } from "@/lib/vendor-filter-url";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
 import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
@@ -34,6 +35,7 @@ function ElectronicsPageContent() {
     ...INITIAL_FILTERS,
     price: toFilterPriceRange(priceRange, INITIAL_FILTERS.price),
     ratings: toFilterRatings(minRating),
+    vendors: toFilterVendors(parseVendorFilterParam(searchParams.get("vendor"))),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
