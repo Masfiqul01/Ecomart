@@ -3,6 +3,7 @@ import {
   buildInvoiceHtml,
   escapeHtml,
   invoiceAdjustment,
+  invoiceStatusLine,
   invoiceSubtotal,
 } from "./order-invoice";
 
@@ -62,6 +63,26 @@ describe("invoiceAdjustment", () => {
     });
     expect(buildInvoiceHtml({ ...order, totalAmount: 1150 })).toContain(
       "Discounts &amp; adjustments"
+    );
+  });
+});
+
+describe("invoiceStatusLine", () => {
+  it("marks completed and current delivery steps", () => {
+    expect(invoiceStatusLine("shipped")).toBe(
+      "Order placed \u2713 \u2192 Processing \u2193 \u2192 In transit (current) \u2192 Delivered".replace("\u2193", "\u2713")
+    );
+    expect(invoiceStatusLine("pending")).toContain("Order placed (current)");
+  });
+
+  it("names exception statuses and passes unknown ones through", () => {
+    expect(invoiceStatusLine("cancelled")).toBe("Order cancelled");
+    expect(invoiceStatusLine("mystery")).toBe("mystery");
+  });
+
+  it("lands in the printed invoice HTML", () => {
+    expect(buildInvoiceHtml({ ...order, status: "processing" })).toContain(
+      "Processing (current)"
     );
   });
 });
