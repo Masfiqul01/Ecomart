@@ -85,3 +85,41 @@ export function pricePerStandardUnit(
     perLabel: pack.measure === "volume" ? "per 100ml" : "per 100g",
   };
 }
+
+export type PricePerUnitHint = {
+  measure: PackMeasure;
+  amount: number;
+  perLabel: string;
+};
+
+/**
+ * Id of the cheapest price-per-unit among compared products, but
+ * only when at least two hints share a measure (volume vs weight
+ * amounts are not comparable) and the cheapest is unique — a tie
+ * badges nobody rather than picking a winner arbitrarily.
+ */
+export function pickCheapestPricePerUnitId(
+  entries: { id: string; hint: PricePerUnitHint | null }[]
+): string | null {
+  const byMeasure = new Map<PackMeasure, { id: string; amount: number }[]>();
+  for (const entry of entries) {
+    if (!entry.hint) continue;
+    const group = byMeasure.get(entry.hint.measure) ?? [];
+    group.push({ id: entry.id, amount: entry.hint.amount });
+    byMeasure.set(entry.hint.measure, group);
+  }
+  let cheapest: { id: string; amount: number } | null = null;
+  let tied = false;
+  for (const group of byMeasure.values()) {
+    if (group.length < 2) continue;
+    for (const candidate of group) {
+      if (!cheapest || candidate.amount < cheapest.amount) {
+        cheapest = candidate;
+        tied = false;
+      } else if (candidate.amount === cheapest.amount) {
+        tied = true;
+      }
+    }
+  }
+  return cheapest && !tied ? cheapest.id : null;
+}
