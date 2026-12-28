@@ -10,6 +10,7 @@ import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { buildWishlistShareUrl } from "@/lib/wishlist-share";
 import { formatBDT } from "@/lib/currency";
+import { wishlistPriceDrop } from "@/lib/wishlist-price";
 
 type WishlistPageClientProps = {
   recommended: Product[];
@@ -22,7 +23,7 @@ const STOCK_BADGE = {
 } as const;
 
 export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
-  const { productIds, toggle } = useWishlist();
+  const { productIds, priceAtAdd, toggle } = useWishlist();
   const [items, setItems] = useState<Product[]>([]);
   const [removingIds, setRemovingIds] = useState<Set<string>>(new Set());
   const { addItem } = useCart();
@@ -153,6 +154,7 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
             const stockStatus = getStockStatus(product);
             const badge = STOCK_BADGE[stockStatus];
             const effectivePrice = getEffectivePrice(product);
+            const priceDrop = wishlistPriceDrop(priceAtAdd, product.id, effectivePrice);
             const outOfStock = stockStatus === "out-of-stock";
 
             return (
@@ -192,6 +194,12 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
                     {product.title}
                   </Link>
                   <p className="mb-4 text-lg font-bold text-primary">{formatBDT(effectivePrice)}</p>
+                  {priceDrop ? (
+                    <p className="mb-4 -mt-3 text-sm font-semibold text-primary" role="status">
+                      Price dropped {formatBDT(priceDrop.drop)} ({priceDrop.percent}%) since
+                      you saved it at {formatBDT(priceDrop.savedPrice)}.
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     disabled={outOfStock}
