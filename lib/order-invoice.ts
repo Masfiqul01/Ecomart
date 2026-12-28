@@ -8,6 +8,8 @@
 
 import { formatBDT } from "./currency";
 import { formatVariantSelection, type VariantSelection } from "./variant-selection";
+import { getOrderTimeline } from "./order-timeline";
+import type { OrderStatus } from "@/services/order.service";
 
 export type InvoiceOrderLike = {
   orderNumber: string;
@@ -63,6 +65,38 @@ export function invoiceAdjustment(
   };
 }
 
+const KNOWN_STATUSES: OrderStatus[] = [
+  "pending",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "refunded",
+  "return_requested",
+  "returned",
+];
+
+/**
+ * One-line delivery progress for the printed invoice, reusing the
+ * account timeline model: completed/current steps are marked, and
+ * exception statuses say so in words instead of showing progress.
+ * Unknown statuses fall back to the raw status text.
+ */
+export function invoiceStatusLine(status: string): string {
+  if (!KNOWN_STATUSES.includes(status as OrderStatus)) return status;
+  const timeline = getOrderTimeline(status as OrderStatus);
+  if (timeline.exception) return timeline.exception.label;
+  return timeline.steps
+    .map((step) =>
+      step.state === "complete"
+        ? `${step.label} \u2713`
+        : step.state === "current"
+          ? `${step.label} (current)`
+          : step.label
+    )
+    .join(" \u2192 ");
+}
+
 export function buildInvoiceHtml(order: InvoiceOrderLike): string {
   const rows = order.items
     .map((item) => {
@@ -77,7 +111,7 @@ export function buildInvoiceHtml(order: InvoiceOrderLike): string {
 </head><body>
 <h1>EcoMarket</h1>
 <h2>Invoice</h2>
-<p><strong>Order #${escapeHtml(order.orderNumber)}</strong><br/><span class="meta">Placed on ${escapeHtml(formatInvoiceDate(order.placedAt))} · Status: ${escapeHtml(order.status)}</span></p>
+<p><strong>Order #${escapeHtml(order.orderNumber)}</strong><br/><span class="meta">Placed on ${escapeHtml(formatInvoiceDate(order.placedAt))} · Status: ${escapeHtml(invoiceStatusLine(order.status))}</span></p>
 <table>
 <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
 <tbody>${rows}</tbody>
