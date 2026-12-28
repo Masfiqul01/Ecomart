@@ -25,7 +25,7 @@ import { pickBestValueId } from "@/lib/compare-value";
 import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { getStockUrgency } from "@/lib/stock-urgency";
-import { pricePerStandardUnit } from "@/lib/pack-size";
+import { pickCheapestPricePerUnitIds, pricePerStandardUnit } from "@/lib/pack-size";
 import { useCart } from "@/app/context/CartContext";
 
 type LoadState =
@@ -175,6 +175,11 @@ export function ComparePageClient() {
           all.filter((candidate) => candidate === measure).length > 1
       )
   );
+  const cheapestUnitIds = new Set(
+    pickCheapestPricePerUnitIds(
+      products.map((product) => ({ id: product.id, hint: unitHints.get(product.id) ?? null }))
+    )
+  );
   const unitHintLabel = (product: Product): string => {
     const hint = unitHints.get(product.id);
     if (!hint || !comparableMeasures.has(hint.measure)) return "—";
@@ -244,7 +249,16 @@ export function ComparePageClient() {
     {
       label: "Price per unit",
       value: unitHintLabel,
-      render: unitHintLabel,
+      render: (product) => (
+        <span className="flex flex-wrap items-center gap-2">
+          <span>{unitHintLabel(product)}</span>
+          {cheapestUnitIds.has(product.id) && (
+            <span className="rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-bold text-primary">
+              Cheapest per unit
+            </span>
+          )}
+        </span>
+      ),
     },
     {
       label: "Discount",
