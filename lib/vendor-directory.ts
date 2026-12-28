@@ -142,3 +142,16 @@ export function filterVendorsByMinRating<T extends { avgRating: number }>(
   if (!minRating) return vendors;
   return vendors.filter((vendor) => vendor.avgRating >= minRating);
 }
+
+/**
+ * How many vendors meet a rating floor, for the count badge on each
+ * rating pill — same query-scoped basis as the verified count, so
+ * the pills never promise more vendors than the search can show.
+ */
+export function countVendorsAtRating<T extends { avgRating: number }>(
+  vendors: T[],
+  minRating: number
+): number {
+  if (!minRating) return vendors.length;
+  return vendors.filter((vendor) => vendor.avgRating >= minRating).length;
+}
