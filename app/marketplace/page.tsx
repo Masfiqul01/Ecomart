@@ -13,6 +13,12 @@ import {
   parsePriceRangeParams,
   PRICE_RANGE_CHIPS,
 } from "@/lib/price-range-url";
+import {
+  buildMarketplaceRatingHref,
+  parseRatingFilterParam,
+  RATING_FILTER_OPTIONS,
+  toFilterRatings,
+} from "@/lib/rating-filter-url";
 
 type MarketplacePageProps = {
   searchParams: Promise<{
@@ -21,6 +27,7 @@ type MarketplacePageProps = {
     sort?: string | string[];
     min?: string | string[];
     max?: string | string[];
+    rating?: string | string[];
   }>;
 };
 
@@ -63,20 +70,24 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
   const category: ProductCategory | undefined = CATEGORIES.find((item) => item === requestedCategory);
   const sort = parseSortOption(params.sort);
   const priceRange = parsePriceRangeParams(params.min, params.max);
-  const priceFilters = hasPriceRange(priceRange)
-    ? {
-        categories: [],
-        vendors: [],
-        ratings: [],
-        price: { min: priceRange.min ?? 0, max: priceRange.max ?? 999999999 },
-      }
-    : undefined;
+  const minRating = parseRatingFilterParam(params.rating);
+  const priceFilters =
+    hasPriceRange(priceRange) || minRating
+      ? {
+          categories: [],
+          vendors: [],
+          ratings: toFilterRatings(minRating),
+          price: { min: priceRange.min ?? 0, max: priceRange.max ?? 999999999 },
+        }
+      : undefined;
   const sortSuffix = sort === DEFAULT_SORT ? "" : `&sort=${sort}`;
   const priceQuery = buildPriceRangeQuery(priceRange);
   const priceSuffix = priceQuery ? `&${priceQuery}` : "";
+  const ratingSuffix = minRating ? `&rating=${minRating}` : "";
   const allProductsParams = [
     ...(sort === DEFAULT_SORT ? [] : [`sort=${sort}`]),
     ...(priceQuery ? [priceQuery] : []),
+    ...(minRating ? [`rating=${minRating}`] : []),
   ].join("&");
 
   return (
@@ -103,7 +114,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           {CATEGORIES.map((item) => (
             <Link
               key={item}
-              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}${priceSuffix}`}
+              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}${priceSuffix}${ratingSuffix}`}
               aria-current={category === item ? "page" : undefined}
               className={`rounded-full px-4 py-2 text-sm font-semibold ${category === item ? "bg-primary text-white" : "bg-white text-foreground"}`}
             >
@@ -120,6 +131,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
             const href = `/marketplace?${[
               ...(category ? [`category=${encodeURIComponent(category)}`] : []),
               ...(sort === DEFAULT_SORT ? [] : [`sort=${sort}`]),
+              ...(minRating ? [`rating=${minRating}`] : []),
               chipQuery,
             ].join("&")}`;
             return (
@@ -135,14 +147,41 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           })}
         </nav>
 
-        {priceFilters ? (
+        <nav aria-label="Shop by rating" className="mb-6 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold text-on-surface-variant">Rating:</span>
+          {RATING_FILTER_OPTIONS.map((option) => {
+            const active = minRating === option.value;
+            return (
+              <Link
+                key={option.value}
+                href={buildMarketplaceRatingHref(
+                  option.value,
+                  {
+                    search: search || undefined,
+                    category,
+                    sort,
+                    min: firstValue(params.min),
+                    max: firstValue(params.max),
+                  },
+                  DEFAULT_SORT
+                )}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? "bg-primary text-white" : "bg-white text-foreground hover:bg-surface"}`}
+              >
+                {option.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {hasPriceRange(priceRange) ? (
           <p className="mb-6 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant" aria-live="polite">
             <span>
               Showing products priced{" "}
               <span className="font-semibold text-foreground">{formatPriceRange(priceRange)}</span>
             </span>
             <Link
-              href={category ? `/marketplace?category=${encodeURIComponent(category)}` : "/marketplace"}
+              href={buildMarketplaceRatingHref(minRating, { search: search || undefined, category, sort }, DEFAULT_SORT)}
               className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Clear price filter
