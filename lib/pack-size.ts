@@ -93,14 +93,15 @@ export type PricePerUnitHint = {
 };
 
 /**
- * Id of the cheapest price-per-unit among compared products, but
- * only when at least two hints share a measure (volume vs weight
- * amounts are not comparable) and the cheapest is unique — a tie
- * badges nobody rather than picking a winner arbitrarily.
+ * Ids of the cheapest price-per-unit per comparable measure among
+ * compared products. A measure only counts when at least two hints
+ * share it (volume vs weight amounts are not comparable), and a tie
+ * within a measure badges nobody rather than picking a winner
+ * arbitrarily.
  */
-export function pickCheapestPricePerUnitId(
+export function pickCheapestPricePerUnitIds(
   entries: { id: string; hint: PricePerUnitHint | null }[]
-): string | null {
+): string[] {
   const byMeasure = new Map<PackMeasure, { id: string; amount: number }[]>();
   for (const entry of entries) {
     if (!entry.hint) continue;
@@ -108,18 +109,12 @@ export function pickCheapestPricePerUnitId(
     group.push({ id: entry.id, amount: entry.hint.amount });
     byMeasure.set(entry.hint.measure, group);
   }
-  let cheapest: { id: string; amount: number } | null = null;
-  let tied = false;
+  const cheapestIds: string[] = [];
   for (const group of byMeasure.values()) {
     if (group.length < 2) continue;
-    for (const candidate of group) {
-      if (!cheapest || candidate.amount < cheapest.amount) {
-        cheapest = candidate;
-        tied = false;
-      } else if (candidate.amount === cheapest.amount) {
-        tied = true;
-      }
-    }
+    const min = Math.min(...group.map((candidate) => candidate.amount));
+    const winners = group.filter((candidate) => candidate.amount === min);
+    if (winners.length === 1) cheapestIds.push(winners[0].id);
   }
-  return cheapest && !tied ? cheapest.id : null;
+  return cheapestIds;
 }
