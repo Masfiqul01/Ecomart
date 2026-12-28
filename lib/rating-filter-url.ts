@@ -48,3 +48,30 @@ export function buildCategoryRatingHref(
   const query = params.toString();
   return query ? `${pathname}?${query}` : pathname;
 }
+
+/**
+ * Marketplace link carrying a rating floor while preserving the
+ * current search, category, sort and price band, so the rating
+ * chips compose with the category and price links already there.
+ */
+export function buildMarketplaceRatingHref(
+  minRating: number,
+  current: {
+    search?: string;
+    category?: string;
+    sort?: string | null;
+    min?: string | null;
+    max?: string | null;
+  },
+  defaultSort?: string
+): string {
+  const params = new URLSearchParams();
+  if (current.search) params.set("search", current.search);
+  if (current.category) params.set("category", current.category);
+  if (current.sort && current.sort !== defaultSort) params.set("sort", current.sort);
+  if (current.min) params.set("min", current.min);
+  if (current.max) params.set("max", current.max);
+  if (minRating) params.set("rating", String(minRating));
+  const query = params.toString();
+  return query ? `/marketplace?${query}` : "/marketplace";
+}
