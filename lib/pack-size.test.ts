@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePackSize, pricePerStandardUnit } from "./pack-size";
+import { parsePackSize, pickCheapestPricePerUnitIds, pricePerStandardUnit } from "./pack-size";
 
 describe("parsePackSize", () => {
   it("parses volume and weight with unit conversion", () => {
@@ -33,5 +33,49 @@ describe("pricePerStandardUnit", () => {
     });
     expect(pricePerStandardUnit(300, "3-pack")?.amount).toBe(100);
     expect(pricePerStandardUnit(100, "1 mug")).toBeNull();
+  });
+});
+
+describe("pickCheapestPricePerUnitIds", () => {
+  const hint = (measure: "volume" | "weight", amount: number) => ({
+    measure,
+    amount,
+    perLabel: measure === "volume" ? "per 100ml" : "per 100g",
+  });
+
+  it("badges the unique cheapest within a comparable measure", () => {
+    expect(
+      pickCheapestPricePerUnitIds([
+        { id: "a", hint: hint("volume", 40) },
+        { id: "b", hint: hint("volume", 35) },
+        { id: "c", hint: null },
+      ])
+    ).toEqual(["b"]);
+  });
+
+  it("never compares across measures or badges a tie", () => {
+    expect(
+      pickCheapestPricePerUnitIds([
+        { id: "a", hint: hint("volume", 40) },
+        { id: "b", hint: hint("weight", 10) },
+      ])
+    ).toEqual([]);
+    expect(
+      pickCheapestPricePerUnitIds([
+        { id: "a", hint: hint("weight", 10) },
+        { id: "b", hint: hint("weight", 10) },
+      ])
+    ).toEqual([]);
+  });
+
+  it("badges one winner per measure group", () => {
+    expect(
+      pickCheapestPricePerUnitIds([
+        { id: "a", hint: hint("volume", 40) },
+        { id: "b", hint: hint("volume", 35) },
+        { id: "c", hint: hint("weight", 10) },
+        { id: "d", hint: hint("weight", 12) },
+      ]).sort()
+    ).toEqual(["b", "c"]);
   });
 });
