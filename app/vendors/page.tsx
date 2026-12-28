@@ -5,6 +5,7 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
 import {
+  countVendorsAtRating,
   countVerifiedVendors,
   DEFAULT_VENDOR_SORT,
   filterVerifiedVendors,
@@ -227,6 +228,9 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
               >
                 <Star aria-hidden="true" className="h-4 w-4" />
                 {option.label}
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${minRating === option.value ? "bg-white text-primary" : "bg-secondary-container text-primary"}`}>
+                  {countVendorsAtRating(filterVendorsByQuery(allVendors, query), option.value)}
+                </span>
               </Link>
             ))}
           </span>
