@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCategoryRatingHref,
+  buildMarketplaceRatingHref,
   parseRatingFilterParam,
   toFilterRatings,
 } from "./rating-filter-url";
@@ -31,5 +32,21 @@ describe("buildCategoryRatingHref", () => {
   it("omits the default sort and a zero floor", () => {
     expect(buildCategoryRatingHref("/organic", 0, { sort: "featured" }, "featured"))
       .toBe("/organic");
+  });
+});
+
+describe("buildMarketplaceRatingHref", () => {
+  it("preserves search, category, sort and price band", () => {
+    expect(
+      buildMarketplaceRatingHref(
+        4,
+        { search: "rice", category: "Fresh Produce", sort: "price-asc", min: "100", max: "500" },
+        "featured"
+      )
+    ).toBe("/marketplace?search=rice&category=Fresh+Produce&sort=price-asc&min=100&max=500&rating=4");
+  });
+
+  it("omits the default sort and a zero floor", () => {
+    expect(buildMarketplaceRatingHref(0, { sort: "featured" }, "featured")).toBe("/marketplace");
   });
 });
