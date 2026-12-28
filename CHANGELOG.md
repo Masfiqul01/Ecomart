@@ -4,6 +4,33 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-28
+
+### Added
+
+- Groceries, organic and electronics pages accept shareable
+  `?vendor=` links that seed the sidebar vendor filter.
+- The marketplace gained rating quick-pick chips linking to
+  shareable `?rating=` URLs that compose with search, category,
+  sort and price band.
+- Vendor directory rating pills show how many vendors meet each
+  floor for the current search.
+- The comparison table badges the cheapest price per unit within
+  each comparable pack-size measure.
+- Checkout now says when the default saved address was prefilled.
+- Printed order invoices show delivery progress steps instead of
+  the raw status.
+- Wishlist items saved on this device remember their price at
+  saving and badge a later price drop.
+
+### Fixed & accessibility
+
+- Cart Undo banners auto-dismiss after 10 seconds, pausing while
+  hovered or keyboard-focused.
+- Admin panel tabs, revenue range toggle and notifications button
+  expose pressed/expanded state; vendor approve/reject icon
+  buttons name the vendor.
+
 ## 2026-12-27
 
 ### Added
