@@ -30,6 +30,7 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
   // Auto-apply runs at most once, and only into an untouched form, so
   // anything the shopper typed (or cleared after applying) is kept.
   const autoApplyAttempted = useRef(false);
+  const [autoAppliedLabel, setAutoAppliedLabel] = useState<string | null>(null);
   const latest = useRef({ value, onChange });
   useEffect(() => {
     latest.current = { value, onChange };
@@ -55,6 +56,7 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
     const fallback = pickDefaultSavedAddress(addresses);
     if (fallback && isShippingFormUntouched(latest.current.value)) {
       latest.current.onChange(applySavedAddress(fallback, latest.current.value));
+      setAutoAppliedLabel(fallback.label);
     }
   }, [addresses]);
 
@@ -63,6 +65,12 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-on-surface-variant">Use a saved address</p>
+      {autoAppliedLabel ? (
+        <p className="text-sm text-on-surface-variant" role="status">
+          Your default address ({autoAppliedLabel}) was filled in for you — pick another
+          saved address or edit the form below to change it.
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Saved addresses">
         {addresses.map((address) => {
           const applied = isSavedAddressApplied(address, value);
@@ -71,7 +79,7 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
               key={address.id}
               type="button"
               aria-pressed={applied}
-              onClick={() => onChange(applySavedAddress(address, value))}
+              onClick={() => { setAutoAppliedLabel(null); onChange(applySavedAddress(address, value)); }}
               className={`rounded-xl border bg-white p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 applied
                   ? "border-primary ring-1 ring-primary"
