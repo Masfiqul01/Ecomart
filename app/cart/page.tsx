@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingCart, Undo2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import { CartItemRow } from "@/app/components/cart/CartItemRow";
@@ -38,6 +38,26 @@ export default function CartPage() {
   const { toggle: toggleWishlist } = useWishlist();
   const [lastSaved, setLastSaved] = useState<{ item: CartItem; wasWishlisted: boolean } | null>(null);
   const [lastRemoved, setLastRemoved] = useState<CartItem | null>(null);
+  // Undo banners auto-dismiss after 10s, but never while the shopper
+  // is hovering or keyboard-focused inside one — the timer restarts
+  // when they leave, so undo is never yanked away mid-reach.
+  const [undoPaused, setUndoPaused] = useState(false);
+  useEffect(() => {
+    if (!lastSaved || undoPaused) return;
+    const timer = window.setTimeout(() => setLastSaved(null), 10000);
+    return () => window.clearTimeout(timer);
+  }, [lastSaved, undoPaused]);
+  useEffect(() => {
+    if (!lastRemoved || undoPaused) return;
+    const timer = window.setTimeout(() => setLastRemoved(null), 10000);
+    return () => window.clearTimeout(timer);
+  }, [lastRemoved, undoPaused]);
+  const undoBannerHandlers = {
+    onMouseEnter: () => setUndoPaused(true),
+    onMouseLeave: () => setUndoPaused(false),
+    onFocus: () => setUndoPaused(true),
+    onBlur: () => setUndoPaused(false),
+  };
 
   const undoSaveForLater = () => {
     if (!lastSaved) return;
@@ -65,7 +85,7 @@ export default function CartPage() {
         </header>
 
         {lastSaved ? (
-          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-container px-4 py-3 text-sm text-on-secondary-container" role="status">
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-container px-4 py-3 text-sm text-on-secondary-container" role="status" {...undoBannerHandlers}>
             <span>
               Saved <span className="font-semibold">{lastSaved.item.product.title}</span> for later.
             </span>
@@ -79,7 +99,7 @@ export default function CartPage() {
         ) : null}
 
         {lastRemoved ? (
-          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-container px-4 py-3 text-sm text-on-secondary-container" role="status">
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-container px-4 py-3 text-sm text-on-secondary-container" role="status" {...undoBannerHandlers}>
             <span>
               Removed <span className="font-semibold">{lastRemoved.product.title}</span> from your cart.
             </span>
