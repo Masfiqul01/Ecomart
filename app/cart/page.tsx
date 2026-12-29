@@ -92,6 +92,9 @@ export default function CartPage() {
             <button type="button" onClick={undoSaveForLater} className="flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Undo2 aria-hidden="true" className="h-4 w-4" /> Undo
             </button>
+            <span className="text-xs text-on-surface-variant">
+              {undoPaused ? "Auto-dismiss paused while you are here." : "This message auto-dismisses in 10 seconds."}
+            </span>
             <button type="button" aria-label="Dismiss" onClick={() => setLastSaved(null)} className="ml-auto text-on-surface-variant hover:text-primary">
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -106,6 +109,9 @@ export default function CartPage() {
             <button type="button" onClick={undoRemove} className="flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Undo2 aria-hidden="true" className="h-4 w-4" /> Undo
             </button>
+            <span className="text-xs text-on-surface-variant">
+              {undoPaused ? "Auto-dismiss paused while you are here." : "This message auto-dismisses in 10 seconds."}
+            </span>
             <button type="button" aria-label="Dismiss" onClick={() => setLastRemoved(null)} className="ml-auto text-on-surface-variant hover:text-primary">
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
