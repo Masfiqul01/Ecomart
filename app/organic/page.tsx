@@ -8,6 +8,7 @@ import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
 import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
+import { VendorFilterChips } from "@/app/components/products/VendorFilterChips";
 import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { parseVendorFilterParam, toFilterVendors } from "@/lib/vendor-filter-url";
@@ -56,6 +57,7 @@ function OrganicPageContent() {
           </p>
 
           <PriceRangeChips pathname="/organic" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
+            <VendorFilterChips pathname="/organic" options={vendorOptions} activeVendor={vendorId} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} rating={minRating} />
             <RatingFilterChips pathname="/organic" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
 
           <ProductGrid
@@ -83,6 +85,6 @@ export default function OrganicPage() {
 
 function OrganicPageKeyed() {
   const searchParams = useSearchParams();
-  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}`;
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}-${searchParams.get("vendor") ?? ""}`;
   return <OrganicPageContent key={bandKey} />;
 }
