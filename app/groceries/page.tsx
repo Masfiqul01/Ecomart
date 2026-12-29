@@ -9,6 +9,7 @@ import ProductFilters from "@/app/components/products/ProductFilters";
 import ProductGrid from "@/app/components/products/ProductGrid";
 import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
 import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
+import { VendorFilterChips } from "@/app/components/products/VendorFilterChips";
 import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { parseVendorFilterParam, toFilterVendors } from "@/lib/vendor-filter-url";
@@ -126,6 +127,7 @@ function GroceriesPageContent() {
           <div className="min-w-0 flex-1">
             <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl">Grocery Essentials</h1>
             <PriceRangeChips pathname="/groceries" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
+            <VendorFilterChips pathname="/groceries" options={vendorOptions} activeVendor={vendorId} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} rating={minRating} />
             <RatingFilterChips pathname="/groceries" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
             <ProductGrid
               category="Fresh Produce"
@@ -154,6 +156,6 @@ export default function GroceriesPage() {
 
 function GroceriesPageKeyed() {
   const searchParams = useSearchParams();
-  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}`;
+  const bandKey = `${searchParams.get("min") ?? ""}-${searchParams.get("max") ?? ""}-${searchParams.get("rating") ?? ""}-${searchParams.get("vendor") ?? ""}`;
   return <GroceriesPageContent key={bandKey} />;
 }
