@@ -189,11 +189,14 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: "easeOut", delay: 0.1 }}
           className="mx-auto mt-12 w-full max-w-7xl px-4 sm:px-6"
+          data-print-hidden
         >
           <RelatedProducts products={relatedProducts} />
         </motion.div>
 
-        <RecentlyViewedProducts excludeProductId={product.id} />
+        <div data-print-hidden>
+          <RecentlyViewedProducts excludeProductId={product.id} />
+        </div>
       </main>
 
       {/* Sticky mobile Add to Cart bar */}

@@ -3,6 +3,7 @@ import { getEffectivePrice, getStockStatus } from "@/services/product.service";
 import { getDeliveryEstimate } from "@/lib/delivery-estimate";
 import { getStockUrgency } from "@/lib/stock-urgency";
 import { DeliveryEstimator } from "./DeliveryEstimator";
+import { getSiteUrl } from "@/lib/site-url";
 import type { ProductDetail, StockStatus } from "@/app/types/product";
 
 type ProductInfoProps = {
@@ -32,6 +33,17 @@ export function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{product.title}</h1>
+
+      {/* Print spec header: the paper copy names the seller, the
+          delivery estimate and where the live listing lives. */}
+      <p className="hidden text-sm text-on-surface-variant print:block">
+        Sold by {product.vendor}
+        {stockStatus !== "out-of-stock"
+          ? ` · Estimated delivery: ${getDeliveryEstimate().label}`
+          : " · Out of stock"}
+        {" · "}
+        {getSiteUrl()}/product/{product.slug}
+      </p>
 
       <div className="flex items-center gap-2 text-sm">
         <div className="flex items-center gap-1">
@@ -66,7 +78,11 @@ export function ProductInfo({ product }: ProductInfoProps) {
         </p>
       )}
 
-      {stockStatus !== "out-of-stock" && <DeliveryEstimator subtotal={effectivePrice} />}
+      {stockStatus !== "out-of-stock" && (
+        <div data-print-hidden>
+          <DeliveryEstimator subtotal={effectivePrice} />
+        </div>
+      )}
 
       {product.shortDescription && (
         <p className="text-base text-on-surface-variant">{product.shortDescription}</p>
