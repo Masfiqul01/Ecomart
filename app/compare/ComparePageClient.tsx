@@ -25,7 +25,11 @@ import { pickBestValueId } from "@/lib/compare-value";
 import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { getStockUrgency } from "@/lib/stock-urgency";
-import { pickCheapestPricePerUnitIds, pricePerStandardUnit } from "@/lib/pack-size";
+import {
+  cheapestPerUnitSavings,
+  pickCheapestPricePerUnitIds,
+  pricePerStandardUnit,
+} from "@/lib/pack-size";
 import { useCart } from "@/app/context/CartContext";
 
 type LoadState =
@@ -180,6 +184,9 @@ export function ComparePageClient() {
       products.map((product) => ({ id: product.id, hint: unitHints.get(product.id) ?? null }))
     )
   );
+  const unitSavings = cheapestPerUnitSavings(
+    products.map((product) => ({ id: product.id, hint: unitHints.get(product.id) ?? null }))
+  );
   const unitHintLabel = (product: Product): string => {
     const hint = unitHints.get(product.id);
     if (!hint || !comparableMeasures.has(hint.measure)) return "—";
@@ -255,6 +262,9 @@ export function ComparePageClient() {
           {cheapestUnitIds.has(product.id) && (
             <span className="rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-bold text-primary">
               Cheapest per unit
+              {unitSavings.get(product.id)
+                ? ` · saves ৳${unitSavings.get(product.id)!.saved.toLocaleString("en-BD", { maximumFractionDigits: 2 })} ${unitSavings.get(product.id)!.perLabel} (${unitSavings.get(product.id)!.percent}% less)`
+                : ""}
             </span>
           )}
         </span>
