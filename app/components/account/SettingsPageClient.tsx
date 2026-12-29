@@ -271,7 +271,7 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 aria-label="Change profile photo"
-                className="absolute bottom-0 right-0 rounded-full bg-primary p-2 text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
+                className="absolute bottom-0 right-0 rounded-full bg-primary p-2 text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-95"
               >
                 <Camera aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -346,8 +346,9 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
                 <button
                   type="button"
                   aria-label={showCurrentPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showCurrentPassword}
                   onClick={() => setShowCurrentPassword((value) => !value)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant transition-colors hover:text-primary"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {showCurrentPassword ? (
                     <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -411,7 +412,7 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
                     }
                     className="peer sr-only"
                   />
-                  <div className="peer h-6 w-11 rounded-full bg-outline-variant transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full" />
+                  <div className="peer h-6 w-11 rounded-full bg-outline-variant transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary peer-checked:after:translate-x-full peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2" />
                 </div>
               </label>
             ))}
