@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { Store } from "lucide-react";
+import { buildCategoryVendorHref } from "@/lib/vendor-filter-url";
+import { DEFAULT_SORT } from "@/services/product.service";
+import type { VendorOption } from "./filters/types";
+
+type VendorFilterChipsProps = {
+  /** Category page the chips link back to, e.g. "/groceries". */
+  pathname: string;
+  /** Vendors selling in this category, from the sidebar options. */
+  options: VendorOption[];
+  /** Vendor id currently in the URL, if any. */
+  activeVendor?: string | null;
+  /** Current URL params preserved across chip links. */
+  sort?: string | null;
+  min?: string | null;
+  max?: string | null;
+  rating?: number;
+};
+
+/**
+ * Quick-pick vendor chips for category pages: plain links to
+ * shareable ?vendor= URLs (the seed the sidebar filter already
+ * honours), so a shopper can jump to one seller without opening
+ * the filter drawer. Hidden until at least two vendors are known,
+ * since a single-vendor row would offer no real choice.
+ */
+export function VendorFilterChips({
+  pathname,
+  options,
+  activeVendor,
+  sort,
+  min,
+  max,
+  rating,
+}: VendorFilterChipsProps) {
+  if (options.length < 2 && !activeVendor) return null;
+  const current = { sort, min, max, rating };
+  const chipClass = (active: boolean) =>
+    `inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+      active ? "bg-primary text-white" : "bg-white text-foreground hover:bg-surface"
+    }`;
+  return (
+    <div className="mb-6">
+      <nav aria-label="Shop by vendor" className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-semibold text-on-surface-variant">Vendor:</span>
+        <Link
+          href={buildCategoryVendorHref(pathname, null, current, DEFAULT_SORT)}
+          aria-current={!activeVendor ? "page" : undefined}
+          className={chipClass(!activeVendor)}
+        >
+          All vendors
+        </Link>
+        {options.map((option) => {
+          const active = activeVendor === option.id;
+          return (
+            <Link
+              key={option.id}
+              href={buildCategoryVendorHref(pathname, option.id, current, DEFAULT_SORT)}
+              aria-current={active ? "page" : undefined}
+              className={chipClass(active)}
+            >
+              <Store aria-hidden="true" className="h-3.5 w-3.5" />
+              {option.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
