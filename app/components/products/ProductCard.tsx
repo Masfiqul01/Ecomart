@@ -11,6 +11,7 @@ import { getCartLineId, normalizeVariantSelection } from "@/lib/variant-selectio
 import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice } from "@/services/product.service";
 import { getStockUrgency } from "@/lib/stock-urgency";
+import { wishlistPriceDrop } from "@/lib/wishlist-price";
 import { trackRecentlyViewedProduct } from "@/services/recently-viewed.service";
 
 type ProductCardProps = {
@@ -20,13 +21,17 @@ type ProductCardProps = {
 
 function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
   const { items, addItem } = useCart();
-  const { isWishlisted, toggle } = useWishlist();
+  const { isWishlisted, toggle, priceAtAdd } = useWishlist();
   const wishlisted = isWishlisted(product.id);
   const effectivePrice = getEffectivePrice(product);
   const onSale = product.salePrice !== null && product.salePrice < product.price;
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= 10;
   const stockUrgency = getStockUrgency(product.stock);
+  // Only for items this shopper saved on this device (local snapshot).
+  const priceDrop = wishlisted
+    ? wishlistPriceDrop(priceAtAdd, product.id, effectivePrice)
+    : null;
   // Cards add the default variant, so "Added" tracks that exact line.
   const isInCart = items.some(
     (item) => cartLineId(item) === getCartLineId(product.id, normalizeVariantSelection(product))
@@ -69,6 +74,11 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
             {stockUrgency.urgent && (
               <span className="rounded-full bg-error px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
                 {stockUrgency.label}
+              </span>
+            )}
+            {priceDrop && (
+              <span className="rounded-full bg-secondary-container px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm">
+                Price dropped {priceDrop.percent}% since you saved it
               </span>
             )}
             {product.priceIsEstimated && (
