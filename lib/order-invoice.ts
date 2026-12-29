@@ -39,6 +39,18 @@ function formatInvoiceDate(dateString: string): string {
   return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** Total units across all lines, for the invoice header. */
+export function invoiceItemCount(order: InvoiceOrderLike): number {
+  return order.items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+/** Header line naming how many items (and lines) the invoice covers. */
+export function invoiceItemCountLine(order: InvoiceOrderLike): string {
+  const units = invoiceItemCount(order);
+  const lines = order.items.length;
+  return `${units} item${units === 1 ? "" : "s"} in ${lines} line${lines === 1 ? "" : "s"}`;
+}
+
 /** Sum of the line totals, for the subtotal row. */
 export function invoiceSubtotal(order: InvoiceOrderLike): number {
   return order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
@@ -111,7 +123,7 @@ export function buildInvoiceHtml(order: InvoiceOrderLike): string {
 </head><body>
 <h1>EcoMarket</h1>
 <h2>Invoice</h2>
-<p><strong>Order #${escapeHtml(order.orderNumber)}</strong><br/><span class="meta">Placed on ${escapeHtml(formatInvoiceDate(order.placedAt))} · Status: ${escapeHtml(invoiceStatusLine(order.status))}</span></p>
+<p><strong>Order #${escapeHtml(order.orderNumber)}</strong><br/><span class="meta">Placed on ${escapeHtml(formatInvoiceDate(order.placedAt))} · Status: ${escapeHtml(invoiceStatusLine(order.status))} · ${escapeHtml(invoiceItemCountLine(order))}</span></p>
 <table>
 <thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
 <tbody>${rows}</tbody>
