@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parsePackSize, pickCheapestPricePerUnitIds, pricePerStandardUnit } from "./pack-size";
+import {
+  cheapestPerUnitSavings,
+  parsePackSize,
+  pickCheapestPricePerUnitIds,
+  pricePerStandardUnit,
+} from "./pack-size";
 
 describe("parsePackSize", () => {
   it("parses volume and weight with unit conversion", () => {
@@ -77,5 +82,47 @@ describe("pickCheapestPricePerUnitIds", () => {
         { id: "d", hint: hint("weight", 12) },
       ]).sort()
     ).toEqual(["b", "c"]);
+  });
+});
+
+describe("cheapestPerUnitSavings", () => {
+  const hint = (amount: number) => ({
+    measure: "volume" as const,
+    amount,
+    perLabel: "per 100ml",
+  });
+
+  it("reports the winner saving against the runner-up", () => {
+    const savings = cheapestPerUnitSavings([
+      { id: "a", hint: hint(40) },
+      { id: "b", hint: hint(50) },
+      { id: "c", hint: hint(60) },
+    ]);
+    expect(savings.get("a")).toEqual({ saved: 10, perLabel: "per 100ml", percent: 20 });
+    expect(savings.has("b")).toBe(false);
+  });
+
+  it("stays silent on ties, singletons and missing hints", () => {
+    expect(
+      cheapestPerUnitSavings([
+        { id: "a", hint: hint(40) },
+        { id: "b", hint: hint(40) },
+      ]).size
+    ).toBe(0);
+    expect(cheapestPerUnitSavings([{ id: "a", hint: hint(40) }]).size).toBe(0);
+    expect(
+      cheapestPerUnitSavings([
+        { id: "a", hint: null },
+        { id: "b", hint: hint(40) },
+      ]).size
+    ).toBe(0);
+  });
+
+  it("never compares across measures", () => {
+    const savings = cheapestPerUnitSavings([
+      { id: "a", hint: hint(40) },
+      { id: "b", hint: { measure: "weight" as const, amount: 30, perLabel: "per 100g" } },
+    ]);
+    expect(savings.size).toBe(0);
   });
 });
