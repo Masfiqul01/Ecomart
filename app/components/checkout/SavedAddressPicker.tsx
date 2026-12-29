@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, MapPin } from "lucide-react";
+import { Check, MapPin, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CustomerAddress } from "@/data/customers";
 import {
@@ -66,9 +66,19 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
     <div className="space-y-2">
       <p className="text-sm font-medium text-on-surface-variant">Use a saved address</p>
       {autoAppliedLabel ? (
-        <p className="text-sm text-on-surface-variant" role="status">
-          Your default address ({autoAppliedLabel}) was filled in for you — pick another
-          saved address or edit the form below to change it.
+        <p className="flex items-start gap-2 text-sm text-on-surface-variant" role="status">
+          <span className="flex-1">
+            Your default address ({autoAppliedLabel}) was filled in for you — pick another
+            saved address or edit the form below to change it.
+          </span>
+          <button
+            type="button"
+            aria-label="Dismiss default address notice"
+            onClick={() => setAutoAppliedLabel(null)}
+            className="shrink-0 text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+          </button>
         </p>
       ) : null}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Saved addresses">
