@@ -29,6 +29,12 @@ describe("buildCategoryRatingHref", () => {
     ).toBe("/groceries?sort=rating&min=100&max=500&rating=4");
   });
 
+  it("preserves the vendor filter", () => {
+    expect(
+      buildCategoryRatingHref("/electronics", 3, { vendor: "vendor-1" }, "featured")
+    ).toBe("/electronics?vendor=vendor-1&rating=3");
+  });
+
   it("omits the default sort and a zero floor", () => {
     expect(buildCategoryRatingHref("/organic", 0, { sort: "featured" }, "featured"))
       .toBe("/organic");

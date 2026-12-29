@@ -96,4 +96,13 @@ describe("buildCategoryPriceHref", () => {
       .toBe("/organic?max=500");
     expect(buildCategoryPriceHref("/electronics", {}, null, "newest")).toBe("/electronics");
   });
+
+  it("preserves the vendor filter alongside rating and band", () => {
+    expect(
+      buildCategoryPriceHref("/groceries", { max: 500 }, null, "newest", 4, "vendor-1")
+    ).toBe("/groceries?rating=4&vendor=vendor-1&max=500");
+    expect(
+      buildCategoryPriceHref("/groceries", {}, null, "newest", 0, "vendor-1")
+    ).toBe("/groceries?vendor=vendor-1");
+  });
 });
