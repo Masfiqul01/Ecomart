@@ -118,3 +118,36 @@ export function pickCheapestPricePerUnitIds(
   }
   return cheapestIds;
 }
+
+/**
+ * How much the cheapest-per-unit winner in each measure saves
+ * against the next-cheapest comparable hint, keyed by product id.
+ * Only unique winners (the same rule as pickCheapestPricePerUnitIds)
+ * get an entry, so the copy never claims a saving on a tie.
+ */
+export function cheapestPerUnitSavings(
+  entries: { id: string; hint: PricePerUnitHint | null }[]
+): Map<string, { saved: number; perLabel: string; percent: number }> {
+  const byMeasure = new Map<PackMeasure, { id: string; hint: PricePerUnitHint }[]>();
+  for (const entry of entries) {
+    if (!entry.hint) continue;
+    const group = byMeasure.get(entry.hint.measure) ?? [];
+    group.push({ id: entry.id, hint: entry.hint });
+    byMeasure.set(entry.hint.measure, group);
+  }
+  const savings = new Map<string, { saved: number; perLabel: string; percent: number }>();
+  for (const group of byMeasure.values()) {
+    if (group.length < 2) continue;
+    const sorted = [...group].sort((a, b) => a.hint.amount - b.hint.amount);
+    const [winner, runnerUp] = sorted;
+    if (winner.hint.amount === runnerUp.hint.amount) continue;
+    const saved = Math.round((runnerUp.hint.amount - winner.hint.amount) * 100) / 100;
+    if (saved <= 0) continue;
+    savings.set(winner.id, {
+      saved,
+      perLabel: winner.hint.perLabel,
+      percent: Math.round((saved / runnerUp.hint.amount) * 100),
+    });
+  }
+  return savings;
+}
