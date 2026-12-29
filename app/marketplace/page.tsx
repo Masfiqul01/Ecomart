@@ -19,6 +19,11 @@ import {
   RATING_FILTER_OPTIONS,
   toFilterRatings,
 } from "@/lib/rating-filter-url";
+import {
+  buildMarketplaceVendorHref,
+  parseVendorFilterParam,
+  toFilterVendors,
+} from "@/lib/vendor-filter-url";
 
 type MarketplacePageProps = {
   searchParams: Promise<{
@@ -28,6 +33,7 @@ type MarketplacePageProps = {
     min?: string | string[];
     max?: string | string[];
     rating?: string | string[];
+    vendor?: string | string[];
   }>;
 };
 
@@ -71,11 +77,12 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
   const sort = parseSortOption(params.sort);
   const priceRange = parsePriceRangeParams(params.min, params.max);
   const minRating = parseRatingFilterParam(params.rating);
+  const vendorId = parseVendorFilterParam(params.vendor);
   const priceFilters =
-    hasPriceRange(priceRange) || minRating
+    hasPriceRange(priceRange) || minRating || vendorId
       ? {
           categories: [],
-          vendors: [],
+          vendors: toFilterVendors(vendorId),
           ratings: toFilterRatings(minRating),
           price: { min: priceRange.min ?? 0, max: priceRange.max ?? 999999999 },
         }
@@ -84,10 +91,12 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
   const priceQuery = buildPriceRangeQuery(priceRange);
   const priceSuffix = priceQuery ? `&${priceQuery}` : "";
   const ratingSuffix = minRating ? `&rating=${minRating}` : "";
+  const vendorSuffix = vendorId ? `&vendor=${vendorId}` : "";
   const allProductsParams = [
     ...(sort === DEFAULT_SORT ? [] : [`sort=${sort}`]),
     ...(priceQuery ? [priceQuery] : []),
     ...(minRating ? [`rating=${minRating}`] : []),
+    ...(vendorId ? [`vendor=${vendorId}`] : []),
   ].join("&");
 
   return (
@@ -114,7 +123,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           {CATEGORIES.map((item) => (
             <Link
               key={item}
-              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}${priceSuffix}${ratingSuffix}`}
+              href={`/marketplace?category=${encodeURIComponent(item)}${sortSuffix}${priceSuffix}${ratingSuffix}${vendorSuffix}`}
               aria-current={category === item ? "page" : undefined}
               className={`rounded-full px-4 py-2 text-sm font-semibold ${category === item ? "bg-primary text-white" : "bg-white text-foreground"}`}
             >
@@ -132,6 +141,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               ...(category ? [`category=${encodeURIComponent(category)}`] : []),
               ...(sort === DEFAULT_SORT ? [] : [`sort=${sort}`]),
               ...(minRating ? [`rating=${minRating}`] : []),
+              ...(vendorId ? [`vendor=${vendorId}`] : []),
               chipQuery,
             ].join("&")}`;
             return (
@@ -162,6 +172,7 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
                     sort,
                     min: firstValue(params.min),
                     max: firstValue(params.max),
+                    vendor: vendorId,
                   },
                   DEFAULT_SORT
                 )}
@@ -181,10 +192,35 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               <span className="font-semibold text-foreground">{formatPriceRange(priceRange)}</span>
             </span>
             <Link
-              href={buildMarketplaceRatingHref(minRating, { search: search || undefined, category, sort }, DEFAULT_SORT)}
+              href={buildMarketplaceRatingHref(minRating, { search: search || undefined, category, sort, vendor: vendorId }, DEFAULT_SORT)}
               className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Clear price filter
+            </Link>
+          </p>
+        ) : null}
+
+        {vendorId ? (
+          <p className="mb-6 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant" aria-live="polite">
+            <span>
+              Showing products from <span className="font-semibold text-foreground">one vendor</span>
+            </span>
+            <Link
+              href={buildMarketplaceVendorHref(
+                null,
+                {
+                  search: search || undefined,
+                  category,
+                  sort,
+                  min: firstValue(params.min),
+                  max: firstValue(params.max),
+                  rating: minRating,
+                },
+                DEFAULT_SORT
+              )}
+              className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Clear vendor filter
             </Link>
           </p>
         ) : null}
