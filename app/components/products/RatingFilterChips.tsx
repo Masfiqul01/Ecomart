@@ -15,6 +15,8 @@ type RatingFilterChipsProps = {
   sort?: string | null;
   min?: string | null;
   max?: string | null;
+  /** Current ?vendor= id, preserved across chip links. */
+  vendor?: string | null;
 };
 
 /**
@@ -27,6 +29,7 @@ export function RatingFilterChips({
   sort,
   min,
   max,
+  vendor,
 }: RatingFilterChipsProps) {
   return (
     <div className="mb-6">
@@ -40,7 +43,7 @@ export function RatingFilterChips({
               href={buildCategoryRatingHref(
                 pathname,
                 option.value,
-                { sort, min, max },
+                { sort, min, max, vendor },
                 DEFAULT_SORT
               )}
               aria-current={active ? "page" : undefined}

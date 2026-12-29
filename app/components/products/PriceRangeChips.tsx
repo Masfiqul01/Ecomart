@@ -18,6 +18,8 @@ type PriceRangeChipsProps = {
   sort?: string | null;
   /** Current ?rating= floor, preserved across chip links. */
   rating?: number;
+  /** Current ?vendor= id, preserved across chip links. */
+  vendor?: string | null;
 };
 
 /**
@@ -25,7 +27,7 @@ type PriceRangeChipsProps = {
  * chips: plain links to shareable ?min=&max= URLs, with the active
  * band highlighted and a clear action while a band is applied.
  */
-export function PriceRangeChips({ pathname, activeRange, sort, rating }: PriceRangeChipsProps) {
+export function PriceRangeChips({ pathname, activeRange, sort, rating, vendor }: PriceRangeChipsProps) {
   return (
     <div className="mb-6">
       <nav aria-label="Shop by price" className="flex flex-wrap items-center gap-2">
@@ -35,7 +37,7 @@ export function PriceRangeChips({ pathname, activeRange, sort, rating }: PriceRa
           return (
             <Link
               key={chip.label}
-              href={buildCategoryPriceHref(pathname, chip.range, sort, DEFAULT_SORT, rating)}
+              href={buildCategoryPriceHref(pathname, chip.range, sort, DEFAULT_SORT, rating, vendor)}
               aria-current={active ? "page" : undefined}
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 active ? "bg-primary text-white" : "bg-white text-foreground hover:bg-surface"
@@ -54,7 +56,7 @@ export function PriceRangeChips({ pathname, activeRange, sort, rating }: PriceRa
             <span className="font-semibold text-foreground">{formatPriceRange(activeRange)}</span>
           </span>
           <Link
-            href={buildCategoryPriceHref(pathname, {}, sort, DEFAULT_SORT, rating)}
+            href={buildCategoryPriceHref(pathname, {}, sort, DEFAULT_SORT, rating, vendor)}
             className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Clear price filter

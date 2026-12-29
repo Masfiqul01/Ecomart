@@ -31,11 +31,12 @@ function ElectronicsPageContent() {
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
   const minRating = parseRatingFilterParam(searchParams.get("rating"));
+  const vendorId = parseVendorFilterParam(searchParams.get("vendor"));
   const initialFilters: ProductFiltersState = {
     ...INITIAL_FILTERS,
     price: toFilterPriceRange(priceRange, INITIAL_FILTERS.price),
     ratings: toFilterRatings(minRating),
-    vendors: toFilterVendors(parseVendorFilterParam(searchParams.get("vendor"))),
+    vendors: toFilterVendors(vendorId),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
@@ -78,8 +79,8 @@ function ElectronicsPageContent() {
           />
 
           <div className="min-w-0 flex-1">
-            <PriceRangeChips pathname="/electronics" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} />
-            <RatingFilterChips pathname="/electronics" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} />
+            <PriceRangeChips pathname="/electronics" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
+            <RatingFilterChips pathname="/electronics" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
             <ProductGrid category="Electronics" filters={filters} itemsPerPage={4}
               initialSort={initialSort}
               syncSortToUrl

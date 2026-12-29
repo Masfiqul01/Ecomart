@@ -20,11 +20,12 @@ function OrganicPageContent() {
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
   const minRating = parseRatingFilterParam(searchParams.get("rating"));
+  const vendorId = parseVendorFilterParam(searchParams.get("vendor"));
   const initialFilters: ProductFiltersState = {
     ...DEFAULT_PRODUCT_FILTERS,
     price: toFilterPriceRange(priceRange, DEFAULT_PRODUCT_FILTERS.price),
     ratings: toFilterRatings(minRating),
-    vendors: toFilterVendors(parseVendorFilterParam(searchParams.get("vendor"))),
+    vendors: toFilterVendors(vendorId),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [vendorOptions, setVendorOptions] = useState<VendorOption[]>([]);
@@ -54,8 +55,8 @@ function OrganicPageContent() {
             Certified organic produce and pantry staples from vendors we trust.
           </p>
 
-          <PriceRangeChips pathname="/organic" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} />
-            <RatingFilterChips pathname="/organic" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} />
+          <PriceRangeChips pathname="/organic" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
+            <RatingFilterChips pathname="/organic" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
 
           <ProductGrid
             category="Fresh Produce"

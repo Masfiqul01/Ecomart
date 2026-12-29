@@ -37,13 +37,14 @@ export function toFilterRatings(minRating: number): number[] {
 export function buildCategoryRatingHref(
   pathname: string,
   minRating: number,
-  current: { sort?: string | null; min?: string | null; max?: string | null },
+  current: { sort?: string | null; min?: string | null; max?: string | null; vendor?: string | null },
   defaultSort?: string
 ): string {
   const params = new URLSearchParams();
   if (current.sort && current.sort !== defaultSort) params.set("sort", current.sort);
   if (current.min) params.set("min", current.min);
   if (current.max) params.set("max", current.max);
+  if (current.vendor) params.set("vendor", current.vendor);
   if (minRating) params.set("rating", String(minRating));
   const query = params.toString();
   return query ? `${pathname}?${query}` : pathname;

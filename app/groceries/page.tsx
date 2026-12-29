@@ -32,11 +32,12 @@ function GroceriesPageContent() {
   const initialSort = parseSortOption(searchParams.get("sort") ?? undefined);
   const priceRange = parsePriceRangeParams(searchParams.get("min"), searchParams.get("max"));
   const minRating = parseRatingFilterParam(searchParams.get("rating"));
+  const vendorId = parseVendorFilterParam(searchParams.get("vendor"));
   const initialFilters: ProductFiltersState = {
     ...DEFAULT_PRODUCT_FILTERS,
     price: toFilterPriceRange(priceRange, DEFAULT_PRODUCT_FILTERS.price),
     ratings: toFilterRatings(minRating),
-    vendors: toFilterVendors(parseVendorFilterParam(searchParams.get("vendor"))),
+    vendors: toFilterVendors(vendorId),
   };
   const [filters, setFilters] = useState<ProductFiltersState>(initialFilters);
   const [activePill, setActivePill] = useState("all");
@@ -124,8 +125,8 @@ function GroceriesPageContent() {
 
           <div className="min-w-0 flex-1">
             <h1 className="mb-6 text-3xl font-bold text-foreground sm:text-4xl">Grocery Essentials</h1>
-            <PriceRangeChips pathname="/groceries" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} />
-            <RatingFilterChips pathname="/groceries" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} />
+            <PriceRangeChips pathname="/groceries" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
+            <RatingFilterChips pathname="/groceries" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
             <ProductGrid
               category="Fresh Produce"
               filters={filters}

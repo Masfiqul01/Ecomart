@@ -92,11 +92,13 @@ export function buildCategoryPriceHref(
   range: PriceRangeParam,
   sort?: string | null,
   defaultSort?: string,
-  rating?: number
+  rating?: number,
+  vendor?: string | null
 ): string {
   const params = new URLSearchParams();
   if (sort && sort !== defaultSort) params.set("sort", sort);
   if (rating) params.set("rating", String(rating));
+  if (vendor) params.set("vendor", vendor);
   const priceQuery = buildPriceRangeQuery(range);
   if (priceQuery) {
     for (const [key, value] of new URLSearchParams(priceQuery)) params.set(key, value);
