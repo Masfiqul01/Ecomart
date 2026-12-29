@@ -4,6 +4,34 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-29
+
+### Added
+
+- Groceries, organic and electronics pages gained vendor quick-pick
+  chips linking to shareable `?vendor=` URLs; price and rating chip
+  links now preserve the vendor filter instead of resetting it.
+- The marketplace honours `?vendor=` links too, with a clear-filter
+  notice, composing with search, category, sort, price and rating.
+- The vendors directory can filter by product count
+  (`?minProducts=10` / `50`) with count badges, and its search form
+  now keeps the verified/rating/size filters when resubmitted.
+- The comparison table's cheapest-per-unit badge now says how much
+  it saves per 100ml / 100g / item against the next-cheapest.
+- Printed order invoices name the item and line count in the header.
+- Printed product specs name the seller, delivery estimate and live
+  listing URL, and keep related/recently-viewed rails off paper.
+- Product cards badge a wishlist price drop since saving, matching
+  the wishlist page.
+
+### Fixed & accessibility
+
+- Cart Undo banners hint at the 10-second auto-dismiss and say when
+  hovering or focusing pauses it.
+- The checkout default-address notice can be dismissed.
+- Account settings: show-password exposes pressed state, notification
+  switches show a keyboard focus ring, avatar button focus ring.
+
 ## 2026-12-28
 
 ### Added
