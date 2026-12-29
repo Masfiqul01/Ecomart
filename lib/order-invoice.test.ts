@@ -3,6 +3,8 @@ import {
   buildInvoiceHtml,
   escapeHtml,
   invoiceAdjustment,
+  invoiceItemCount,
+  invoiceItemCountLine,
   invoiceStatusLine,
   invoiceSubtotal,
 } from "./order-invoice";
@@ -84,5 +86,18 @@ describe("invoiceStatusLine", () => {
     expect(buildInvoiceHtml({ ...order, status: "processing" })).toContain(
       "Processing (current)"
     );
+  });
+});
+
+describe("invoice item count", () => {
+  it("sums units across lines", () => {
+    expect(invoiceItemCount(order)).toBe(3);
+    expect(invoiceItemCountLine(order)).toBe("3 items in 2 lines");
+  });
+
+  it("uses singular wording for one item on one line", () => {
+    const single = { ...order, items: [order.items[1]] };
+    expect(invoiceItemCountLine(single)).toBe("1 item in 1 line");
+    expect(buildInvoiceHtml(order)).toContain("3 items in 2 lines");
   });
 });
