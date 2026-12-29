@@ -103,14 +103,16 @@ export function vendorResultSummary(options: {
   query: string;
   verifiedOnly: boolean;
   minRating?: number;
+  minProducts?: number;
 }): string {
   const noun = options.shown === 1 ? "vendor" : "vendors";
   const verified = options.verifiedOnly ? "verified " : "";
   const rated = options.minRating ? ` rated ${options.minRating.toFixed(1)}+` : "";
+  const stocked = options.minProducts ? ` with ${options.minProducts}+ products` : "";
   if (options.query) {
-    return `${options.shown} ${verified}${noun}${rated} matching \u201C${options.query}\u201D`;
+    return `${options.shown} ${verified}${noun}${rated}${stocked} matching \u201C${options.query}\u201D`;
   }
-  return `${options.shown} ${verified}vendor shop${options.shown === 1 ? "" : "s"}${rated} on EcoMarket`;
+  return `${options.shown} ${verified}vendor shop${options.shown === 1 ? "" : "s"}${rated}${stocked} on EcoMarket`;
 }
 
 /** Rating floors offered as directory filter pills; 0 means any rating. */
@@ -154,4 +156,46 @@ export function countVendorsAtRating<T extends { avgRating: number }>(
 ): number {
   if (!minRating) return vendors.length;
   return vendors.filter((vendor) => vendor.avgRating >= minRating).length;
+}
+
+/** Product-count floors offered as directory pills; 0 means any size. */
+export const VENDOR_PRODUCT_OPTIONS = [
+  { value: 0, label: "Any size" },
+  { value: 10, label: "10+ products" },
+  { value: 50, label: "50+ products" },
+] as const;
+
+/**
+ * Parses the ?minProducts= directory filter. Only the offered floors
+ * are honoured, mirroring the rating pills, so a hand-edited link
+ * cannot seed a filter state the pills cannot show or clear.
+ */
+export function parseMinProductsParam(
+  value: string | string[] | undefined
+): number {
+  const candidate = Number(Array.isArray(value) ? value[0] : value);
+  return VENDOR_PRODUCT_OPTIONS.some((option) => option.value === candidate)
+    ? candidate
+    : 0;
+}
+
+/** Keeps vendors listing at least the floor of products (0 keeps all). */
+export function filterVendorsByMinProducts<T extends { productCount: number }>(
+  vendors: T[],
+  minProducts: number
+): T[] {
+  if (!minProducts) return vendors;
+  return vendors.filter((vendor) => vendor.productCount >= minProducts);
+}
+
+/**
+ * How many vendors meet a product-count floor, for the count badge
+ * on each size pill — same query-scoped basis as the rating counts.
+ */
+export function countVendorsWithProducts<T extends { productCount: number }>(
+  vendors: T[],
+  minProducts: number
+): number {
+  if (!minProducts) return vendors.length;
+  return vendors.filter((vendor) => vendor.productCount >= minProducts).length;
 }
