@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   countVendorsAtRating,
+  countVendorsWithProducts,
   countVerifiedVendors,
   filterVerifiedVendors,
+  filterVendorsByMinProducts,
   filterVendorsByMinRating,
   filterVendorsByQuery,
+  parseMinProductsParam,
   parseMinRatingParam,
   parseVendorSortOption,
   parseVerifiedOnlyParam,
@@ -138,5 +141,31 @@ describe("countVendorsAtRating", () => {
     expect(countVendorsAtRating(vendors, 4.7)).toBe(2);
     expect(countVendorsAtRating(vendors, 5)).toBe(0);
     expect(countVendorsAtRating([], 4)).toBe(0);
+  });
+});
+
+describe("vendor product-count floors", () => {
+  it("honours only the offered floors", () => {
+    expect(parseMinProductsParam("10")).toBe(10);
+    expect(parseMinProductsParam(["50", "10"])).toBe(50);
+    expect(parseMinProductsParam("25")).toBe(0);
+    expect(parseMinProductsParam("bogus")).toBe(0);
+    expect(parseMinProductsParam(undefined)).toBe(0);
+  });
+
+  it("filters and counts by product count", () => {
+    expect(filterVendorsByMinProducts(vendors, 0)).toHaveLength(3);
+    expect(
+      filterVendorsByMinProducts(vendors, 30).map((v) => v.shopName)
+    ).toEqual(["GreenLeaf Co.", "EcoTextiles"]);
+    expect(countVendorsWithProducts(vendors, 0)).toBe(3);
+    expect(countVendorsWithProducts(vendors, 10)).toBe(3);
+    expect(countVendorsWithProducts(vendors, 50)).toBe(0);
+  });
+
+  it("names the floor in the result summary", () => {
+    expect(
+      vendorResultSummary({ shown: 2, query: "", verifiedOnly: false, minProducts: 10 })
+    ).toBe("2 vendor shops with 10+ products on EcoMarket");
   });
 });
