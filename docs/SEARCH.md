@@ -65,8 +65,32 @@ A confident correction renders as a "Did you mean …?" link to the
 corrected marketplace search, next to the usual browse/deals recovery
 actions.
 
+## Shareable filter links
+
+Marketplace and category pages (groceries, organic, electronics)
+carry their quick-pick filters in the URL so a filtered view can be
+shared and survives the back button:
+
+- `?min=` / `?max=` — price band (`lib/price-range-url.ts`)
+- `?rating=` — minimum rating floor, 3 or 4 (`lib/rating-filter-url.ts`)
+- `?vendor=` — one vendor id (`lib/vendor-filter-url.ts`); category
+  pages show vendor chips, and the marketplace honours the same
+  parameter with a clear-filter notice
+- `?sort=` — sort order; the default sort is omitted
+
+Every chip link preserves the other active parameters, so filters
+compose instead of resetting each other. Hand-edited values outside
+the offered options are dropped rather than seeding a filter state
+the chips cannot show. The vendors directory follows the same
+pattern with `?q=`, `?sort=`, `?verified=1`, `?minRating=` and
+`?minProducts=` (`lib/vendor-directory.ts`), including count badges
+scoped to the current search.
+
 ## Tests
 
 - `lib/search-suggestions.test.ts` — ranking, limits, highlighting.
 - `lib/recent-searches.test.ts` — dedupe, cap, parsing.
 - `lib/search-correction.test.ts` — edit distance, suggestion rules.
+- `lib/price-range-url.test.ts`, `lib/rating-filter-url.test.ts`,
+  `lib/vendor-filter-url.test.ts` — filter link building/parsing.
+- `lib/vendor-directory.test.ts` — directory search, sort and floors.
