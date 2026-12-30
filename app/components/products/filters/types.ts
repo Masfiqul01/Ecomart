@@ -15,4 +15,7 @@ export type FilterOption = {
   label: string;
 };
 
-export type VendorOption = FilterOption;
+export type VendorOption = FilterOption & {
+  /** Active products from this vendor, when known. */
+  count?: number;
+};

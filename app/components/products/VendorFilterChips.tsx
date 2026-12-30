@@ -62,6 +62,14 @@ export function VendorFilterChips({
             >
               <Store aria-hidden="true" className="h-3.5 w-3.5" />
               {option.label}
+              {typeof option.count === "number" ? (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${active ? "bg-white text-primary" : "bg-secondary-container text-primary"}`}
+                  aria-label={`${option.count} products`}
+                >
+                  {option.count}
+                </span>
+              ) : null}
             </Link>
           );
         })}
