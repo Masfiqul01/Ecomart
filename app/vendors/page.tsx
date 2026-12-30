@@ -309,12 +309,14 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
                   : "No vendor shops are available right now. Browse the marketplace instead."}
             </p>
             <span className="flex flex-wrap items-center justify-center gap-3">
-              {query ? (
+              {countActiveDirectoryFilters({ query, verifiedOnly, minRating, minProducts }) > 0 ? (
                 <Link
-                  href="/vendors"
+                  href={clearDirectoryFiltersHref(sort)}
                   className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  Clear search
+                  {query && countActiveDirectoryFilters({ query, verifiedOnly, minRating, minProducts }) === 1
+                    ? "Clear search"
+                    : "Clear all filters"}
                 </Link>
               ) : null}
               <Link
