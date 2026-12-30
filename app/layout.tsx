@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { VendorAuthProvider } from "./context/VendorAuthContext";
@@ -101,6 +102,12 @@ export default function RootLayout({
             </CartProvider>
           </VendorAuthProvider>
         </AuthProvider>
+        {/* OrmiTech chat widget */}
+        <Script
+          src="https://api.ormitechit.com/api/v1/public/chat/widget.js"
+          data-widget-id="wk_A5_FPK7ebPcwse7cXhJ5jEPl"
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
