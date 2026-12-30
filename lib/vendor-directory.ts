@@ -199,3 +199,34 @@ export function countVendorsWithProducts<T extends { productCount: number }>(
   if (!minProducts) return vendors.length;
   return vendors.filter((vendor) => vendor.productCount >= minProducts).length;
 }
+
+export type DirectoryFilterState = {
+  query?: string;
+  verifiedOnly?: boolean;
+  minRating?: number;
+  minProducts?: number;
+};
+
+/**
+ * How many directory filters are narrowing the list right now. Search
+ * counts as a filter: a name plus a rating floor is two reasons the
+ * grid is short, and clearing should drop both.
+ */
+export function countActiveDirectoryFilters(state: DirectoryFilterState): number {
+  return (
+    (state.query?.trim() ? 1 : 0) +
+    (state.verifiedOnly ? 1 : 0) +
+    (state.minRating ? 1 : 0) +
+    (state.minProducts ? 1 : 0)
+  );
+}
+
+/**
+ * Directory link with every filter cleared but the chosen sort kept,
+ * so "clear all" never silently reorders the shops either.
+ */
+export function clearDirectoryFiltersHref(sort: VendorSortOption): string {
+  return sort === DEFAULT_VENDOR_SORT
+    ? "/vendors"
+    : `/vendors?sort=${sort}`;
+}
