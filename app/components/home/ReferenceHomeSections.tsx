@@ -142,7 +142,7 @@ export default function ReferenceHomeSections() {
       {/* Flash sale banners */}
       <section aria-label="Promotions" className="mx-auto grid w-full max-w-[1400px] gap-4 px-4 py-5 sm:px-6 lg:grid-cols-2 lg:px-10">
         <Link href="/deals" className="group relative min-h-[190px] overflow-hidden rounded-2xl bg-[radial-gradient(120%_160%_at_85%_20%,#0a7a1e_0%,#04540f_45%,#022b08_100%)] p-6 text-white shadow-lg shadow-green-900/20 sm:min-h-[210px] sm:p-8">
-          <Image src="/home/flash-headphones.jpg" alt="" width={438} height={497} className="pointer-events-none absolute bottom-0 right-0 h-full w-[46%] object-cover object-left opacity-95 [mask-image:linear-gradient(to_right,transparent,black_28%)] transition-transform duration-500 group-hover:scale-[1.03]" />
+          <Image src="/home/flash-headphones.png" alt="" width={1098} height={1055} className="pointer-events-none absolute -bottom-2 right-1 h-[112%] w-auto max-w-[52%] object-contain object-bottom drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-[1.03] sm:right-4" />
           <div className="relative z-10">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#39d353]/60 bg-black/25 px-4 py-1.5 text-sm font-bold sm:text-base"><Zap aria-hidden="true" className="h-5 w-5 fill-[#57e61e] text-[#57e61e]" /> Flash Sale</p>
             <p className="mt-3 text-3xl font-black tracking-tight sm:text-[42px] sm:leading-none">Up to <span className="text-[#57e61e]">60%</span> OFF</p>
@@ -151,7 +151,8 @@ export default function ReferenceHomeSections() {
           </div>
         </Link>
         <Link href="/deals" className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#e3ece4] bg-[radial-gradient(90%_140%_at_95%_0%,#d9f7c9_0%,#ffffff_55%)] p-6 text-[#101812] shadow-lg shadow-green-900/5 sm:min-h-[210px] sm:p-8">
-          <Image src="/home/deals-bag.jpg" alt="" width={670} height={497} className="pointer-events-none absolute bottom-0 right-0 h-full w-[48%] object-cover object-left [mask-image:linear-gradient(to_right,transparent,black_22%)] transition-transform duration-500 group-hover:scale-[1.03]" />
+          <Image src="/home/leaf.png" alt="" width={1434} height={846} className="pointer-events-none absolute right-[38%] top-3 w-20 rotate-[-14deg] opacity-90 sm:w-24" />
+          <Image src="/home/deals-bag.png" alt="" width={1406} height={994} className="pointer-events-none absolute -bottom-1 right-1 h-[108%] w-auto max-w-[54%] object-contain object-bottom drop-shadow-[0_16px_24px_rgba(4,61,14,0.18)] transition-transform duration-500 group-hover:scale-[1.03] sm:right-3" />
           <div className="relative z-10 max-w-[64%]">
             <p className="text-[26px] font-black leading-[1.12] tracking-tight sm:text-4xl">Best Deals<br />from <span className="text-[#0a7a1e]">Top Sellers</span></p>
             <p className="mt-2 text-sm font-medium text-[#4c5a50] sm:text-base">Shop Smart, Save Big!</p>
