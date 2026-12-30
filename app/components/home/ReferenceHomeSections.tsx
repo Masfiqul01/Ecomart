@@ -151,7 +151,7 @@ export default function ReferenceHomeSections() {
           </div>
         </Link>
         <Link href="/deals" className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#e3ece4] bg-[radial-gradient(90%_140%_at_95%_0%,#d9f7c9_0%,#ffffff_55%)] p-6 text-[#101812] shadow-lg shadow-green-900/5 sm:min-h-[210px] sm:p-8">
-          <Image src="/home/leaf.png" alt="" width={1434} height={846} className="pointer-events-none absolute right-[38%] top-3 w-20 rotate-[-14deg] opacity-90 sm:w-24" />
+          <Image src="/home/leaf.png" alt="" width={1434} height={846} className="pointer-events-none absolute right-[34%] top-2 w-16 rotate-[-14deg] opacity-90 sm:w-20" />
           <Image src="/home/deals-bag.png" alt="" width={1406} height={994} className="pointer-events-none absolute -bottom-1 right-1 h-[102%] w-auto max-w-[50%] object-contain object-bottom drop-shadow-[0_16px_24px_rgba(4,61,14,0.18)] transition-transform duration-500 group-hover:scale-[1.03] sm:right-3" />
           <div className="relative z-10 max-w-[56%]">
             <p className="text-[26px] font-black leading-[1.12] tracking-tight sm:text-[34px]">Best Deals<br />from <span className="text-[#0a7a1e]">Top Sellers</span></p>
