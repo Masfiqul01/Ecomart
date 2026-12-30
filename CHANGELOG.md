@@ -4,6 +4,30 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-30
+
+### Added
+
+- The marketplace gained vendor quick-pick chips with product counts,
+  matching the category pages; the active shop is named in words and
+  chip links preserve search, category, sort, price and rating.
+- Category vendor chips now show each shop's product count too.
+- The vendors directory offers "Clear all filters" when two or more
+  filters stack up (sort is kept), including from the empty state.
+- Cart Undo banners count down live, pausing while hovered or
+  focused and resuming where they left off.
+- The checkout default-address notice stays dismissed for the rest
+  of the browser session once closed.
+- Printed invoices number their lines; printed product specs keep
+  the sticky buy bar and action buttons off paper.
+- Product cards show the wishlist price-drop amount beside the
+  percent, matching the wishlist page.
+
+### Fixed & accessibility
+
+- Account settings notification switches are named and described
+  for assistive technology, with a visible explanation per switch.
+
 ## 2026-12-29
 
 ### Added
