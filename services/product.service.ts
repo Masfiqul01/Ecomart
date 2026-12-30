@@ -3,6 +3,10 @@ import type { Vendor } from "@/data/vendors";
 import type { ProductDetail, StockStatus } from "@/app/types/product";
 import { supabase } from "@/lib/supabase";
 import { fetchVendorBySlug } from "@/services/public-vendor.service";
+import {
+  buildVendorOptions,
+  type VendorOptionWithCount,
+} from "@/lib/vendor-options";
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
@@ -313,16 +317,16 @@ export async function getProductsByIds(ids: string[]): Promise<Product[]> {
   return ((data ?? []) as unknown as RawProductRow[]).map(toProduct);
 }
 
-/** Distinct real vendors with at least one active product in `category` — used to populate a category page's vendor filter checkboxes. */
-export async function getVendorsForCategory(category: ProductCategory): Promise<{ id: string; label: string }[]> {
+/** Distinct real vendors with at least one active product in `category`, with product counts — used to populate a category page's vendor filter and chips. */
+export async function getVendorsForCategory(category: ProductCategory): Promise<VendorOptionWithCount[]> {
   const products = await fetchActiveProducts();
-  const seen = new Map<string, string>();
-  for (const product of products) {
-    if (product.category === category && !seen.has(product.vendorId)) {
-      seen.set(product.vendorId, product.vendor);
-    }
-  }
-  return [...seen.entries()].map(([id, label]) => ({ id, label }));
+  return buildVendorOptions(products, category);
+}
+
+/** Distinct real vendors across the catalogue (or one category), fullest shop first — for marketplace vendor chips. */
+export async function getVendorOptions(category?: ProductCategory): Promise<VendorOptionWithCount[]> {
+  const products = await fetchActiveProducts();
+  return buildVendorOptions(products, category);
 }
 
 function toVendor(vendorProfile: Awaited<ReturnType<typeof fetchVendorBySlug>>): Vendor | null {
