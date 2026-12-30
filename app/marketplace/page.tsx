@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import ProductGrid from "@/app/components/products/ProductGrid";
+import { MarketplaceVendorChips } from "@/app/components/products/MarketplaceVendorChips";
 import { CATEGORIES, type ProductCategory } from "@/data/products";
 import { DEFAULT_SORT, parseSortOption } from "@/services/product.service";
 import {
@@ -184,6 +185,16 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
             );
           })}
         </nav>
+
+        <MarketplaceVendorChips
+          activeVendor={vendorId}
+          search={search || undefined}
+          category={category}
+          sort={sort}
+          min={firstValue(params.min)}
+          max={firstValue(params.max)}
+          rating={minRating}
+        />
 
         {hasPriceRange(priceRange) ? (
           <p className="mb-6 flex flex-wrap items-center gap-3 text-sm text-on-surface-variant" aria-live="polite">
