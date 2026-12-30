@@ -1,4 +1,4 @@
-import { ShoppingBag } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 const columns = [
@@ -47,13 +47,9 @@ export default function Footer() {
     <footer aria-label="Footer" className="w-full bg-[#07130c] text-white">
       <div className="mx-auto grid w-full max-w-[1400px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
         <div>
-          <Link href="/" className="flex items-center gap-2" aria-label="EcoMarket home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a9b3c] text-white">
-              <ShoppingBag aria-hidden="true" className="h-6 w-6 fill-current" />
-            </span>
-            <span className="leading-none">
-              <span className="block text-2xl font-black tracking-tight">Eco<span className="text-[#22c55e]">Market</span></span>
-              <span className="mt-0.5 block text-[10px] font-medium text-white/60">Shop Smart. Live Better.</span>
+          <Link href="/" className="flex items-center" aria-label="Ecomart home">
+            <span className="rounded-xl bg-white px-3 py-1.5">
+              <Image src="/logo.png" alt="Ecomart — Shop Smart, Live Better" width={1633} height={745} className="h-12 w-auto" />
             </span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">

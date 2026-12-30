@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Heart, LayoutGrid, Menu, Scale, ShoppingBag, ShoppingCart, UserCircle, X } from "lucide-react";
+import { ChevronDown, Heart, LayoutGrid, Menu, Scale, ShoppingCart, UserCircle, X } from "lucide-react";
 import { AccountTypeModal } from "@/app/components/account/AccountTypeModal";
 import { NotificationBell } from "@/app/components/NotificationBell";
 import { SearchBox } from "@/app/components/SearchBox";
@@ -86,14 +86,8 @@ export default function Navbar() {
 
         {/* Main header row */}
         <div className="mx-auto flex w-full max-w-[1400px] items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 lg:px-10">
-          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="EcoMarket home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a9b3c] text-white shadow-md shadow-green-600/25">
-              <ShoppingBag aria-hidden="true" className="h-6 w-6 fill-current" />
-            </span>
-            <span className="leading-none">
-              <span className="block text-[22px] font-black tracking-tight text-[#123524] sm:text-2xl">Eco<span className="text-[#0a9b3c]">Market</span></span>
-              <span className="mt-0.5 hidden text-[10px] font-medium text-[#5b6b60] sm:block">Shop Smart. Live Better.</span>
-            </span>
+          <Link href="/" className="flex shrink-0 items-center" aria-label="Ecomart home">
+            <Image src="/logo.png" alt="Ecomart — Shop Smart, Live Better" width={1633} height={745} priority className="h-11 w-auto sm:h-12" />
           </Link>
 
           <SearchBox

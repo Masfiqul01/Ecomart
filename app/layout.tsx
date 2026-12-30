@@ -62,7 +62,7 @@ export default function RootLayout({
                 "@type": "Organization",
                 name: "EcoMarket",
                 url: getSiteUrl(),
-                logo: `${getSiteUrl()}/og-image.png`,
+                logo: `${getSiteUrl()}/logo.png`,
                 description: "Shop sustainable products from trusted independent sellers on EcoMarket.",
               },
               {
