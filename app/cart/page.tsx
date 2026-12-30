@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingCart, Undo2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import { CartItemRow } from "@/app/components/cart/CartItemRow";
@@ -12,6 +12,41 @@ import { useWishlist } from "@/app/context/WishlistContext";
 import { formatBDT } from "@/lib/currency";
 import { FREE_SHIPPING_THRESHOLD, getCartTotals } from "@/lib/cart-totals";
 import Footer from "@/app/components/layout/Footer";
+import {
+  tickUndoCountdown,
+  UNDO_BANNER_SECONDS,
+  undoCountdownExpired,
+  undoCountdownLabel,
+} from "@/lib/undo-countdown";
+
+/**
+ * Live seconds left before an Undo banner auto-dismisses. The clock
+ * pauses while the shopper hovers or focuses the banner and resumes
+ * where it left off, so the label always tells the truth.
+ */
+function UndoCountdown({ paused, onExpire }: { paused: boolean; onExpire: () => void }) {
+  const [secondsLeft, setSecondsLeft] = useState(UNDO_BANNER_SECONDS);
+  const expireRef = useRef(onExpire);
+  useEffect(() => {
+    expireRef.current = onExpire;
+  });
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(
+      () => setSecondsLeft((seconds) => tickUndoCountdown(seconds, false)),
+      1000
+    );
+    return () => window.clearInterval(timer);
+  }, [paused]);
+  useEffect(() => {
+    if (undoCountdownExpired(secondsLeft)) expireRef.current();
+  }, [secondsLeft]);
+  return (
+    <span className="text-xs text-on-surface-variant">
+      {undoCountdownLabel(secondsLeft, paused)}
+    </span>
+  );
+}
 
 function EmptyCart() {
   return (
@@ -39,19 +74,9 @@ export default function CartPage() {
   const [lastSaved, setLastSaved] = useState<{ item: CartItem; wasWishlisted: boolean } | null>(null);
   const [lastRemoved, setLastRemoved] = useState<CartItem | null>(null);
   // Undo banners auto-dismiss after 10s, but never while the shopper
-  // is hovering or keyboard-focused inside one — the timer restarts
-  // when they leave, so undo is never yanked away mid-reach.
+  // is hovering or keyboard-focused inside one — the countdown pauses
+  // and resumes, so undo is never yanked away mid-reach.
   const [undoPaused, setUndoPaused] = useState(false);
-  useEffect(() => {
-    if (!lastSaved || undoPaused) return;
-    const timer = window.setTimeout(() => setLastSaved(null), 10000);
-    return () => window.clearTimeout(timer);
-  }, [lastSaved, undoPaused]);
-  useEffect(() => {
-    if (!lastRemoved || undoPaused) return;
-    const timer = window.setTimeout(() => setLastRemoved(null), 10000);
-    return () => window.clearTimeout(timer);
-  }, [lastRemoved, undoPaused]);
   const undoBannerHandlers = {
     onMouseEnter: () => setUndoPaused(true),
     onMouseLeave: () => setUndoPaused(false),
@@ -92,9 +117,7 @@ export default function CartPage() {
             <button type="button" onClick={undoSaveForLater} className="flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Undo2 aria-hidden="true" className="h-4 w-4" /> Undo
             </button>
-            <span className="text-xs text-on-surface-variant">
-              {undoPaused ? "Auto-dismiss paused while you are here." : "This message auto-dismisses in 10 seconds."}
-            </span>
+            <UndoCountdown key={`saved-${cartLineId(lastSaved.item)}`} paused={undoPaused} onExpire={() => setLastSaved(null)} />
             <button type="button" aria-label="Dismiss" onClick={() => setLastSaved(null)} className="ml-auto text-on-surface-variant hover:text-primary">
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -109,9 +132,7 @@ export default function CartPage() {
             <button type="button" onClick={undoRemove} className="flex items-center gap-1 font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <Undo2 aria-hidden="true" className="h-4 w-4" /> Undo
             </button>
-            <span className="text-xs text-on-surface-variant">
-              {undoPaused ? "Auto-dismiss paused while you are here." : "This message auto-dismisses in 10 seconds."}
-            </span>
+            <UndoCountdown key={`removed-${cartLineId(lastRemoved)}`} paused={undoPaused} onExpire={() => setLastRemoved(null)} />
             <button type="button" aria-label="Dismiss" onClick={() => setLastRemoved(null)} className="ml-auto text-on-surface-variant hover:text-primary">
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
