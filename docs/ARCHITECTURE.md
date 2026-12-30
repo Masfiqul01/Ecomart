@@ -40,6 +40,23 @@ Supabase. It is deployed on Vercel at
   after login are sanitized by `lib/auth-redirect.ts` (open-redirect
   protection, unit-tested).
 
+## Shareable filter links
+
+- Marketplace and category pages read filters from the URL
+  (`?sort=`, `?min=`/`?max=`, `?rating=`, `?vendor=`), so a filtered
+  view can be shared and the back button restores it. Pure parsing
+  and link-building helpers live in `lib/price-range-url.ts`,
+  `lib/rating-filter-url.ts` and `lib/vendor-filter-url.ts`; unknown
+  values fall back to defaults instead of seeding mystery state.
+- Vendor quick-pick chips (category pages and marketplace) show each
+  shop's active product count from `lib/vendor-options.ts`, fullest
+  shops first, capped so the row stays scannable while always
+  keeping the active vendor visible.
+- The `/vendors` directory composes `?q=`, `?sort=`, `?verified=1`,
+  `?minRating=` and `?minProducts=`; with two or more filters active
+  it offers a clear-all link that keeps the chosen sort
+  (`lib/vendor-directory.ts`).
+
 ## SEO
 
 - `lib/site-url.ts` resolves the public base URL (explicit env, then
