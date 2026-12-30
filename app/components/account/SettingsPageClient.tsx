@@ -393,19 +393,24 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
           <div className="flex flex-col gap-3">
             {(
               [
-                { key: "orderUpdates", label: "Order Updates" },
-                { key: "ecoTips", label: "Eco-Tips & Deals" },
-                { key: "securityAlerts", label: "Security Alerts" },
+                { key: "orderUpdates", label: "Order Updates", description: "Shipping and delivery changes for your orders" },
+                { key: "ecoTips", label: "Eco-Tips & Deals", description: "Occasional sustainable living tips and offers" },
+                { key: "securityAlerts", label: "Security Alerts", description: "Sign-in and account security warnings" },
               ] as const
-            ).map(({ key, label }) => (
+            ).map(({ key, label, description }) => (
               <label
                 key={key}
                 className="flex cursor-pointer items-center justify-between rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-3 transition-colors hover:border-primary"
               >
-                <span className="text-sm font-medium text-foreground">{label}</span>
+                <span>
+                  <span className="block text-sm font-medium text-foreground">{label}</span>
+                  <span id={`notification-${key}-description`} className="block text-xs text-on-surface-variant">{description}</span>
+                </span>
                 <div className="relative inline-flex cursor-pointer items-center">
                   <input
                     type="checkbox"
+                    aria-label={`${label} notifications`}
+                    aria-describedby={`notification-${key}-description`}
                     checked={notifications[key]}
                     onChange={(event) =>
                       setNotifications((prev) => ({ ...prev, [key]: event.target.checked }))
