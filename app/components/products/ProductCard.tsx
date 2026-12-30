@@ -78,7 +78,7 @@ function ProductCardComponent({ product, onQuickView }: ProductCardProps) {
             )}
             {priceDrop && (
               <span className="rounded-full bg-secondary-container px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm">
-                Price dropped {priceDrop.percent}% since you saved it
+                Price dropped {formatBDT(priceDrop.drop)} ({priceDrop.percent}%) since you saved it
               </span>
             )}
             {product.priceIsEstimated && (
