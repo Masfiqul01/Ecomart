@@ -101,3 +101,12 @@ describe("invoice item count", () => {
     expect(buildInvoiceHtml(order)).toContain("3 items in 2 lines");
   });
 });
+
+describe("invoice line numbers", () => {
+  it("numbers each line in order", () => {
+    const html = buildInvoiceHtml(order);
+    expect(html).toContain('<th style="text-align:center">#</th>');
+    expect(html.indexOf(">1</td>")).toBeLessThan(html.indexOf(">2</td>"));
+    expect(html).not.toContain(">3</td>");
+  });
+});
