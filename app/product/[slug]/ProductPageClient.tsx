@@ -161,6 +161,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
               />
             )}
 
+            <div data-print-hidden>
             <ProductActions
               product={product}
               stock={product.stock}
@@ -170,6 +171,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
               productUrl={productUrl}
               variantSelection={selectedVariants}
             />
+            </div>
 
             <VendorCard vendor={product.vendorProfile} />
           </div>
@@ -200,7 +202,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
       </main>
 
       {/* Sticky mobile Add to Cart bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-outline-variant bg-white p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:hidden">
+      <div data-print-hidden className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-outline-variant bg-white p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:hidden">
         <div className="flex flex-col">
           <span className="text-xs text-on-surface-variant">Total</span>
           <span className="text-lg font-bold text-foreground">{formatBDT(totalPrice)}</span>
