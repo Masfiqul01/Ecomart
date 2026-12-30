@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  clearDirectoryFiltersHref,
+  countActiveDirectoryFilters,
   countVendorsAtRating,
   countVendorsWithProducts,
   countVerifiedVendors,
@@ -167,5 +169,26 @@ describe("vendor product-count floors", () => {
     expect(
       vendorResultSummary({ shown: 2, query: "", verifiedOnly: false, minProducts: 10 })
     ).toBe("2 vendor shops with 10+ products on EcoMarket");
+  });
+});
+
+describe("directory clear-all filters", () => {
+  it("counts each active filter, search included", () => {
+    expect(countActiveDirectoryFilters({})).toBe(0);
+    expect(countActiveDirectoryFilters({ query: "  " })).toBe(0);
+    expect(countActiveDirectoryFilters({ verifiedOnly: true })).toBe(1);
+    expect(
+      countActiveDirectoryFilters({
+        query: "green",
+        verifiedOnly: true,
+        minRating: 4.5,
+        minProducts: 10,
+      })
+    ).toBe(4);
+  });
+
+  it("clears filters but keeps a non-default sort", () => {
+    expect(clearDirectoryFiltersHref("sales")).toBe("/vendors");
+    expect(clearDirectoryFiltersHref("rating")).toBe("/vendors?sort=rating");
   });
 });
