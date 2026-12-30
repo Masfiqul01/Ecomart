@@ -12,6 +12,10 @@ import {
   sortSavedAddresses,
 } from "@/lib/checkout-address";
 import { fetchAddresses } from "@/services/address.service";
+import {
+  readAutoApplyNoticeDismissed,
+  rememberAutoApplyNoticeDismissed,
+} from "@/lib/checkout-notice";
 import type { ShippingInfo } from "@/services/order.service";
 
 type SavedAddressPickerProps = {
@@ -31,6 +35,13 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
   // anything the shopper typed (or cleared after applying) is kept.
   const autoApplyAttempted = useRef(false);
   const [autoAppliedLabel, setAutoAppliedLabel] = useState<string | null>(null);
+  // A dismissal earlier this session stays dismissed; the prefill
+  // still happens, only the explanation is skipped.
+  const [noticeDismissed, setNoticeDismissed] = useState(() =>
+    typeof window === "undefined"
+      ? false
+      : readAutoApplyNoticeDismissed(window.sessionStorage)
+  );
   const latest = useRef({ value, onChange });
   useEffect(() => {
     latest.current = { value, onChange };
@@ -65,7 +76,7 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-on-surface-variant">Use a saved address</p>
-      {autoAppliedLabel ? (
+      {autoAppliedLabel && !noticeDismissed ? (
         <p className="flex items-start gap-2 text-sm text-on-surface-variant" role="status">
           <span className="flex-1">
             Your default address ({autoAppliedLabel}) was filled in for you — pick another
@@ -74,7 +85,7 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
           <button
             type="button"
             aria-label="Dismiss default address notice"
-            onClick={() => setAutoAppliedLabel(null)}
+            onClick={() => { rememberAutoApplyNoticeDismissed(window.sessionStorage); setNoticeDismissed(true); setAutoAppliedLabel(null); }}
             className="shrink-0 text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X aria-hidden="true" className="h-4 w-4" />
