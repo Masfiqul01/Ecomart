@@ -141,23 +141,22 @@ export default function ReferenceHomeSections() {
 
       {/* Flash sale banners */}
       <section aria-label="Promotions" className="mx-auto grid w-full max-w-[1400px] gap-4 px-4 py-5 sm:px-6 lg:grid-cols-2 lg:px-10">
-        <Link href="/deals" className="group relative min-h-[150px] overflow-hidden rounded-xl bg-gradient-to-r from-[#062f57] via-[#074a7a] to-[#0a6ea8] p-6 text-white sm:p-7">
+        <Link href="/deals" className="group relative min-h-[190px] overflow-hidden rounded-2xl bg-[radial-gradient(120%_160%_at_85%_20%,#0a7a1e_0%,#04540f_45%,#022b08_100%)] p-6 text-white shadow-lg shadow-green-900/20 sm:min-h-[210px] sm:p-8">
+          <Image src="/home/flash-headphones.jpg" alt="" width={438} height={497} className="pointer-events-none absolute bottom-0 right-0 h-full w-[46%] object-cover object-left opacity-95 [mask-image:linear-gradient(to_right,transparent,black_28%)] transition-transform duration-500 group-hover:scale-[1.03]" />
           <div className="relative z-10">
-            <p className="flex items-center gap-1.5 text-xl font-black"><Zap aria-hidden="true" className="h-6 w-6 fill-[#ffd21f] text-[#ffd21f]" /> Flash Sale</p>
-            <p className="mt-1 text-3xl font-black sm:text-4xl">Up to <span className="text-[#ffd21f]">60% OFF</span></p>
-            <p className="mt-1 text-sm font-medium text-white/85">Limited Time Only!</p>
-            <span className="mt-4 inline-block rounded-full bg-[#ffd21f] px-5 py-2 text-sm font-black text-[#17231a] transition-transform group-hover:scale-105">Shop Now →</span>
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#39d353]/60 bg-black/25 px-4 py-1.5 text-sm font-bold sm:text-base"><Zap aria-hidden="true" className="h-5 w-5 fill-[#57e61e] text-[#57e61e]" /> Flash Sale</p>
+            <p className="mt-3 text-3xl font-black tracking-tight sm:text-[42px] sm:leading-none">Up to <span className="text-[#57e61e]">60%</span> OFF</p>
+            <p className="mt-2 text-sm font-medium text-white/85 sm:text-base">Limited Time Only!</p>
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#57c90e] px-6 py-2.5 text-sm font-black text-white shadow-lg shadow-green-500/30 transition-transform group-hover:scale-105"><ShoppingCart aria-hidden="true" className="h-4 w-4" /> Shop Now <ArrowRight aria-hidden="true" className="h-4 w-4" /></span>
           </div>
-          <span aria-hidden="true" className="absolute -right-4 bottom-0 text-[120px] leading-none opacity-90 transition-transform duration-500 group-hover:-translate-y-2 group-hover:rotate-6">🚀</span>
         </Link>
-        <Link href="/deals" className="group relative min-h-[150px] overflow-hidden rounded-xl bg-gradient-to-r from-[#fff4e5] to-[#ffe8d6] p-6 text-[#17231a] sm:p-7">
-          <div className="relative z-10 max-w-[62%]">
-            <p className="text-2xl font-black leading-tight sm:text-3xl">Best Deals<br />from Top Sellers</p>
-            <p className="mt-1.5 text-sm font-medium text-[#5b4a38]">Shop Smart, Save Big!</p>
-            <span className="mt-4 inline-block rounded-full bg-[#17231a] px-5 py-2 text-sm font-bold text-white transition-transform group-hover:scale-105">Explore Deals →</span>
+        <Link href="/deals" className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#e3ece4] bg-[radial-gradient(90%_140%_at_95%_0%,#d9f7c9_0%,#ffffff_55%)] p-6 text-[#101812] shadow-lg shadow-green-900/5 sm:min-h-[210px] sm:p-8">
+          <Image src="/home/deals-bag.jpg" alt="" width={670} height={497} className="pointer-events-none absolute bottom-0 right-0 h-full w-[48%] object-cover object-left [mask-image:linear-gradient(to_right,transparent,black_22%)] transition-transform duration-500 group-hover:scale-[1.03]" />
+          <div className="relative z-10 max-w-[64%]">
+            <p className="text-[26px] font-black leading-[1.12] tracking-tight sm:text-4xl">Best Deals<br />from <span className="text-[#0a7a1e]">Top Sellers</span></p>
+            <p className="mt-2 text-sm font-medium text-[#4c5a50] sm:text-base">Shop Smart, Save Big!</p>
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#043d0e] px-6 py-2.5 text-sm font-bold text-white transition-transform group-hover:scale-105">Explore Deals <ArrowRight aria-hidden="true" className="h-4 w-4" /></span>
           </div>
-          <span aria-hidden="true" className="absolute bottom-2 right-4 text-[92px] leading-none transition-transform duration-500 group-hover:-translate-y-2">🎁</span>
-          <span aria-hidden="true" className="absolute bottom-2 right-28 hidden text-[64px] leading-none sm:block">🎁</span>
         </Link>
       </section>
 
