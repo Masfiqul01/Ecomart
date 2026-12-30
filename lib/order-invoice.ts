@@ -111,9 +111,9 @@ export function invoiceStatusLine(status: string): string {
 
 export function buildInvoiceHtml(order: InvoiceOrderLike): string {
   const rows = order.items
-    .map((item) => {
+    .map((item, index) => {
       const variant = formatVariantSelection(item.variantSelection);
-      return `<tr><td>${escapeHtml(item.title)}${variant ? `<br/><small>${escapeHtml(variant)}</small>` : ""}</td><td style="text-align:center">${item.quantity}</td><td style="text-align:right">${formatBDT(item.unitPrice)}</td><td style="text-align:right">${formatBDT(item.unitPrice * item.quantity)}</td></tr>`;
+      return `<tr><td style="text-align:center">${index + 1}</td><td>${escapeHtml(item.title)}${variant ? `<br/><small>${escapeHtml(variant)}</small>` : ""}</td><td style="text-align:center">${item.quantity}</td><td style="text-align:right">${formatBDT(item.unitPrice)}</td><td style="text-align:right">${formatBDT(item.unitPrice * item.quantity)}</td></tr>`;
     })
     .join("");
 
@@ -125,7 +125,7 @@ export function buildInvoiceHtml(order: InvoiceOrderLike): string {
 <h2>Invoice</h2>
 <p><strong>Order #${escapeHtml(order.orderNumber)}</strong><br/><span class="meta">Placed on ${escapeHtml(formatInvoiceDate(order.placedAt))} · Status: ${escapeHtml(invoiceStatusLine(order.status))} · ${escapeHtml(invoiceItemCountLine(order))}</span></p>
 <table>
-<thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+<thead><tr><th style="text-align:center">#</th><th>Item</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
 <p style="text-align:right;margin-top:1rem">Subtotal: ${formatBDT(invoiceSubtotal(order))}</p>
