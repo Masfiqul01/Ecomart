@@ -5,6 +5,8 @@ import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { fetchTopVendors, type TopVendor } from "@/services/public-vendor.service";
 import {
+  clearDirectoryFiltersHref,
+  countActiveDirectoryFilters,
   countVendorsAtRating,
   countVendorsWithProducts,
   countVerifiedVendors,
@@ -274,6 +276,18 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
             </Link>
           ))}
         </div>
+
+        {countActiveDirectoryFilters({ query, verifiedOnly, minRating, minProducts }) >= 2 ? (
+          <p className="mb-4">
+            <Link
+              href={clearDirectoryFiltersHref(sort)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-white px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Clear all filters (
+              {countActiveDirectoryFilters({ query, verifiedOnly, minRating, minProducts })})
+            </Link>
+          </p>
+        ) : null}
 
         <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
           {vendorResultSummary({ shown: vendors.length, query, verifiedOnly, minRating, minProducts })}
