@@ -43,6 +43,7 @@ export function MarketplaceVendorChips({
   rating,
 }: MarketplaceVendorChipsProps) {
   const [options, setOptions] = useState<VendorOptionWithCount[]>([]);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +61,9 @@ export function MarketplaceVendorChips({
 
   if (options.length < 2 && !activeVendor) return null;
   const current = { search, category, sort, min, max, rating };
-  const visible = capVendorOptions(options, 8, activeVendor);
+  const capped = capVendorOptions(options, 8, activeVendor);
+  const visible = expanded ? options : capped;
+  const hiddenCount = options.length - capped.length;
   const activeLabel = vendorOptionLabel(options, activeVendor);
   const chipClass = (active: boolean) =>
     `inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
@@ -98,6 +101,16 @@ export function MarketplaceVendorChips({
             </Link>
           );
         })}
+        {hiddenCount > 0 ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+            className={chipClass(false)}
+          >
+            {expanded ? "Show fewer vendors" : `Show all ${options.length} vendors`}
+          </button>
+        ) : null}
       </nav>
       {activeVendor && activeLabel ? (
         <p className="mt-2 text-sm text-on-surface-variant" aria-live="polite">
