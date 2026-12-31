@@ -31,6 +31,7 @@ type SavedAddressPickerProps = {
  */
 export function SavedAddressPicker({ customerId, value, onChange }: SavedAddressPickerProps) {
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [loading, setLoading] = useState(true);
   // Auto-apply runs at most once, and only into an untouched form, so
   // anything the shopper typed (or cleared after applying) is kept.
   const autoApplyAttempted = useRef(false);
@@ -51,10 +52,16 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
     let cancelled = false;
     fetchAddresses(customerId)
       .then((saved) => {
-        if (!cancelled) setAddresses(sortSavedAddresses(saved));
+        if (!cancelled) {
+          setAddresses(sortSavedAddresses(saved));
+          setLoading(false);
+        }
       })
       .catch(() => {
-        if (!cancelled) setAddresses([]);
+        if (!cancelled) {
+          setAddresses([]);
+          setLoading(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -70,6 +77,22 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
       setAutoAppliedLabel(fallback.label);
     }
   }, [addresses]);
+
+  if (loading) {
+    // Reserve the picker's space while the address book loads so the
+    // form below does not jump when saved addresses pop in.
+    return (
+      <div className="space-y-2" aria-busy="true">
+        <p className="text-sm font-medium text-on-surface-variant">
+          Loading saved addresses…
+        </p>
+        <div aria-hidden="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="h-[76px] animate-pulse rounded-xl border border-outline-variant bg-surface" />
+          <div className="hidden h-[76px] animate-pulse rounded-xl border border-outline-variant bg-surface sm:block" />
+        </div>
+      </div>
+    );
+  }
 
   if (addresses.length === 0) return null;
 
