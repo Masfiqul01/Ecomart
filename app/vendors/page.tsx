@@ -10,6 +10,7 @@ import {
   countVendorsAtRating,
   countVendorsWithProducts,
   countVerifiedVendors,
+  directoryFilterLabels,
   DEFAULT_VENDOR_SORT,
   filterVerifiedVendors,
   filterVendorsByMinProducts,
@@ -287,6 +288,21 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
               {countActiveDirectoryFilters({ query, verifiedOnly, minRating, minProducts })})
             </Link>
           </p>
+        ) : null}
+
+        {directoryFilterLabels({ query, verifiedOnly, minRating, minProducts }).length > 0 ? (
+          <ul aria-label="Active filters" className="mb-4 flex flex-wrap items-center gap-2">
+            {directoryFilterLabels({ query, verifiedOnly, minRating, minProducts }).map(
+              (label) => (
+                <li
+                  key={label}
+                  className="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-primary"
+                >
+                  {label}
+                </li>
+              )
+            )}
+          </ul>
         ) : null}
 
         <p className="mb-6 text-sm text-on-surface-variant" aria-live="polite">
