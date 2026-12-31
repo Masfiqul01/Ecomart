@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clearDirectoryFiltersHref,
   countActiveDirectoryFilters,
+  directoryFilterLabels,
   countVendorsAtRating,
   countVendorsWithProducts,
   countVerifiedVendors,
@@ -185,6 +186,24 @@ describe("directory clear-all filters", () => {
         minProducts: 10,
       })
     ).toBe(4);
+  });
+
+  it("labels each active filter in control order", () => {
+    expect(directoryFilterLabels({})).toEqual([]);
+    expect(directoryFilterLabels({ query: "  " })).toEqual([]);
+    expect(
+      directoryFilterLabels({
+        query: " green ",
+        verifiedOnly: true,
+        minRating: 4.5,
+        minProducts: 10,
+      })
+    ).toEqual([
+      "Search: \u201Cgreen\u201D",
+      "Verified only",
+      "Rated 4.5+",
+      "10+ products",
+    ]);
   });
 
   it("clears filters but keeps a non-default sort", () => {
