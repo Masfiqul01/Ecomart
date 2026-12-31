@@ -35,6 +35,15 @@ export function VendorFilterChips({
   rating,
 }: VendorFilterChipsProps) {
   if (options.length < 2 && !activeVendor) return null;
+  // Long chip rows push products down the page; cap at the fullest
+  // shops (options arrive count-ordered) but always keep the active
+  // one visible. The sidebar filter still lists every vendor.
+  const capped = options.slice(0, 8);
+  if (activeVendor && !capped.some((option) => option.id === activeVendor)) {
+    const active = options.find((option) => option.id === activeVendor);
+    if (active) capped.push(active);
+  }
+  const hiddenCount = options.length - capped.length;
   const current = { sort, min, max, rating };
   const chipClass = (active: boolean) =>
     `inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
@@ -51,7 +60,7 @@ export function VendorFilterChips({
         >
           All vendors
         </Link>
-        {options.map((option) => {
+        {capped.map((option) => {
           const active = activeVendor === option.id;
           return (
             <Link
@@ -73,6 +82,11 @@ export function VendorFilterChips({
             </Link>
           );
         })}
+        {hiddenCount > 0 ? (
+          <span className="text-sm text-on-surface-variant">
+            +{hiddenCount} more in the vendor filter
+          </span>
+        ) : null}
       </nav>
     </div>
   );
