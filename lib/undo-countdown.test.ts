@@ -4,6 +4,7 @@ import {
   UNDO_BANNER_SECONDS,
   undoCountdownExpired,
   undoCountdownLabel,
+  undoCountdownProgress,
 } from "./undo-countdown";
 
 describe("undo countdown", () => {
@@ -30,5 +31,12 @@ describe("undo countdown", () => {
     expect(undoCountdownLabel(5, true)).toBe(
       "Auto-dismiss paused while you are here."
     );
+  });
+  it("reports clamped progress for the shrinking bar", () => {
+    expect(undoCountdownProgress(10)).toBe(100);
+    expect(undoCountdownProgress(5)).toBe(50);
+    expect(undoCountdownProgress(0)).toBe(0);
+    expect(undoCountdownProgress(-3)).toBe(0);
+    expect(undoCountdownProgress(99)).toBe(100);
   });
 });
