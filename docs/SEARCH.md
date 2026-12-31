@@ -86,6 +86,15 @@ pattern with `?q=`, `?sort=`, `?verified=1`, `?minRating=` and
 `?minProducts=` (`lib/vendor-directory.ts`), including count badges
 scoped to the current search.
 
+When two or more marketplace filters stack up, a "Clear all filters"
+link (`lib/marketplace-filters.ts`) drops category, price, rating and
+vendor in one tap while keeping the typed search and chosen sort.
+Vendor chip rows cap at the eight fullest shops (the active shop is
+always kept): the marketplace row expands to every vendor on demand,
+and category rows point at the sidebar filter for the rest. The
+vendors directory names each active filter in a summary chip row
+above the results.
+
 ## Tests
 
 - `lib/search-suggestions.test.ts` — ranking, limits, highlighting.
@@ -94,3 +103,4 @@ scoped to the current search.
 - `lib/price-range-url.test.ts`, `lib/rating-filter-url.test.ts`,
   `lib/vendor-filter-url.test.ts` — filter link building/parsing.
 - `lib/vendor-directory.test.ts` — directory search, sort and floors.
+- `lib/marketplace-filters.test.ts` — clear-all counting and links.
