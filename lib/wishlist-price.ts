@@ -69,3 +69,24 @@ export function wishlistPriceDrop(
     percent: Math.round((drop / savedPrice) * 100),
   };
 }
+
+/**
+ * Wishlist items ordered by biggest price drop since saving, so the
+ * best deal surfaces first. Items without a snapshot (or with no
+ * drop) keep their original order after the dropped ones — the sort
+ * is stable and never invents a drop it cannot prove.
+ */
+export function sortByBiggestPriceDrop<T extends { id: string }>(
+  items: readonly T[],
+  prices: WishlistPriceMap,
+  currentPrice: (item: T) => number
+): T[] {
+  return items
+    .map((item, index) => ({
+      item,
+      index,
+      drop: wishlistPriceDrop(prices, item.id, currentPrice(item))?.drop ?? 0,
+    }))
+    .sort((a, b) => b.drop - a.drop || a.index - b.index)
+    .map(({ item }) => item);
+}
