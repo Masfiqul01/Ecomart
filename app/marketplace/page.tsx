@@ -25,6 +25,10 @@ import {
   parseVendorFilterParam,
   toFilterVendors,
 } from "@/lib/vendor-filter-url";
+import {
+  clearMarketplaceFiltersHref,
+  countActiveMarketplaceFilters,
+} from "@/lib/marketplace-filters";
 
 type MarketplacePageProps = {
   searchParams: Promise<{
@@ -232,6 +236,33 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               className="font-semibold text-primary underline-offset-2 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Clear vendor filter
+            </Link>
+          </p>
+        ) : null}
+
+        {countActiveMarketplaceFilters({
+          category,
+          hasPriceRange: hasPriceRange(priceRange),
+          minRating,
+          vendorId,
+        }) >= 2 ? (
+          <p className="mb-6">
+            <Link
+              href={clearMarketplaceFiltersHref({
+                search: search || undefined,
+                sort,
+                defaultSort: DEFAULT_SORT,
+              })}
+              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-white px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Clear all filters (
+              {countActiveMarketplaceFilters({
+                category,
+                hasPriceRange: hasPriceRange(priceRange),
+                minRating,
+                vendorId,
+              })}
+              )
             </Link>
           </p>
         ) : null}
