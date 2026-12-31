@@ -434,12 +434,13 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-tertiary/20 bg-tertiary-container/10 p-4">
               <div className="flex items-center gap-2">
                 <ShieldCheck aria-hidden="true" className="h-5 w-5 text-tertiary" />
-                <p className="text-sm font-medium text-foreground">Two-factor authentication is enabled.</p>
+                <p id="two-factor-status" className="text-sm font-medium text-foreground">Two-factor authentication is enabled. An authenticator app code is required at login.</p>
               </div>
               <button
                 type="button"
                 onClick={handleDisableTwoFactor}
                 disabled={twoFactorBusy}
+                aria-describedby="two-factor-status"
                 className="rounded-lg border border-error px-4 py-2 text-sm font-medium text-error transition-colors hover:bg-error/5"
               >
                 Disable
@@ -468,10 +469,13 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
                   inputMode="numeric"
                   maxLength={6}
                   value={twoFactorCode}
+                  autoComplete="one-time-code"
+                  aria-describedby={twoFactorError ? "two-factor-error" : undefined}
+                  aria-invalid={twoFactorError ? true : undefined}
                   onChange={(event) => setTwoFactorCode(event.target.value.replace(/\D/g, ""))}
                   className={`${inputClass} max-w-50 text-center tracking-[0.3em]`}
                 />
-                {twoFactorError && <p className="text-sm font-medium text-error">{twoFactorError}</p>}
+                {twoFactorError && <p id="two-factor-error" role="alert" className="text-sm font-medium text-error">{twoFactorError}</p>}
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -493,13 +497,14 @@ export function SettingsPageClient({ customer }: { customer: Customer }) {
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-sm text-on-surface-variant">
+              <p id="two-factor-description" className="text-sm text-on-surface-variant">
                 Add an extra layer of security by requiring an authenticator app code at login.
               </p>
               <button
                 type="button"
                 onClick={handleStartTwoFactorEnrollment}
                 disabled={twoFactorBusy}
+                aria-describedby="two-factor-description"
                 className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-container"
               >
                 {twoFactorBusy ? "Loading…" : "Enable 2FA"}
