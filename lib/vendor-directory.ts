@@ -230,3 +230,17 @@ export function clearDirectoryFiltersHref(sort: VendorSortOption): string {
     ? "/vendors"
     : `/vendors?sort=${sort}`;
 }
+
+/**
+ * Human labels for each active directory filter, in the order the
+ * controls appear on the page, so a summary chip row can name
+ * exactly why the grid is short.
+ */
+export function directoryFilterLabels(state: DirectoryFilterState): string[] {
+  const labels: string[] = [];
+  if (state.query?.trim()) labels.push(`Search: “${state.query.trim()}”`);
+  if (state.verifiedOnly) labels.push("Verified only");
+  if (state.minRating) labels.push(`Rated ${state.minRating.toFixed(1)}+`);
+  if (state.minProducts) labels.push(`${state.minProducts}+ products`);
+  return labels;
+}
