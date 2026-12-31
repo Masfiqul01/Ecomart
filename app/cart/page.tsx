@@ -17,6 +17,7 @@ import {
   UNDO_BANNER_SECONDS,
   undoCountdownExpired,
   undoCountdownLabel,
+  undoCountdownProgress,
 } from "@/lib/undo-countdown";
 
 /**
@@ -44,6 +45,15 @@ function UndoCountdown({ paused, onExpire }: { paused: boolean; onExpire: () => 
   return (
     <span className="text-xs text-on-surface-variant">
       {undoCountdownLabel(secondsLeft, paused)}
+      <span
+        aria-hidden="true"
+        className="mt-1 block h-1 w-32 overflow-hidden rounded-full bg-outline-variant/40"
+      >
+        <span
+          className="block h-full rounded-full bg-primary transition-[width] duration-1000 ease-linear"
+          style={{ width: `${undoCountdownProgress(secondsLeft)}%` }}
+        />
+      </span>
     </span>
   );
 }
