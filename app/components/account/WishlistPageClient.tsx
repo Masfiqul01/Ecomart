@@ -10,7 +10,7 @@ import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { buildWishlistShareUrl } from "@/lib/wishlist-share";
 import { formatBDT } from "@/lib/currency";
-import { wishlistPriceDrop } from "@/lib/wishlist-price";
+import { sortByBiggestPriceDrop, wishlistPriceDrop } from "@/lib/wishlist-price";
 
 type WishlistPageClientProps = {
   recommended: Product[];
@@ -51,6 +51,10 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
     }, 300);
   };
 
+  const [sortByDrop, setSortByDrop] = useState(false);
+  const visibleItems = sortByDrop
+    ? sortByBiggestPriceDrop(items, priceAtAdd, (product) => getEffectivePrice(product))
+    : items;
   const [addAllFeedback, setAddAllFeedback] = useState<string | null>(null);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
@@ -105,7 +109,20 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
             You have {items.length} item{items.length === 1 ? "" : "s"} saved for later.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            aria-pressed={sortByDrop}
+            onClick={() => setSortByDrop((value) => !value)}
+            disabled={items.length < 2}
+            className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+              sortByDrop
+                ? "bg-primary text-white"
+                : "bg-surface-container-highest text-foreground hover:bg-surface-variant"
+            }`}
+          >
+            Biggest price drop first
+          </button>
           <button
             type="button"
             onClick={handleShareList}
@@ -149,7 +166,7 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
         </div>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
-          {items.map((product) => {
+          {visibleItems.map((product) => {
             const isRemoving = removingIds.has(product.id);
             const stockStatus = getStockStatus(product);
             const badge = STOCK_BADGE[stockStatus];
