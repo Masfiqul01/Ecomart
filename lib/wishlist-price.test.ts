@@ -3,6 +3,7 @@ import {
   parseWishlistPrices,
   serializeWishlistPrices,
   wishlistPriceDrop,
+  sortByBiggestPriceDrop,
   withWishlistPrice,
 } from "./wishlist-price";
 
@@ -44,5 +45,29 @@ describe("wishlistPriceDrop", () => {
     expect(wishlistPriceDrop({}, "a", 400)).toBeNull();
     expect(wishlistPriceDrop({ a: 500 }, "a", 500)).toBeNull();
     expect(wishlistPriceDrop({ a: 500 }, "a", 600)).toBeNull();
+  });
+});
+
+describe("sortByBiggestPriceDrop", () => {
+  const items = [
+    { id: "a", price: 400 },
+    { id: "b", price: 900 },
+    { id: "c", price: 300 },
+    { id: "d", price: 100 },
+  ];
+
+  it("puts the biggest proven drop first", () => {
+    const sorted = sortByBiggestPriceDrop(
+      items,
+      { a: 500, b: 1200, c: 300 },
+      (item) => item.price
+    );
+    expect(sorted.map((item) => item.id)).toEqual(["b", "a", "c", "d"]);
+  });
+
+  it("keeps original order when nothing dropped and does not mutate", () => {
+    const sorted = sortByBiggestPriceDrop(items, {}, (item) => item.price);
+    expect(sorted.map((item) => item.id)).toEqual(["a", "b", "c", "d"]);
+    expect(items.map((item) => item.id)).toEqual(["a", "b", "c", "d"]);
   });
 });
