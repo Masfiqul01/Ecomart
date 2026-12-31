@@ -27,3 +27,13 @@ export function undoCountdownLabel(secondsLeft: number, paused: boolean): string
   const seconds = Math.max(0, secondsLeft);
   return `This message auto-dismisses in ${seconds} second${seconds === 1 ? "" : "s"}.`;
 }
+
+/**
+ * Share of the countdown still remaining, 0–100, for a progress bar
+ * that shrinks with the label. Clamped so a stray value can never
+ * render a bar wider than its track or below empty.
+ */
+export function undoCountdownProgress(secondsLeft: number): number {
+  const clamped = Math.min(UNDO_BANNER_SECONDS, Math.max(0, secondsLeft));
+  return Math.round((clamped / UNDO_BANNER_SECONDS) * 100);
+}
