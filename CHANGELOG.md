@@ -4,6 +4,31 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2026-12-31
+
+### Added
+
+- The marketplace offers "Clear all filters" when two or more of
+  category, price, rating and vendor stack up, keeping the typed
+  search and chosen sort.
+- Marketplace vendor chips expand to show every shop; category
+  vendor chips cap at the eight fullest shops, always keeping the
+  active one, with a pointer to the sidebar filter for the rest.
+- The vendors directory names each active filter in a summary chip
+  row above the results.
+- Cart Undo banners show a progress bar shrinking with the live
+  countdown.
+- Checkout shows a loading skeleton while saved addresses load, so
+  the form no longer jumps when they pop in.
+- The wishlist can sort by biggest price drop since saving, using
+  the same proven snapshots as the price-drop badges.
+
+### Fixed & accessibility
+
+- Two-factor controls in account settings are described for
+  assistive technology, the code field announces errors, and it
+  accepts one-time-code autofill.
+
 ## 2026-12-30
 
 ### Added
