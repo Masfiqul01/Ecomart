@@ -4,6 +4,32 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2027-01-01
+
+### Added
+
+- The marketplace names each active filter (category, price band,
+  rating floor, one vendor) in a summary chip row above the grid,
+  and offers "Clear all filters" from the empty-results state too.
+- Groceries, organic and electronics pages offer "Clear all
+  filters" when two or more of price, rating and vendor stack up,
+  keeping the chosen sort.
+- Vendors directory summary chips each clear only their own filter,
+  keeping the rest and the sort.
+- The wishlist "biggest price drop first" sort only appears when at
+  least one proven drop exists, with the count in its label.
+- The comparison page can copy a plain-text summary naming each
+  product and price, the proven cheapest-per-unit savings, and the
+  share link.
+- Printed product specs list the variant options (with price
+  differences) instead of the interactive selector buttons.
+
+### Fixed & accessibility
+
+- The cart Undo progress bar dims while the countdown is paused.
+- Checkout announces "Loading saved addresses…" to assistive
+  technology while the saved-address skeleton shows.
+
 ## 2026-12-31
 
 ### Added
