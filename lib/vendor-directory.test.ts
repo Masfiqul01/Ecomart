@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   clearDirectoryFiltersHref,
   countActiveDirectoryFilters,
+  directoryFilterChips,
   directoryFilterLabels,
+  removeDirectoryFilterHref,
   countVendorsAtRating,
   countVendorsWithProducts,
   countVerifiedVendors,
@@ -209,5 +211,34 @@ describe("directory clear-all filters", () => {
   it("clears filters but keeps a non-default sort", () => {
     expect(clearDirectoryFiltersHref("sales")).toBe("/vendors");
     expect(clearDirectoryFiltersHref("rating")).toBe("/vendors?sort=rating");
+  });
+});
+
+describe("directory filter chips", () => {
+  const state = { query: "green", verifiedOnly: true, minRating: 4.5, minProducts: 10 };
+
+  it("removes one filter and keeps the rest plus sort", () => {
+    expect(removeDirectoryFilterHref(state, "rating", "verifiedOnly")).toBe(
+      "/vendors?q=green&sort=rating&minRating=4.5&minProducts=10"
+    );
+    expect(removeDirectoryFilterHref(state, "sales", "query")).toBe(
+      "/vendors?verified=1&minRating=4.5&minProducts=10"
+    );
+    expect(removeDirectoryFilterHref({ minRating: 4 }, "sales", "minRating")).toBe(
+      "/vendors"
+    );
+  });
+
+  it("builds a labelled chip per active filter", () => {
+    expect(directoryFilterChips({}, "sales")).toEqual([]);
+    const chips = directoryFilterChips(state, "sales");
+    expect(chips.map((chip) => chip.label)).toEqual(directoryFilterLabels(state));
+    expect(chips.map((chip) => chip.key)).toEqual([
+      "query",
+      "verifiedOnly",
+      "minRating",
+      "minProducts",
+    ]);
+    expect(chips[2].clearHref).toBe("/vendors?q=green&verified=1&minProducts=10");
   });
 });
