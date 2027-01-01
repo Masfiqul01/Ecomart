@@ -23,12 +23,22 @@ while the project is pre-1.0 in public releases.
   share link.
 - Printed product specs list the variant options (with price
   differences) instead of the interactive selector buttons.
+- Marketplace summary chips (search included) and category-page
+  summary chips each remove only their own filter; category empty
+  results offer "Clear all filters" too.
+- The wishlist header shows the total proven price-drop savings
+  since items were saved.
+- The comparison summary can be shared on WhatsApp, and printed
+  specs mark the currently selected variant option.
 
 ### Fixed & accessibility
 
 - The cart Undo progress bar dims while the countdown is paused.
 - Checkout announces "Loading saved addresses…" to assistive
-  technology while the saved-address skeleton shows.
+  technology while the saved-address skeleton shows, then how many
+  saved addresses loaded.
+- The cart Undo countdown is a labelled progressbar with seconds
+  left (and paused state) for assistive technology.
 
 ## 2026-12-31
 
