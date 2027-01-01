@@ -8,6 +8,8 @@ import type { ProductDetail, StockStatus } from "@/app/types/product";
 
 type ProductInfoProps = {
   product: ProductDetail;
+  /** Currently chosen variant options, marked on the print spec. */
+  selectedVariants?: Record<string, string>;
 };
 
 const STOCK_CLASSES: Record<StockStatus, string> = {
@@ -16,7 +18,7 @@ const STOCK_CLASSES: Record<StockStatus, string> = {
   "out-of-stock": "bg-outline-variant text-on-surface-variant",
 };
 
-export function ProductInfo({ product }: ProductInfoProps) {
+export function ProductInfo({ product, selectedVariants }: ProductInfoProps) {
   const stockStatus = getStockStatus(product);
   const effectivePrice = getEffectivePrice(product);
   const onSale = product.salePrice !== null && product.salePrice < product.price;
@@ -127,9 +129,11 @@ export function ProductInfo({ product }: ProductInfoProps) {
                 {group.name}:{" "}
                 {group.options
                   .map((option) =>
-                    option.priceDelta
-                      ? `${option.value} (+৳${option.priceDelta.toLocaleString("en-BD")})`
-                      : option.value
+                    `${option.value}${
+                      option.priceDelta
+                        ? ` (+৳${option.priceDelta.toLocaleString("en-BD")})`
+                        : ""
+                    }${selectedVariants?.[group.name] === option.value ? " (selected)" : ""}`
                   )
                   .join(", ")}
               </li>

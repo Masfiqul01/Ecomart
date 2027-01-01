@@ -149,7 +149,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
           <ProductGallery images={product.images} title={product.title} video={product.video} />
 
           <div className="flex flex-col gap-6 lg:sticky lg:top-[100px]">
-            <ProductInfo product={product} />
+            <ProductInfo product={product} selectedVariants={selectedVariants} />
 
             {product.variants && product.variants.length > 0 && (
               <div data-print-hidden>
