@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCompareShareText } from "./compare-share-text";
+import { buildCompareShareText, buildCompareWhatsAppShareUrl } from "./compare-share-text";
 
 describe("buildCompareShareText", () => {
   it("names products, prices, proven savings and the link", () => {
@@ -32,5 +32,16 @@ describe("buildCompareShareText", () => {
     );
     expect(text).toContain("Comparing 1 product on EcoMarket:");
     expect(text).not.toContain("saves");
+  });
+});
+
+describe("buildCompareWhatsAppShareUrl", () => {
+  it("encodes the summary text into a wa.me link", () => {
+    const url = buildCompareWhatsAppShareUrl(
+      [{ title: "Rice 5kg", priceLabel: "৳650" }],
+      "https://ecomart.masfiqul.me/compare?ids=1"
+    );
+    expect(url.startsWith("https://wa.me/?text=")).toBe(true);
+    expect(decodeURIComponent(url.split("text=")[1])).toContain("Rice 5kg: ৳650");
   });
 });
