@@ -29,3 +29,13 @@ export function buildCompareShareText(
     shareUrl,
   ].join("\n");
 }
+
+/** WhatsApp share link carrying the same comparison summary text. */
+export function buildCompareWhatsAppShareUrl(
+  entries: readonly CompareShareEntry[],
+  shareUrl: string
+): string {
+  return `https://wa.me/?text=${encodeURIComponent(
+    buildCompareShareText(entries, shareUrl)
+  )}`;
+}
