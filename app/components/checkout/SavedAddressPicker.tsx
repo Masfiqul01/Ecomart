@@ -83,7 +83,11 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
     // form below does not jump when saved addresses pop in.
     return (
       <div className="space-y-2" aria-busy="true">
-        <p className="text-sm font-medium text-on-surface-variant">
+        <p
+          className="text-sm font-medium text-on-surface-variant"
+          role="status"
+          aria-live="polite"
+        >
           Loading saved addresses…
         </p>
         <div aria-hidden="true" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
