@@ -10,7 +10,7 @@ import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { buildWishlistShareUrl } from "@/lib/wishlist-share";
 import { formatBDT } from "@/lib/currency";
-import { sortByBiggestPriceDrop, wishlistPriceDrop } from "@/lib/wishlist-price";
+import { countProvenPriceDrops, sortByBiggestPriceDrop, wishlistPriceDrop } from "@/lib/wishlist-price";
 
 type WishlistPageClientProps = {
   recommended: Product[];
@@ -52,6 +52,9 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
   };
 
   const [sortByDrop, setSortByDrop] = useState(false);
+  const provenDropCount = countProvenPriceDrops(items, priceAtAdd, (product) =>
+    getEffectivePrice(product)
+  );
   const visibleItems = sortByDrop
     ? sortByBiggestPriceDrop(items, priceAtAdd, (product) => getEffectivePrice(product))
     : items;
@@ -110,6 +113,7 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {provenDropCount > 0 || sortByDrop ? (
           <button
             type="button"
             aria-pressed={sortByDrop}
@@ -121,8 +125,9 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
                 : "bg-surface-container-highest text-foreground hover:bg-surface-variant"
             }`}
           >
-            Biggest price drop first
+            Biggest price drop first ({provenDropCount})
           </button>
+          ) : null}
           <button
             type="button"
             onClick={handleShareList}
