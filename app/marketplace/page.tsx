@@ -28,7 +28,7 @@ import {
 import {
   clearMarketplaceFiltersHref,
   countActiveMarketplaceFilters,
-  marketplaceFilterLabels,
+  marketplaceFilterChips,
 } from "@/lib/marketplace-filters";
 
 type MarketplacePageProps = {
@@ -241,26 +241,38 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           </p>
         ) : null}
 
-        {marketplaceFilterLabels({
+        {marketplaceFilterChips({
+          search: search || undefined,
           category,
-          hasPriceRange: hasPriceRange(priceRange),
+          min: firstValue(params.min),
+          max: firstValue(params.max),
           priceLabel: formatPriceRange(priceRange),
           minRating,
           vendorId,
+          sort,
+          defaultSort: DEFAULT_SORT,
         }).length > 0 ? (
           <ul aria-label="Active filters" className="mb-6 flex flex-wrap items-center gap-2">
-            {marketplaceFilterLabels({
+            {marketplaceFilterChips({
+              search: search || undefined,
               category,
-              hasPriceRange: hasPriceRange(priceRange),
+              min: firstValue(params.min),
+              max: firstValue(params.max),
               priceLabel: formatPriceRange(priceRange),
               minRating,
               vendorId,
-            }).map((label) => (
-              <li
-                key={label}
-                className="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-primary"
-              >
-                {label}
+              sort,
+              defaultSort: DEFAULT_SORT,
+            }).map((chip) => (
+              <li key={chip.key}>
+                <Link
+                  href={chip.href}
+                  aria-label={`Remove filter: ${chip.label}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {chip.label}
+                  <span aria-hidden="true">×</span>
+                </Link>
               </li>
             ))}
           </ul>
