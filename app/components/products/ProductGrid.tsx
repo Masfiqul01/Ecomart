@@ -38,6 +38,8 @@ type ProductGridProps = {
   initialSort?: SortOption;
   /** Mirror sort changes into the ?sort= URL param so views are shareable. */
   syncSortToUrl?: boolean;
+  /** Clear-all link offered in the empty state when filters stack up. */
+  emptyClearHref?: string;
 };
 
 function ProductGridSkeleton() {
@@ -64,6 +66,7 @@ export default function ProductGrid({
   itemsPerPage = 8,
   initialSort,
   syncSortToUrl = false,
+  emptyClearHref,
 }: ProductGridProps) {
   const quickView = useQuickView();
   const subcategoriesKey = filters?.categories.join(",") ?? "";
@@ -166,6 +169,14 @@ export default function ProductGrid({
             </p>
           ) : null}
           <div className="flex flex-wrap items-center justify-center gap-3">
+            {emptyClearHref ? (
+              <Link
+                href={emptyClearHref}
+                className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Clear all filters
+              </Link>
+            ) : null}
             <Link
               href="/marketplace"
               className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:bg-on-surface-variant"

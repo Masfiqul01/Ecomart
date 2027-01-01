@@ -300,6 +300,20 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
           itemsPerPage={12}
           initialSort={sort}
           syncSortToUrl
+          emptyClearHref={
+            countActiveMarketplaceFilters({
+              category,
+              hasPriceRange: hasPriceRange(priceRange),
+              minRating,
+              vendorId,
+            }) >= 2
+              ? clearMarketplaceFiltersHref({
+                  search: search || undefined,
+                  sort,
+                  defaultSort: DEFAULT_SORT,
+                })
+              : undefined
+          }
         />
       </main>
       <Footer />
