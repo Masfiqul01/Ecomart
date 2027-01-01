@@ -50,7 +50,9 @@ function UndoCountdown({ paused, onExpire }: { paused: boolean; onExpire: () => 
         className="mt-1 block h-1 w-32 overflow-hidden rounded-full bg-outline-variant/40"
       >
         <span
-          className="block h-full rounded-full bg-primary transition-[width] duration-1000 ease-linear"
+          className={`block h-full rounded-full transition-[width,opacity] duration-1000 ease-linear ${
+            paused ? "bg-primary opacity-40" : "bg-primary"
+          }`}
           style={{ width: `${undoCountdownProgress(secondsLeft)}%` }}
         />
       </span>
