@@ -11,12 +11,14 @@ import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
 import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
 import { VendorFilterChips } from "@/app/components/products/VendorFilterChips";
 import { CategoryClearAllLink } from "@/app/components/products/CategoryClearAllLink";
+import { CategoryFilterSummary } from "@/app/components/products/CategoryFilterSummary";
+import { clearCategoryFiltersHref, countActiveCategoryFilters } from "@/lib/category-filters";
 import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { hasPriceRange, parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { parseVendorFilterParam, toFilterVendors } from "@/lib/vendor-filter-url";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
-import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
+import { getVendorsForCategory, DEFAULT_SORT, parseSortOption } from "@/services/product.service";
 
 const CATEGORY_OPTIONS = [
   { id: "solar-power", label: "Solar Power" },
@@ -84,10 +86,24 @@ function ElectronicsPageContent() {
             <PriceRangeChips pathname="/electronics" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
             <VendorFilterChips pathname="/electronics" options={vendorOptions} activeVendor={vendorId} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} rating={minRating} />
             <RatingFilterChips pathname="/electronics" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
+            <CategoryFilterSummary pathname="/electronics" sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} minRating={minRating} vendorId={vendorId} />
             <CategoryClearAllLink pathname="/electronics" sort={searchParams.get("sort")} hasPriceRange={hasPriceRange(priceRange)} minRating={minRating} vendorId={vendorId} />
             <ProductGrid category="Electronics" filters={filters} itemsPerPage={4}
               initialSort={initialSort}
               syncSortToUrl
+              emptyClearHref={
+                countActiveCategoryFilters({
+                  hasPriceRange: hasPriceRange(priceRange),
+                  minRating,
+                  vendorId,
+                }) >= 2
+                  ? clearCategoryFiltersHref({
+                      pathname: "/electronics",
+                      sort: searchParams.get("sort"),
+                      defaultSort: DEFAULT_SORT,
+                    })
+                  : undefined
+              }
             />
           </div>
         </div>

@@ -10,11 +10,13 @@ import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
 import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
 import { VendorFilterChips } from "@/app/components/products/VendorFilterChips";
 import { CategoryClearAllLink } from "@/app/components/products/CategoryClearAllLink";
+import { CategoryFilterSummary } from "@/app/components/products/CategoryFilterSummary";
+import { clearCategoryFiltersHref, countActiveCategoryFilters } from "@/lib/category-filters";
 import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
 import { hasPriceRange, parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { parseVendorFilterParam, toFilterVendors } from "@/lib/vendor-filter-url";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
-import { getVendorsForCategory, parseSortOption } from "@/services/product.service";
+import { getVendorsForCategory, DEFAULT_SORT, parseSortOption } from "@/services/product.service";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 
 function OrganicPageContent() {
@@ -61,13 +63,27 @@ function OrganicPageContent() {
             <VendorFilterChips pathname="/organic" options={vendorOptions} activeVendor={vendorId} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} rating={minRating} />
             <RatingFilterChips pathname="/organic" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
 
-          <CategoryClearAllLink pathname="/organic" sort={searchParams.get("sort")} hasPriceRange={hasPriceRange(priceRange)} minRating={minRating} vendorId={vendorId} />
+          <CategoryFilterSummary pathname="/organic" sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} minRating={minRating} vendorId={vendorId} />
+            <CategoryClearAllLink pathname="/organic" sort={searchParams.get("sort")} hasPriceRange={hasPriceRange(priceRange)} minRating={minRating} vendorId={vendorId} />
           <ProductGrid
             category="Fresh Produce"
             filters={filters}
             itemsPerPage={6}
             initialSort={initialSort}
             syncSortToUrl
+            emptyClearHref={
+              countActiveCategoryFilters({
+                hasPriceRange: hasPriceRange(priceRange),
+                minRating,
+                vendorId,
+              }) >= 2
+                ? clearCategoryFiltersHref({
+                    pathname: "/organic",
+                    sort: searchParams.get("sort"),
+                    defaultSort: DEFAULT_SORT,
+                  })
+                : undefined
+            }
           />
         </div>
       </main>
