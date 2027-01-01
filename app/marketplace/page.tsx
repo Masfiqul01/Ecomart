@@ -28,6 +28,7 @@ import {
 import {
   clearMarketplaceFiltersHref,
   countActiveMarketplaceFilters,
+  marketplaceFilterLabels,
 } from "@/lib/marketplace-filters";
 
 type MarketplacePageProps = {
@@ -238,6 +239,31 @@ export default async function MarketplacePage({ searchParams }: MarketplacePageP
               Clear vendor filter
             </Link>
           </p>
+        ) : null}
+
+        {marketplaceFilterLabels({
+          category,
+          hasPriceRange: hasPriceRange(priceRange),
+          priceLabel: formatPriceRange(priceRange),
+          minRating,
+          vendorId,
+        }).length > 0 ? (
+          <ul aria-label="Active filters" className="mb-6 flex flex-wrap items-center gap-2">
+            {marketplaceFilterLabels({
+              category,
+              hasPriceRange: hasPriceRange(priceRange),
+              priceLabel: formatPriceRange(priceRange),
+              minRating,
+              vendorId,
+            }).map((label) => (
+              <li
+                key={label}
+                className="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-primary"
+              >
+                {label}
+              </li>
+            ))}
+          </ul>
         ) : null}
 
         {countActiveMarketplaceFilters({
