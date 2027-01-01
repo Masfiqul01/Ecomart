@@ -70,3 +70,91 @@ export function marketplaceFilterLabels(
   if (state.vendorId) labels.push("One vendor");
   return labels;
 }
+
+export type MarketplaceFilterChip = {
+  key: "search" | "category" | "price" | "rating" | "vendor";
+  label: string;
+  /** Link removing only this filter, keeping every other param. */
+  href: string;
+};
+
+export type MarketplaceChipState = {
+  search?: string;
+  category?: string | null;
+  min?: string | null;
+  max?: string | null;
+  priceLabel?: string;
+  minRating?: number;
+  vendorId?: string | null;
+  sort?: string | null;
+  defaultSort: string;
+};
+
+/**
+ * Removable summary chips for the marketplace: each chip names one
+ * active narrowing (search included) and links to the same page
+ * without it, so shoppers can drop a single filter instead of
+ * clearing everything. Sort is always preserved.
+ */
+export function marketplaceFilterChips(
+  state: MarketplaceChipState
+): MarketplaceFilterChip[] {
+  const build = (omit: MarketplaceFilterChip["key"]): string => {
+    const params = new URLSearchParams();
+    if (omit !== "search" && state.search?.trim()) {
+      params.set("search", state.search.trim());
+    }
+    if (omit !== "category" && state.category) {
+      params.set("category", state.category);
+    }
+    if (omit !== "price") {
+      if (state.min) params.set("min", state.min);
+      if (state.max) params.set("max", state.max);
+    }
+    if (omit !== "rating" && state.minRating) {
+      params.set("rating", String(state.minRating));
+    }
+    if (omit !== "vendor" && state.vendorId) {
+      params.set("vendor", state.vendorId);
+    }
+    if (state.sort && state.sort !== state.defaultSort) {
+      params.set("sort", state.sort);
+    }
+    const query = params.toString();
+    return query ? `/marketplace?${query}` : "/marketplace";
+  };
+
+  const chips: MarketplaceFilterChip[] = [];
+  if (state.search?.trim()) {
+    chips.push({
+      key: "search",
+      label: `Search: "${state.search.trim()}"`,
+      href: build("search"),
+    });
+  }
+  if (state.category) {
+    chips.push({
+      key: "category",
+      label: `Category: ${state.category}`,
+      href: build("category"),
+    });
+  }
+  if (state.min || state.max) {
+    chips.push({
+      key: "price",
+      label: state.priceLabel ? `Price: ${state.priceLabel}` : "Price filter",
+      href: build("price"),
+    });
+  }
+  if (state.minRating) {
+    chips.push({
+      key: "rating",
+      label: `Rated ${state.minRating}+`,
+      href: build("rating"),
+    });
+  }
+  if (state.vendorId) {
+    chips.push({ key: "vendor", label: "One vendor", href: build("vendor") });
+  }
+  return chips;
+}
