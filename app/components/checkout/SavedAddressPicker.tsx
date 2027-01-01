@@ -102,7 +102,9 @@ export function SavedAddressPicker({ customerId, value, onChange }: SavedAddress
 
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-on-surface-variant">Use a saved address</p>
+      <p className="text-sm font-medium text-on-surface-variant" role="status" aria-live="polite">
+        Use a saved address ({addresses.length} saved)
+      </p>
       {autoAppliedLabel && !noticeDismissed ? (
         <p className="flex items-start gap-2 text-sm text-on-surface-variant" role="status">
           <span className="flex-1">
