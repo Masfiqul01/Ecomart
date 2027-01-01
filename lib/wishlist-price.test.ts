@@ -3,6 +3,7 @@ import {
   parseWishlistPrices,
   serializeWishlistPrices,
   wishlistPriceDrop,
+  countProvenPriceDrops,
   sortByBiggestPriceDrop,
   withWishlistPrice,
 } from "./wishlist-price";
@@ -69,5 +70,21 @@ describe("sortByBiggestPriceDrop", () => {
     const sorted = sortByBiggestPriceDrop(items, {}, (item) => item.price);
     expect(sorted.map((item) => item.id)).toEqual(["a", "b", "c", "d"]);
     expect(items.map((item) => item.id)).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("countProvenPriceDrops", () => {
+  const items = [
+    { id: "a", price: 400 },
+    { id: "b", price: 900 },
+    { id: "c", price: 300 },
+  ];
+
+  it("counts only snapshot-proven falls", () => {
+    expect(
+      countProvenPriceDrops(items, { a: 500, b: 800, c: 300 }, (item) => item.price)
+    ).toBe(1);
+    expect(countProvenPriceDrops(items, {}, (item) => item.price)).toBe(0);
+    expect(countProvenPriceDrops([], { a: 500 }, (item: { price: number }) => item.price)).toBe(0);
   });
 });
