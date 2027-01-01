@@ -118,6 +118,26 @@ export function ProductInfo({ product }: ProductInfoProps) {
         </div>
       </dl>
 
+      {product.variants && product.variants.length > 0 && (
+        <div className="hidden text-sm text-on-surface-variant print:block">
+          <p className="font-semibold text-foreground">Options</p>
+          <ul className="mt-1 list-disc pl-5">
+            {product.variants.map((group) => (
+              <li key={group.name}>
+                {group.name}:{" "}
+                {group.options
+                  .map((option) =>
+                    option.priceDelta
+                      ? `${option.value} (+৳${option.priceDelta.toLocaleString("en-BD")})`
+                      : option.value
+                  )
+                  .join(", ")}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {product.tags && product.tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {product.tags.map((tag) => (

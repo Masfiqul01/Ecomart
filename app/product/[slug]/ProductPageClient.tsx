@@ -152,6 +152,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
             <ProductInfo product={product} />
 
             {product.variants && product.variants.length > 0 && (
+              <div data-print-hidden>
               <ProductVariants
                 variants={product.variants}
                 selected={selectedVariants}
@@ -159,6 +160,7 @@ export function ProductPageClient({ slug }: ProductPageClientProps) {
                   setSelectedVariants((prev) => ({ ...prev, [groupName]: value }))
                 }
               />
+              </div>
             )}
 
             <div data-print-hidden>
