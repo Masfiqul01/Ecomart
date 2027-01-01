@@ -22,7 +22,7 @@ import {
   parseCompareUrlParam,
 } from "@/lib/compare-url";
 import { pickBestValueId } from "@/lib/compare-value";
-import { buildCompareShareText } from "@/lib/compare-share-text";
+import { buildCompareShareText, buildCompareWhatsAppShareUrl } from "@/lib/compare-share-text";
 import { differingRowLabels } from "@/lib/compare-diff";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { getStockUrgency } from "@/lib/stock-urgency";
@@ -360,6 +360,32 @@ export function ComparePageClient() {
             <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
           )}
           {summaryCopied ? "Summary copied" : "Copy summary"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            window.open(
+              buildCompareWhatsAppShareUrl(
+                products.map((product) => {
+                  const savings = unitSavings.get(product.id);
+                  return {
+                    title: product.title,
+                    priceLabel: `৳${getEffectivePrice(product).toLocaleString("en-BD")}`,
+                    savingsLabel: savings
+                      ? `cheapest per unit, saves ৳${savings.saved.toLocaleString("en-BD", { maximumFractionDigits: 2 })} ${savings.perLabel} (${savings.percent}% less)`
+                      : null,
+                  };
+                }),
+                buildCompareShareUrl(window.location.origin, compareIds, differencesOnly)
+              ),
+              "_blank",
+              "noopener,noreferrer"
+            );
+          }}
+          className="flex items-center gap-1.5 rounded-full border border-outline-variant bg-white px-4 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
+          Share on WhatsApp
         </button>
         <button
           type="button"
