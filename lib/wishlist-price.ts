@@ -90,3 +90,18 @@ export function sortByBiggestPriceDrop<T extends { id: string }>(
     .sort((a, b) => b.drop - a.drop || a.index - b.index)
     .map(({ item }) => item);
 }
+
+/**
+ * How many wishlist items have a proven price drop since saving —
+ * the same snapshot rule as the badges, so a "biggest drop" sort is
+ * only offered when it can actually reorder something honestly.
+ */
+export function countProvenPriceDrops<T extends { id: string }>(
+  items: readonly T[],
+  prices: WishlistPriceMap,
+  currentPrice: (item: T) => number
+): number {
+  return items.filter(
+    (item) => wishlistPriceDrop(prices, item.id, currentPrice(item)) !== null
+  ).length;
+}
