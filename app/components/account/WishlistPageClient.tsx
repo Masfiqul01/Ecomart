@@ -10,7 +10,7 @@ import { useWishlist } from "@/app/context/WishlistContext";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import { buildWishlistShareUrl } from "@/lib/wishlist-share";
 import { formatBDT } from "@/lib/currency";
-import { countProvenPriceDrops, sortByBiggestPriceDrop, wishlistPriceDrop } from "@/lib/wishlist-price";
+import { countProvenPriceDrops, sortByBiggestPriceDrop, totalProvenPriceDropSavings, wishlistPriceDrop } from "@/lib/wishlist-price";
 
 type WishlistPageClientProps = {
   recommended: Product[];
@@ -53,6 +53,9 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
 
   const [sortByDrop, setSortByDrop] = useState(false);
   const provenDropCount = countProvenPriceDrops(items, priceAtAdd, (product) =>
+    getEffectivePrice(product)
+  );
+  const provenSavings = totalProvenPriceDropSavings(items, priceAtAdd, (product) =>
     getEffectivePrice(product)
   );
   const visibleItems = sortByDrop
@@ -110,6 +113,9 @@ export function WishlistPageClient({ recommended }: WishlistPageClientProps) {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">My Wishlist</h1>
           <p className="text-on-surface-variant">
             You have {items.length} item{items.length === 1 ? "" : "s"} saved for later.
+            {provenSavings > 0
+              ? ` Prices dropped ${formatBDT(provenSavings)} in total since you saved them.`
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
