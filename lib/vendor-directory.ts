@@ -244,3 +244,51 @@ export function directoryFilterLabels(state: DirectoryFilterState): string[] {
   if (state.minProducts) labels.push(`${state.minProducts}+ products`);
   return labels;
 }
+
+export type DirectoryFilterKey = "query" | "verifiedOnly" | "minRating" | "minProducts";
+
+export type DirectoryFilterChip = {
+  key: DirectoryFilterKey;
+  label: string;
+  /** Link that removes only this filter, keeping the rest and sort. */
+  clearHref: string;
+};
+
+/**
+ * Directory link with one filter removed and every other filter (and
+ * the chosen sort) kept, so summary chips can each clear themselves
+ * without throwing away the rest of the shopper's narrowing.
+ */
+export function removeDirectoryFilterHref(
+  state: DirectoryFilterState,
+  sort: VendorSortOption,
+  remove: DirectoryFilterKey
+): string {
+  const params = new URLSearchParams();
+  if (remove !== "query" && state.query?.trim()) params.set("q", state.query.trim());
+  if (sort !== DEFAULT_VENDOR_SORT) params.set("sort", sort);
+  if (remove !== "verifiedOnly" && state.verifiedOnly) params.set("verified", "1");
+  if (remove !== "minRating" && state.minRating) {
+    params.set("minRating", String(state.minRating));
+  }
+  if (remove !== "minProducts" && state.minProducts) {
+    params.set("minProducts", String(state.minProducts));
+  }
+  const query = params.toString();
+  return query ? `/vendors?${query}` : "/vendors";
+}
+
+/** Active-filter summary chips, each with its own clear link. */
+export function directoryFilterChips(
+  state: DirectoryFilterState,
+  sort: VendorSortOption
+): DirectoryFilterChip[] {
+  const chips: DirectoryFilterChip[] = [];
+  const add = (key: DirectoryFilterKey, label: string) =>
+    chips.push({ key, label, clearHref: removeDirectoryFilterHref(state, sort, key) });
+  if (state.query?.trim()) add("query", `Search: “${state.query.trim()}”`);
+  if (state.verifiedOnly) add("verifiedOnly", "Verified only");
+  if (state.minRating) add("minRating", `Rated ${state.minRating.toFixed(1)}+`);
+  if (state.minProducts) add("minProducts", `${state.minProducts}+ products`);
+  return chips;
+}
