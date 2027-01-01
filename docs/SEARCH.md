@@ -88,12 +88,19 @@ scoped to the current search.
 
 When two or more marketplace filters stack up, a "Clear all filters"
 link (`lib/marketplace-filters.ts`) drops category, price, rating and
-vendor in one tap while keeping the typed search and chosen sort.
+vendor in one tap while keeping the typed search and chosen sort; the
+same clear-all is offered from the empty-results state. Above the
+grid, a summary chip row names each active marketplace filter
+(category, price band, rating floor, one vendor). Category pages
+(groceries, organic, electronics) offer the same clear-all when two
+or more of price, rating and vendor stack up
+(`lib/category-filters.ts`), keeping the chosen sort.
 Vendor chip rows cap at the eight fullest shops (the active shop is
 always kept): the marketplace row expands to every vendor on demand,
 and category rows point at the sidebar filter for the rest. The
 vendors directory names each active filter in a summary chip row
-above the results.
+above the results, and each chip is a link that removes only that
+filter, keeping the rest and the sort.
 
 ## Tests
 
@@ -103,4 +110,5 @@ above the results.
 - `lib/price-range-url.test.ts`, `lib/rating-filter-url.test.ts`,
   `lib/vendor-filter-url.test.ts` — filter link building/parsing.
 - `lib/vendor-directory.test.ts` — directory search, sort and floors.
-- `lib/marketplace-filters.test.ts` — clear-all counting and links.
+- `lib/marketplace-filters.test.ts` — clear-all counting, links and labels.
+- `lib/category-filters.test.ts` — category clear-all counting and links.
