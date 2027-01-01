@@ -105,3 +105,21 @@ export function countProvenPriceDrops<T extends { id: string }>(
     (item) => wishlistPriceDrop(prices, item.id, currentPrice(item)) !== null
   ).length;
 }
+
+/**
+ * Total proven savings across the wishlist: the sum of every
+ * snapshot-proven drop, rounded to paisa. Items without a snapshot
+ * contribute nothing, so the total never invents a saving.
+ */
+export function totalProvenPriceDropSavings<T extends { id: string }>(
+  items: readonly T[],
+  prices: WishlistPriceMap,
+  currentPrice: (item: T) => number
+): number {
+  const total = items.reduce(
+    (sum, item) =>
+      sum + (wishlistPriceDrop(prices, item.id, currentPrice(item))?.drop ?? 0),
+    0
+  );
+  return Math.round(total * 100) / 100;
+}
