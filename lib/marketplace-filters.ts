@@ -45,3 +45,28 @@ export function clearMarketplaceFiltersHref(options: {
   const query = params.toString();
   return query ? `/marketplace?${query}` : "/marketplace";
 }
+
+export type MarketplaceFilterLabelState = MarketplaceFilterState & {
+  /** Pre-formatted price band, e.g. from formatPriceRange. */
+  priceLabel?: string;
+};
+
+/**
+ * Human labels for each active marketplace filter, in the order the
+ * controls appear on the page, so a summary chip row can name
+ * exactly why the grid is short (mirrors the vendors directory).
+ * The vendor id is never shown raw: the server does not know the
+ * shop name here, so the chip just says one vendor is selected.
+ */
+export function marketplaceFilterLabels(
+  state: MarketplaceFilterLabelState
+): string[] {
+  const labels: string[] = [];
+  if (state.category) labels.push(`Category: ${state.category}`);
+  if (state.hasPriceRange) {
+    labels.push(state.priceLabel ? `Price: ${state.priceLabel}` : "Price filter");
+  }
+  if (state.minRating) labels.push(`Rated ${state.minRating}+`);
+  if (state.vendorId) labels.push("One vendor");
+  return labels;
+}
