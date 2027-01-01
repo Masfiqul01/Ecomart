@@ -5,6 +5,7 @@ import {
   wishlistPriceDrop,
   countProvenPriceDrops,
   sortByBiggestPriceDrop,
+  totalProvenPriceDropSavings,
   withWishlistPrice,
 } from "./wishlist-price";
 
@@ -86,5 +87,20 @@ describe("countProvenPriceDrops", () => {
     ).toBe(1);
     expect(countProvenPriceDrops(items, {}, (item) => item.price)).toBe(0);
     expect(countProvenPriceDrops([], { a: 500 }, (item: { price: number }) => item.price)).toBe(0);
+  });
+});
+
+describe("totalProvenPriceDropSavings", () => {
+  it("sums only snapshot-proven drops", () => {
+    const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    const prices = { a: 500, b: 300 };
+    const current: Record<string, number> = { a: 400, b: 350, c: 100 };
+    expect(
+      totalProvenPriceDropSavings(items, prices, (item) => current[item.id])
+    ).toBe(100);
+  });
+
+  it("is zero with no proven drops", () => {
+    expect(totalProvenPriceDropSavings([{ id: "a" }], {}, () => 100)).toBe(0);
   });
 });
