@@ -10,8 +10,9 @@ import ProductGrid from "@/app/components/products/ProductGrid";
 import { PriceRangeChips } from "@/app/components/products/PriceRangeChips";
 import { RatingFilterChips } from "@/app/components/products/RatingFilterChips";
 import { VendorFilterChips } from "@/app/components/products/VendorFilterChips";
+import { CategoryClearAllLink } from "@/app/components/products/CategoryClearAllLink";
 import { parseRatingFilterParam, toFilterRatings } from "@/lib/rating-filter-url";
-import { parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
+import { hasPriceRange, parsePriceRangeParams, toFilterPriceRange } from "@/lib/price-range-url";
 import { parseVendorFilterParam, toFilterVendors } from "@/lib/vendor-filter-url";
 import type { ProductFiltersState, VendorOption } from "@/app/components/products/filters/types";
 import { DEFAULT_PRODUCT_FILTERS } from "@/app/hooks/useProductFilters";
@@ -83,6 +84,7 @@ function ElectronicsPageContent() {
             <PriceRangeChips pathname="/electronics" activeRange={priceRange} sort={searchParams.get("sort")} rating={minRating} vendor={vendorId} />
             <VendorFilterChips pathname="/electronics" options={vendorOptions} activeVendor={vendorId} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} rating={minRating} />
             <RatingFilterChips pathname="/electronics" activeRating={minRating} sort={searchParams.get("sort")} min={searchParams.get("min")} max={searchParams.get("max")} vendor={vendorId} />
+            <CategoryClearAllLink pathname="/electronics" sort={searchParams.get("sort")} hasPriceRange={hasPriceRange(priceRange)} minRating={minRating} vendorId={vendorId} />
             <ProductGrid category="Electronics" filters={filters} itemsPerPage={4}
               initialSort={initialSort}
               syncSortToUrl
