@@ -10,7 +10,7 @@ import {
   countVendorsAtRating,
   countVendorsWithProducts,
   countVerifiedVendors,
-  directoryFilterLabels,
+  directoryFilterChips,
   DEFAULT_VENDOR_SORT,
   filterVerifiedVendors,
   filterVendorsByMinProducts,
@@ -290,15 +290,19 @@ export default async function VendorsPage({ searchParams }: VendorsPageProps) {
           </p>
         ) : null}
 
-        {directoryFilterLabels({ query, verifiedOnly, minRating, minProducts }).length > 0 ? (
+        {directoryFilterChips({ query, verifiedOnly, minRating, minProducts }, sort).length > 0 ? (
           <ul aria-label="Active filters" className="mb-4 flex flex-wrap items-center gap-2">
-            {directoryFilterLabels({ query, verifiedOnly, minRating, minProducts }).map(
-              (label) => (
-                <li
-                  key={label}
-                  className="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-primary"
-                >
-                  {label}
+            {directoryFilterChips({ query, verifiedOnly, minRating, minProducts }, sort).map(
+              (chip) => (
+                <li key={chip.key}>
+                  <Link
+                    href={chip.clearHref}
+                    aria-label={`Remove filter: ${chip.label}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    {chip.label}
+                    <span aria-hidden="true">×</span>
+                  </Link>
                 </li>
               )
             )}
