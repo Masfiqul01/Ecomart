@@ -46,7 +46,12 @@ function UndoCountdown({ paused, onExpire }: { paused: boolean; onExpire: () => 
     <span className="text-xs text-on-surface-variant">
       {undoCountdownLabel(secondsLeft, paused)}
       <span
-        aria-hidden="true"
+        role="progressbar"
+        aria-label="Time left to undo"
+        aria-valuemin={0}
+        aria-valuemax={UNDO_BANNER_SECONDS}
+        aria-valuenow={secondsLeft}
+        aria-valuetext={`${secondsLeft} seconds left${paused ? ", paused" : ""}`}
         className="mt-1 block h-1 w-32 overflow-hidden rounded-full bg-outline-variant/40"
       >
         <span
