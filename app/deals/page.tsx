@@ -28,6 +28,7 @@ export default function DealsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [hideSoldOut, setHideSoldOut] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,7 +52,13 @@ export default function DealsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadCount]);
+
+  const retryLoadDeals = () => {
+    setIsLoading(true);
+    setLoadError(false);
+    setReloadCount((count) => count + 1);
+  };
 
   const categoryDeals = useMemo(
     () =>
@@ -167,9 +174,16 @@ export default function DealsPage() {
               Loading deals...
             </p>
           ) : loadError ? (
-            <p role="alert" className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
-              Deals are temporarily unavailable. Check your connection and try again.
-            </p>
+            <div role="alert" className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
+              <p>Deals are temporarily unavailable. Check your connection and try again.</p>
+              <button
+                type="button"
+                onClick={retryLoadDeals}
+                className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                Try again
+              </button>
+            </div>
           ) : visibleDeals.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
               <p>
