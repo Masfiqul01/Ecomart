@@ -171,11 +171,30 @@ export default function DealsPage() {
               Deals are temporarily unavailable. Check your connection and try again.
             </p>
           ) : visibleDeals.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
-              {hideSoldOut && categoryDeals.length > 0
-                ? "Every deal in this category has sold out. Turn off \u201CHide sold-out deals\u201D to see them."
-                : "No active deals in this category right now — check back soon."}
-            </p>
+            <div className="rounded-2xl border border-dashed border-outline-variant bg-white px-6 py-16 text-center text-on-surface-variant">
+              <p>
+                {hideSoldOut && categoryDeals.length > 0
+                  ? "Every deal in this category has sold out. Turn off \u201CHide sold-out deals\u201D to see them."
+                  : "No active deals in this category right now — check back soon."}
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                {activeCategory !== ALL_DEALS || hideSoldOut ? (
+                  <button
+                    type="button"
+                    onClick={() => { setActiveCategory(ALL_DEALS); setHideSoldOut(false); }}
+                    className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    Show all deals
+                  </button>
+                ) : null}
+                <Link
+                  href="/marketplace"
+                  className="rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Browse the marketplace
+                </Link>
+              </div>
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {visibleDeals.map((product) => (
