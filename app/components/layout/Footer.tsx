@@ -55,6 +55,16 @@ export default function Footer() {
           <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">
             A leading multi-vendor marketplace for your everyday needs.
           </p>
+          <p className="mt-4 text-sm leading-6 text-white/70">
+            Support 9am-9pm Bangladesh time:{" "}
+            <a href="https://wa.me/8801814634028" target="_blank" rel="noopener noreferrer" className="font-semibold text-white hover:text-[#22c55e] hover:underline">
+              WhatsApp +880 1814-634028
+            </a>{" "}
+            ·{" "}
+            <a href="mailto:im.masfiqul@gmail.com" className="font-semibold text-white hover:text-[#22c55e] hover:underline">
+              im.masfiqul@gmail.com
+            </a>
+          </p>
           <div className="mt-5 flex gap-2.5">
             {socials.map(({ label, glyph }) => (
               <span key={label} role="img" aria-label={`${label} (coming soon)`} title={`${label} — coming soon`} className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/85 transition-colors hover:bg-[#0a9b3c] hover:text-white">
