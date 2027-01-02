@@ -17,6 +17,7 @@ import {
   filterFlashDeals,
   sortFlashDeals,
 } from "@/lib/flash-deal-sort";
+import { countDealsByCategory, summarizeDeals } from "@/lib/deal-category-counts";
 
 const ALL_DEALS = "All Deals";
 const CATEGORY_TABS = [ALL_DEALS, ...CATEGORIES];
@@ -60,6 +61,11 @@ export default function DealsPage() {
     [dealProducts, activeCategory]
   );
   const soldOutCount = countSoldOutDeals(categoryDeals);
+  const categoryCounts = useMemo(
+    () => ({ [ALL_DEALS]: dealProducts.length, ...countDealsByCategory(dealProducts) }),
+    [dealProducts]
+  );
+  const dealSummary = summarizeDeals(categoryDeals);
   const visibleDeals = useMemo(
     () => filterFlashDeals(categoryDeals, hideSoldOut),
     [categoryDeals, hideSoldOut]
@@ -112,7 +118,7 @@ export default function DealsPage() {
         </section>
 
         <section className="mx-auto max-w-7xl overflow-x-auto px-4 py-12 sm:px-6">
-          <DealCategoryTabs categories={CATEGORY_TABS} active={activeCategory} onSelect={setActiveCategory} />
+          <DealCategoryTabs categories={CATEGORY_TABS} active={activeCategory} onSelect={setActiveCategory} counts={isLoading || loadError ? undefined : categoryCounts} />
         </section>
 
         <section className="mx-auto mb-16 max-w-7xl px-4 sm:px-6">
@@ -129,6 +135,18 @@ export default function DealsPage() {
               View All Flash Sales
             </Link>
           </div>
+
+          {!isLoading && !loadError && dealSummary.total > 0 ? (
+            <p role="status" className="mb-4 text-sm text-on-surface-variant">
+              {dealSummary.total} {dealSummary.total === 1 ? "deal" : "deals"}
+              {activeCategory !== ALL_DEALS ? <> in {activeCategory}</> : null}
+              {" · "}
+              {dealSummary.inStock} in stock
+              {dealSummary.maxInStockDiscount > 0 ? (
+                <> · up to {dealSummary.maxInStockDiscount}% off</>
+              ) : null}
+            </p>
+          ) : null}
 
           {soldOutCount > 0 && !isLoading && !loadError ? (
             <div className="mb-6">
