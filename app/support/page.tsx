@@ -1,6 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
+
+export const metadata: Metadata = {
+  title: "Help and Support",
+  description:
+    "Get help with EcoMarket orders, delivery, your account and addresses, or selling on EcoMarket. Contact support on WhatsApp or email, 9am-9pm Bangladesh time.",
+  alternates: { canonical: "/support" },
+  openGraph: {
+    title: "Help and Support | EcoMarket",
+    description:
+      "Orders, delivery, account and seller help for EcoMarket shoppers and sellers in Bangladesh.",
+    type: "website",
+    url: "/support",
+  },
+};
 
 const helpTopics = [
   {
