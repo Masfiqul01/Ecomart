@@ -58,8 +58,20 @@ function SharedProductCard({ product }: { product: Product }) {
           </Link>
         </h2>
         <p className="text-sm text-on-surface-variant">{product.vendor}</p>
-        <p className="mt-auto pt-2 text-base font-bold text-primary">
-          ৳{getEffectivePrice(product).toLocaleString("en-BD")}
+        <p className="mt-auto flex flex-wrap items-baseline gap-2 pt-2">
+          <span className="text-base font-bold text-primary">
+            ৳{getEffectivePrice(product).toLocaleString("en-BD")}
+          </span>
+          {product.discount > 0 && product.salePrice !== null ? (
+            <>
+              <span className="text-sm text-on-surface-variant line-through">
+                ৳{product.price.toLocaleString("en-BD")}
+              </span>
+              <span className="rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-bold text-on-secondary-container">
+                -{product.discount}%
+              </span>
+            </>
+          ) : null}
         </p>
         <div className="pt-2">
           <AddToCartButton product={product} />
