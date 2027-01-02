@@ -10,7 +10,7 @@ A full-stack e-commerce marketplace for sustainable products, built with Next.js
 
 ## Features
 
-- **Storefront** — home page with flash sales and curated collections, category browsing, product filters and shareable sort URLs, product detail pages with variants, quick view, related products, recently viewed items, side-by-side product comparison with shareable links, live search suggestions with recent searches, and a district delivery-charge estimator
+- **Storefront** — home page with flash sales and curated collections, category browsing, product filters and shareable sort URLs, product detail pages with variants, quick view, related products, recently viewed items, side-by-side product comparison with shareable links, live search suggestions with recent searches, a district delivery-charge estimator, a deals page with per-category counts and a live in-stock summary, and shareable wishlist links with an in-stock total
 - **Cart & checkout** — persistent cart and wishlist, free-shipping progress, promo-code validation, server-priced orders with stock reservation and idempotent checkout, order cancellation with stock restore, and an order tracking timeline
 - **Accounts** — customer and vendor signup with email OTP and Google OAuth, address book, order history, wishlist, and account settings
 - **Vendor portal** — multi-step registration, product and inventory management, order handling, promotions, customer views, analytics, and payout settings
@@ -22,7 +22,7 @@ A full-stack e-commerce marketplace for sustainable products, built with Next.js
 - [Next.js 16](https://nextjs.org) (App Router) with React 19 and TypeScript
 - [Supabase](https://supabase.com) — Postgres, Auth (email OTP + Google), and Row Level Security
 - Tailwind CSS 4, Framer Motion, GSAP, Lucide icons
-- Vitest for unit tests (100+ tests), ESLint + TypeScript checks in GitHub Actions CI, Dependabot for weekly updates
+- Vitest for unit tests (350+ tests), ESLint + TypeScript checks in GitHub Actions CI, Dependabot for weekly updates
 - Deployed on Vercel
 
 ## Getting Started
