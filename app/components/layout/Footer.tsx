@@ -18,8 +18,8 @@ const columns = [
     links: [
       { label: "Help Center", href: "/support" },
       { label: "Track Order", href: "/account/orders" },
-      { label: "Return Policy", href: "/policies" },
-      { label: "Terms & Conditions", href: "/policies#vendor-terms" },
+      { label: "Return Policy", href: "/policies#returns" },
+      { label: "Terms & Conditions", href: "/policies#terms" },
       { label: "Privacy Policy", href: "/policies#privacy" },
     ],
   },
