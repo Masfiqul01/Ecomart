@@ -66,8 +66,25 @@ export default function SupportPage() {
         <section id="security" className="mt-10 rounded-2xl border border-outline-variant bg-surface p-6">
           <h2 className="text-lg font-semibold text-foreground">Security and support</h2>
           <p className="mt-2 text-sm leading-6 text-on-surface-variant">
-            For account security, use a unique password and sign out on shared devices. Contact us on WhatsApp +880 1814-634028 or email im.masfiqul@gmail.com, 9am-9pm Bangladesh time.
+            For account security, use a unique password and sign out on shared devices. Contact us
+            9am-9pm Bangladesh time:
           </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href="https://wa.me/8801814634028"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              WhatsApp +880 1814-634028
+            </a>
+            <a
+              href="mailto:im.masfiqul@gmail.com"
+              className="rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Email im.masfiqul@gmail.com
+            </a>
+          </div>
         </section>
       </main>
       <Footer />
