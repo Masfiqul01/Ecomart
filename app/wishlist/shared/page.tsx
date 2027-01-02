@@ -5,6 +5,7 @@ import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
 import { parseWishlistShareParam, WISHLIST_IDS_PARAM } from "@/lib/wishlist-share";
+import { summarizeSharedWishlist } from "@/lib/shared-wishlist-summary";
 import { getEffectivePrice, getProductsByIds, getStockStatus } from "@/services/product.service";
 import type { Product } from "@/data/products";
 import { AddAllToCartButton } from "./AddAllToCartButton";
@@ -84,6 +85,14 @@ export default async function SharedWishlistPage({ searchParams }: SharedWishlis
     products = [];
   }
 
+  const summary = summarizeSharedWishlist(
+    products.map((product) => ({
+      stock: product.stock,
+      effectivePrice: getEffectivePrice(product),
+    })),
+    ids.length
+  );
+
   return (
     <>
       <Navbar />
@@ -95,9 +104,21 @@ export default async function SharedWishlistPage({ searchParams }: SharedWishlis
             Someone saved these products and shared them with you. Prices and stock are live.
           </p>
           {products.length > 0 ? (
-            <div className="mt-5">
-              <AddAllToCartButton products={products} />
-            </div>
+            <>
+              <p role="status" className="mt-3 text-sm text-on-surface-variant">
+                {summary.found} {summary.found === 1 ? "product" : "products"} ·{" "}
+                {summary.inStock} in stock
+                {summary.inStock > 0 ? (
+                  <> · ৳{summary.inStockTotal.toLocaleString("en-BD")} for everything in stock</>
+                ) : null}
+                {summary.unavailable > 0 ? (
+                  <> · {summary.unavailable} no longer available</>
+                ) : null}
+              </p>
+              <div className="mt-5">
+                <AddAllToCartButton products={products} />
+              </div>
+            </>
           ) : null}
         </header>
 
