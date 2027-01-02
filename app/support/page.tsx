@@ -36,6 +36,24 @@ const helpTopics = [
     href: "/vendor/register",
     link: "Become a seller",
   },
+  {
+    title: "Shipping",
+    description: "Orders are delivered across Bangladesh; the delivery fee is shown at checkout before you confirm.",
+    href: "/policies#shipping",
+    link: "Read the shipping policy",
+  },
+  {
+    title: "Returns",
+    description: "Damaged, defective or wrong items can be returned at delivery or reported within 7 days.",
+    href: "/policies#returns",
+    link: "Read the returns policy",
+  },
+  {
+    title: "Payment",
+    description: "Cash on Delivery — pay the delivery person after receiving and checking your order.",
+    href: "/policies#payment-terms",
+    link: "Read the payment terms",
+  },
 ];
 
 export default function SupportPage() {
