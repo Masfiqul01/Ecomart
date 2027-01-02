@@ -4,6 +4,34 @@ All notable changes to EcoMarket are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), grouped by day
 while the project is pre-1.0 in public releases.
 
+## 2027-01-02
+
+### Added
+
+- The deals page counts deals per category on its tabs and summarises
+  the visible list above the grid (total, in stock, highest in-stock
+  discount), offers "Show all deals" from the empty state, and lets
+  shoppers retry after a load error.
+- Support links shipping, returns and payment help, and its WhatsApp
+  and email contacts are one-tap links; the footer shows the same
+  support contact details.
+- The policies page points questions to support, and the about page
+  guides visitors to vendors, deals and Cash on Delivery payment.
+- A shared wishlist summarises how many products loaded, how many are
+  in stock and their live total, names any that are no longer
+  available, and shows the saving on discounted cards.
+- Order confirmation reminds shoppers how Cash on Delivery and
+  returns work; the empty cart offers deals and the wishlist.
+
+### Fixed & accessibility
+
+- Footer Return Policy and Terms links land on their own policy
+  sections instead of the top of the page / vendor terms.
+- Deal category tabs expose their pressed state, and copying the
+  promo code is announced to assistive technology.
+- About, support and policies pages carry their own titles,
+  descriptions, canonical URLs and Open Graph tags.
+
 ## 2027-01-01
 
 ### Added
