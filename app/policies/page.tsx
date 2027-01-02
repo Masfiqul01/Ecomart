@@ -1,6 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
+
+export const metadata: Metadata = {
+  title: "Policies and Terms",
+  description:
+    "EcoMarket privacy, terms, vendor guidelines, shipping, returns, payment terms, environmental impact and compliance. Cash on Delivery across Bangladesh.",
+  alternates: { canonical: "/policies" },
+  openGraph: {
+    title: "Policies and Terms | EcoMarket",
+    description:
+      "Shipping, returns, Cash on Delivery payment terms and seller guidelines for EcoMarket.",
+    type: "website",
+    url: "/policies",
+  },
+};
 
 const policySections = [
   ["privacy", "Privacy Policy"],
