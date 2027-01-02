@@ -1,6 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/layout/Footer";
+
+export const metadata: Metadata = {
+  title: "About EcoMarket",
+  description:
+    "EcoMarket brings shoppers and independent sellers together around thoughtfully made products, transparent sourcing, and more sustainable choices.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About EcoMarket",
+    description:
+      "Conscious commerce for a better planet — shoppers and independent sellers around thoughtfully made, sustainable products.",
+    type: "website",
+    url: "/about",
+  },
+};
 
 export default function AboutPage() {
   return (
