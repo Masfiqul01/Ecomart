@@ -34,8 +34,12 @@ export function PromoCodeBanner() {
           </p>
         </div>
       </div>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? `Promo code ${PROMO_CODE} copied` : ""}
+      </span>
       <button
         type="button"
+        aria-label={`Copy promo code ${PROMO_CODE}`}
         onClick={handleCopy}
         className="relative z-10 flex items-center gap-2 rounded-xl bg-white px-8 py-3 font-bold text-primary-container shadow-lg transition-all active:scale-95 hover:bg-secondary-container"
       >
