@@ -36,6 +36,40 @@ export default function AboutPage() {
         >
           Explore the marketplace
         </Link>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-3">
+          {[
+            {
+              title: "Shop independent sellers",
+              text: "Browse products from independent vendors and compare prices side by side.",
+              href: "/vendors",
+              link: "Meet the vendors",
+            },
+            {
+              title: "Save with flash deals",
+              text: "Discounted groceries, eco-home essentials and personal care, with live stock counts.",
+              href: "/deals",
+              link: "See today's deals",
+            },
+            {
+              title: "Cash on Delivery",
+              text: "Pay after receiving and checking your order, delivered across Bangladesh.",
+              href: "/policies#payment-terms",
+              link: "How payment works",
+            },
+          ].map((card) => (
+            <section key={card.title} className="rounded-2xl bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-semibold text-foreground">{card.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-on-surface-variant">{card.text}</p>
+              <Link
+                href={card.href}
+                className="mt-4 inline-block text-sm font-semibold text-primary hover:underline"
+              >
+                {card.link}
+              </Link>
+            </section>
+          ))}
+        </div>
       </main>
       <Footer />
     </>
