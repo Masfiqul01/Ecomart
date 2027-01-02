@@ -58,6 +58,27 @@ export default function PoliciesPage() {
             </section>
           ))}
         </div>
+        <section className="mt-8 rounded-2xl border border-outline-variant bg-surface p-6">
+          <h2 className="text-lg font-semibold text-foreground">Questions about a policy?</h2>
+          <p className="mt-2 text-sm leading-6 text-on-surface-variant">
+            Our support team can explain shipping, returns and payment terms for your order,
+            9am-9pm Bangladesh time.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link
+              href="/support"
+              className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Contact support
+            </Link>
+            <Link
+              href="#privacy"
+              className="rounded-full border-2 border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              Back to policy list
+            </Link>
+          </div>
+        </section>
       </main>
       <Footer />
     </>
