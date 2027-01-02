@@ -70,6 +70,15 @@ export default async function OrderSuccessPage({ searchParams }: OrderSuccessPag
               </li>
             ))}
           </ol>
+          <p className="mx-auto mt-8 max-w-xl rounded-xl bg-surface px-4 py-3 text-sm leading-6 text-on-surface-variant">
+            Paying cash on delivery? Keep the amount ready and inspect your items when they
+            arrive — damaged or wrong items can be returned at delivery or reported within
+            7 days. Need help?{" "}
+            <Link href="/support" className="font-semibold text-primary hover:underline">
+              Contact support
+            </Link>
+            .
+          </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/account/orders"
