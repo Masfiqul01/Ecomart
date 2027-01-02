@@ -75,12 +75,26 @@ function EmptyCart() {
         <p className="text-base font-semibold text-foreground">Your cart is empty</p>
         <p className="mt-1 text-sm text-on-surface-variant">Find something you love and add it to your cart.</p>
       </div>
-      <Link
-        href="/"
-        className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:bg-on-surface-variant"
-      >
-        Start Shopping
-      </Link>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link
+          href="/"
+          className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-300 ease-out hover:bg-on-surface-variant"
+        >
+          Start Shopping
+        </Link>
+        <Link
+          href="/deals"
+          className="rounded-full border-2 border-primary px-6 py-2.5 text-sm font-semibold text-primary transition-colors duration-300 ease-out hover:bg-secondary-container"
+        >
+          See today&apos;s deals
+        </Link>
+        <Link
+          href="/account/wishlist"
+          className="rounded-full border-2 border-primary px-6 py-2.5 text-sm font-semibold text-primary transition-colors duration-300 ease-out hover:bg-secondary-container"
+        >
+          Open your wishlist
+        </Link>
+      </div>
     </div>
   );
 }
